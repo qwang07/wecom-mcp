@@ -1,0 +1,20 @@
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { loadConfig } from "./config";
+import { createTokenManager } from "./auth/token-manager";
+import { createApiClient } from "./api/client";
+import { registerAllTools } from "./tools/register";
+
+const config = loadConfig();
+const tokenManager = createTokenManager(config);
+const apiClient = createApiClient(tokenManager);
+
+const server = new McpServer({
+  name: "wecom-drive",
+  version: "0.1.0",
+});
+
+registerAllTools(server, apiClient);
+
+const transport = new StdioServerTransport();
+await server.connect(transport);
