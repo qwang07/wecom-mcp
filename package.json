@@ -4,6 +4,9 @@
   "description": "WeCom Drive MCP Server - AI assistant integration for WeCom enterprise drive",
   "type": "module",
   "main": "src/index.ts",
+  "bin": {
+    "wecom-drive-mcp": "src/index.ts"
+  },
   "scripts": {
     "start": "bun run src/index.ts",
     "dev": "bun --watch src/index.ts",
