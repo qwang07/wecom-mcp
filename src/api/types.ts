@@ -1,0 +1,264 @@
+// WeCom Drive API request/response type definitions
+
+// --- Common ---
+
+export interface WeComBaseResponse {
+  errcode: number;
+  errmsg: string;
+}
+
+// --- Auth ---
+
+export interface GetTokenResponse extends WeComBaseResponse {
+  access_token: string;
+  expires_in: number;
+}
+
+// --- Space ---
+
+export interface SpaceCreateRequest {
+  userid: string;
+  space_name: string;
+  auth_info?: AuthInfo[];
+}
+
+export interface SpaceCreateResponse extends WeComBaseResponse {
+  spaceid: string;
+}
+
+export interface SpaceRenameRequest {
+  userid: string;
+  spaceid: string;
+  space_name: string;
+}
+
+export interface SpaceDismissRequest {
+  userid: string;
+  spaceid: string;
+}
+
+export interface SpaceInfoRequest {
+  userid: string;
+  spaceid: string;
+}
+
+export interface SpaceInfoResponse extends WeComBaseResponse {
+  space_info: {
+    spaceid: string;
+    space_name: string;
+    auth_list: {
+      auth_info: AuthInfo[];
+      quit_userid: string[];
+    };
+  };
+}
+
+export interface SpaceAclAddRequest {
+  userid: string;
+  spaceid: string;
+  auth_info: AuthInfo[];
+}
+
+export interface SpaceAclDelRequest {
+  userid: string;
+  spaceid: string;
+  auth_info: AuthInfo[];
+}
+
+export interface SpaceSettingRequest {
+  userid: string;
+  spaceid: string;
+  enable_watermark?: boolean;
+  add_member_only_admin?: boolean;
+  enable_share_url?: boolean;
+  share_url_no_approve?: boolean;
+  share_url_no_approve_default_auth?: number;
+}
+
+export interface SpaceShareRequest {
+  userid: string;
+  spaceid: string;
+}
+
+export interface SpaceShareResponse extends WeComBaseResponse {
+  space_share_url: string;
+}
+
+// --- Auth Info ---
+
+export interface AuthInfo {
+  type: 1 | 2; // 1=member, 2=department
+  userid?: string;
+  departmentid?: number;
+  auth: number; // permission level
+}
+
+// --- File ---
+
+export interface FileListRequest {
+  userid: string;
+  spaceid: string;
+  fatherid: string;
+  sort_type?: number; // 1-6: name/size/mtime asc/desc
+  start?: number;
+  limit?: number;
+}
+
+export interface FileItem {
+  fileid: string;
+  file_name: string;
+  spaceid: string;
+  fatherid: string;
+  file_size: number;
+  ctime: number;
+  mtime: number;
+  file_type: number;
+  file_status: number;
+  create_userid: string;
+  update_userid: string;
+  sha: string;
+  md5: string;
+  url?: string;
+}
+
+export interface FileListResponse extends WeComBaseResponse {
+  has_more: boolean;
+  next_start: number;
+  file_list: {
+    item: FileItem[];
+  };
+}
+
+export interface FileInfoRequest {
+  userid: string;
+  fileid: string;
+}
+
+export interface FileInfoResponse extends WeComBaseResponse {
+  file_info: FileItem;
+}
+
+export interface FileCreateRequest {
+  userid: string;
+  spaceid: string;
+  fatherid: string;
+  file_type: number; // 1=folder, 3=doc, etc.
+  file_name: string;
+}
+
+export interface FileCreateResponse extends WeComBaseResponse {
+  fileid: string;
+  url?: string;
+}
+
+export interface FileRenameRequest {
+  userid: string;
+  fileid: string;
+  new_name: string;
+}
+
+export interface FileRenameResponse extends WeComBaseResponse {
+  file: FileItem;
+}
+
+export interface FileMoveRequest {
+  userid: string;
+  fatherid: string; // destination folder
+  replace?: boolean;
+  fileid: string[];
+}
+
+export interface FileMoveResponse extends WeComBaseResponse {
+  file_list: {
+    item: FileItem[];
+  };
+}
+
+export interface FileDeleteRequest {
+  userid: string;
+  fileid: string[];
+}
+
+export interface FileDownloadRequest {
+  userid: string;
+  fileid: string;
+}
+
+export interface FileDownloadResponse extends WeComBaseResponse {
+  download_url: string;
+  cookie_name: string;
+  cookie_value: string;
+}
+
+export interface FileUploadRequest {
+  userid: string;
+  spaceid: string;
+  fatherid: string;
+  file_name: string;
+  file_base64_content: string;
+}
+
+export interface FileUploadResponse extends WeComBaseResponse {
+  fileid: string;
+}
+
+// --- Chunked Upload ---
+
+export interface FileUploadInitRequest {
+  userid: string;
+  spaceid: string;
+  fatherid: string;
+  file_name: string;
+  size: number;
+  block_sha: string[];
+}
+
+export interface FileUploadInitResponse extends WeComBaseResponse {
+  upload_key: string;
+}
+
+export interface FileUploadPartRequest {
+  userid: string;
+  upload_key: string;
+  index: number;
+  file_base64_content: string;
+}
+
+// --- File Permissions ---
+
+export interface FileAclAddRequest {
+  userid: string;
+  fileid: string;
+  auth_info: AuthInfo[];
+}
+
+export interface FileAclDelRequest {
+  userid: string;
+  fileid: string;
+  auth_info: AuthInfo[];
+}
+
+export interface FileSettingRequest {
+  userid: string;
+  fileid: string;
+  auth_scope: number;
+  auth?: number;
+}
+
+export interface FileShareRequest {
+  userid: string;
+  fileid: string;
+}
+
+export interface FileShareResponse extends WeComBaseResponse {
+  share_url: string;
+}
+
+export interface FilePermissionRequest {
+  userid: string;
+  fileid: string;
+}
+
+export interface FilePermissionResponse extends WeComBaseResponse {
+  auth_info: AuthInfo[];
+}
