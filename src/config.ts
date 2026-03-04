@@ -1,6 +1,7 @@
 export interface WeComConfig {
   readonly corpId: string;
   readonly corpSecret: string;
+  readonly adminUserid?: string;
 }
 
 export function loadConfig(
@@ -17,5 +18,9 @@ export function loadConfig(
     throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
   }
 
-  return { corpId: corpId!, corpSecret: corpSecret! };
+  return {
+    corpId: corpId!,
+    corpSecret: corpSecret!,
+    adminUserid: env.WECOM_ADMIN_USERID,
+  };
 }

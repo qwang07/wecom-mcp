@@ -4,6 +4,8 @@ import { loadConfig } from "./config";
 import { createTokenManager } from "./auth/token-manager";
 import { createApiClient } from "./api/client";
 import { registerAllTools } from "./tools/register";
+import { registerAllResources } from "./resources/register";
+import { registerAllPrompts } from "./prompts/register";
 
 const config = loadConfig();
 const tokenManager = createTokenManager(config);
@@ -15,6 +17,10 @@ const server = new McpServer({
 });
 
 registerAllTools(server, apiClient);
+if (config.adminUserid) {
+  registerAllResources(server, apiClient, config.adminUserid);
+}
+registerAllPrompts(server);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
