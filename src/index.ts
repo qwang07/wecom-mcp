@@ -4,6 +4,9 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { loadConfig } from "./config";
 import { createTokenManager } from "./auth/token-manager";
 import { createApiClient } from "./api/client";
+import { createSpaceApi } from "./api/space";
+import { createFileApi } from "./api/file";
+import { createPermissionApi } from "./api/permission";
 import { registerAllTools } from "./tools/register";
 import { registerAllResources } from "./resources/register";
 import { registerAllPrompts } from "./prompts/register";
@@ -11,14 +14,17 @@ import { registerAllPrompts } from "./prompts/register";
 const config = loadConfig();
 const tokenManager = createTokenManager(config);
 const apiClient = createApiClient(tokenManager);
+const spaceApi = createSpaceApi(apiClient);
+const fileApi = createFileApi(apiClient);
+const permissionApi = createPermissionApi(apiClient);
 
 const server = new McpServer({
   name: "wecom-drive",
   version: "0.1.0",
 });
 
-registerAllTools(server, apiClient);
-registerAllResources(server, apiClient);
+registerAllTools(server, spaceApi, fileApi, permissionApi);
+registerAllResources(server, spaceApi, fileApi);
 registerAllPrompts(server);
 
 const transport = new StdioServerTransport();

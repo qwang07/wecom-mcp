@@ -1,15 +1,7 @@
 import { describe, test, expect } from "bun:test";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerSpaceTools } from "../../src/tools/space-tools";
-import { spaceApi } from "../setup";
-
-async function callTool(server: McpServer, name: string, args: Record<string, unknown>) {
-  const tools = (server as unknown as { _registeredTools: Record<string, { handler: Function }> })
-    ._registeredTools;
-  const tool = tools[name];
-  if (!tool) throw new Error(`Tool ${name} not registered`);
-  return tool.handler(args, {});
-}
+import { spaceApi, callTool } from "../setup";
 
 describe("space tools (real API)", () => {
   test("wecom_space_create -> info -> rename -> dismiss via MCP tools", async () => {

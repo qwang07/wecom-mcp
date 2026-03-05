@@ -52,6 +52,7 @@ export function createTokenManager(
     invalidate(): void {
       cachedToken = null;
       expiresAt = 0;
+      pendingRefresh = null;
     },
   };
 }

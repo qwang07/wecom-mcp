@@ -18,9 +18,9 @@ export interface SpaceApi {
 
 export function createSpaceApi(client: ApiClient): SpaceApi {
   return {
-    create: (params) => client.post("space_create", params as unknown as Record<string, unknown>),
-    info: (params) => client.post("space_info", params as unknown as Record<string, unknown>),
-    rename: (params) => client.post("space_rename", params as unknown as Record<string, unknown>),
-    dismiss: (params) => client.post("space_dismiss", params as unknown as Record<string, unknown>),
+    create: (params) => client.post("space_create", params),
+    info: (params) => client.post("space_info", params),
+    rename: (params) => client.post("space_rename", params),
+    dismiss: (params) => client.post("space_dismiss", params),
   };
 }

@@ -1,3 +1,4 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { loadConfig } from "../src/config";
 import { createTokenManager } from "../src/auth/token-manager";
 import { createApiClient } from "../src/api/client";
@@ -12,3 +13,11 @@ export const apiClient = createApiClient(tokenManager);
 export const spaceApi = createSpaceApi(apiClient);
 export const fileApi = createFileApi(apiClient);
 export const permissionApi = createPermissionApi(apiClient);
+
+export async function callTool(server: McpServer, name: string, args: Record<string, unknown>) {
+  const tools = (server as unknown as { _registeredTools: Record<string, { handler: Function }> })
+    ._registeredTools;
+  const tool = tools[name];
+  if (!tool) throw new Error(`Tool ${name} not registered`);
+  return tool.handler(args, {});
+}

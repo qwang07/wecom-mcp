@@ -34,21 +34,17 @@ export interface FileApi {
   uploadPart(params: FileUploadPartRequest): Promise<WeComBaseResponse>;
 }
 
-function asBody(params: unknown): Record<string, unknown> {
-  return params as Record<string, unknown>;
-}
-
 export function createFileApi(client: ApiClient): FileApi {
   return {
-    list: (params) => client.post("file_list", asBody(params)),
-    info: (params) => client.post("file_info", asBody(params)),
-    download: (params) => client.post("file_download", asBody(params)),
-    create: (params) => client.post("file_create", asBody(params)),
-    rename: (params) => client.post("file_rename", asBody(params)),
-    move: (params) => client.post("file_move", asBody(params)),
-    delete: (params) => client.post("file_delete", asBody(params)),
-    upload: (params) => client.post("file_upload", asBody(params)),
-    uploadInit: (params) => client.post("file_upload_init", asBody(params)),
-    uploadPart: (params) => client.post("file_upload_part", asBody(params)),
+    list: (params) => client.post("file_list", params),
+    info: (params) => client.post("file_info", params),
+    download: (params) => client.post("file_download", params),
+    create: (params) => client.post("file_create", params),
+    rename: (params) => client.post("file_rename", params),
+    move: (params) => client.post("file_move", params),
+    delete: (params) => client.post("file_delete", params),
+    upload: (params) => client.post("file_upload", params),
+    uploadInit: (params) => client.post("file_upload_init", params),
+    uploadPart: (params) => client.post("file_upload_part", params),
   };
 }

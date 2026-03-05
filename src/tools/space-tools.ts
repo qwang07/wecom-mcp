@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { SpaceApi } from "../api/space";
-import { formatMcpError } from "../errors";
+import { wrapToolHandler } from "../errors";
 
 export function registerSpaceTools(server: McpServer, api: SpaceApi): void {
   server.registerTool("wecom_space_create", {
@@ -9,32 +9,14 @@ export function registerSpaceTools(server: McpServer, api: SpaceApi): void {
     inputSchema: {
       space_name: z.string().describe("Space name"),
     },
-  }, async (args) => {
-    try {
-      const result = await api.create(args);
-      return {
-        content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
-      };
-    } catch (err) {
-      return formatMcpError(err);
-    }
-  });
+  }, wrapToolHandler((args) => api.create(args)));
 
   server.registerTool("wecom_space_info", {
     description: "Get WeCom Drive space information including members and permissions",
     inputSchema: {
       spaceid: z.string().describe("Space ID"),
     },
-  }, async (args) => {
-    try {
-      const result = await api.info(args);
-      return {
-        content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
-      };
-    } catch (err) {
-      return formatMcpError(err);
-    }
-  });
+  }, wrapToolHandler((args) => api.info(args)));
 
   server.registerTool("wecom_space_rename", {
     description: "Rename a WeCom Drive space",
@@ -42,16 +24,10 @@ export function registerSpaceTools(server: McpServer, api: SpaceApi): void {
       spaceid: z.string().describe("Space ID"),
       space_name: z.string().describe("New space name"),
     },
-  }, async (args) => {
-    try {
-      await api.rename(args);
-      return {
-        content: [{ type: "text" as const, text: `Space ${args.spaceid} renamed to "${args.space_name}"` }],
-      };
-    } catch (err) {
-      return formatMcpError(err);
-    }
-  });
+  }, wrapToolHandler(
+    (args) => api.rename(args),
+    (_result, args) => `Space ${args.spaceid} renamed to "${args.space_name}"`,
+  ));
 
   server.registerTool("wecom_space_dismiss", {
     description: "Delete/dismiss a WeCom Drive space (irreversible)",
@@ -61,14 +37,8 @@ export function registerSpaceTools(server: McpServer, api: SpaceApi): void {
     annotations: {
       destructiveHint: true,
     },
-  }, async (args) => {
-    try {
-      await api.dismiss(args);
-      return {
-        content: [{ type: "text" as const, text: `Space ${args.spaceid} dismissed successfully` }],
-      };
-    } catch (err) {
-      return formatMcpError(err);
-    }
-  });
+  }, wrapToolHandler(
+    (args) => api.dismiss(args),
+    (_result, args) => `Space ${args.spaceid} dismissed successfully`,
+  ));
 }

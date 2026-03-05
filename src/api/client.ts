@@ -7,14 +7,14 @@ const BASE_URL = "https://qyapi.weixin.qq.com/cgi-bin/wedrive";
 export type HttpFetchFn = (url: string, init?: RequestInit) => Promise<Response>;
 
 export interface ApiClient {
-  post<T>(endpoint: string, body: Record<string, unknown>): Promise<T>;
+  post<T>(endpoint: string, body: unknown): Promise<T>;
 }
 
 export function createApiClient(
   tokenManager: TokenManager,
   fetchFn: HttpFetchFn = globalThis.fetch
 ): ApiClient {
-  async function doPost<T>(endpoint: string, body: Record<string, unknown>): Promise<T> {
+  async function doPost<T>(endpoint: string, body: unknown): Promise<T> {
     const token = await tokenManager.getToken();
     const url = `${BASE_URL}/${endpoint}?access_token=${token}`;
 
@@ -34,7 +34,7 @@ export function createApiClient(
   }
 
   return {
-    async post<T>(endpoint: string, body: Record<string, unknown>): Promise<T> {
+    async post<T>(endpoint: string, body: unknown): Promise<T> {
       try {
         return await doPost<T>(endpoint, body);
       } catch (err) {
