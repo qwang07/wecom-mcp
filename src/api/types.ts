@@ -17,7 +17,6 @@ export interface GetTokenResponse extends WeComBaseResponse {
 // --- Space ---
 
 export interface SpaceCreateRequest {
-  userid: string;
   space_name: string;
   auth_info?: AuthInfo[];
 }
@@ -27,18 +26,15 @@ export interface SpaceCreateResponse extends WeComBaseResponse {
 }
 
 export interface SpaceRenameRequest {
-  userid: string;
   spaceid: string;
   space_name: string;
 }
 
 export interface SpaceDismissRequest {
-  userid: string;
   spaceid: string;
 }
 
 export interface SpaceInfoRequest {
-  userid: string;
   spaceid: string;
 }
 
@@ -54,19 +50,16 @@ export interface SpaceInfoResponse extends WeComBaseResponse {
 }
 
 export interface SpaceAclAddRequest {
-  userid: string;
   spaceid: string;
   auth_info: AuthInfo[];
 }
 
 export interface SpaceAclDelRequest {
-  userid: string;
   spaceid: string;
   auth_info: AuthInfo[];
 }
 
 export interface SpaceSettingRequest {
-  userid: string;
   spaceid: string;
   enable_watermark?: boolean;
   add_member_only_admin?: boolean;
@@ -76,7 +69,6 @@ export interface SpaceSettingRequest {
 }
 
 export interface SpaceShareRequest {
-  userid: string;
   spaceid: string;
 }
 
@@ -96,7 +88,6 @@ export interface AuthInfo {
 // --- File ---
 
 export interface FileListRequest {
-  userid: string;
   spaceid: string;
   fatherid: string;
   sort_type?: number; // 1-6: name/size/mtime asc/desc
@@ -130,7 +121,6 @@ export interface FileListResponse extends WeComBaseResponse {
 }
 
 export interface FileInfoRequest {
-  userid: string;
   fileid: string;
 }
 
@@ -139,7 +129,6 @@ export interface FileInfoResponse extends WeComBaseResponse {
 }
 
 export interface FileCreateRequest {
-  userid: string;
   spaceid: string;
   fatherid: string;
   file_type: number; // 1=folder, 3=doc, etc.
@@ -152,17 +141,13 @@ export interface FileCreateResponse extends WeComBaseResponse {
 }
 
 export interface FileRenameRequest {
-  userid: string;
   fileid: string;
   new_name: string;
 }
 
-export interface FileRenameResponse extends WeComBaseResponse {
-  file: FileItem;
-}
+export interface FileRenameResponse extends WeComBaseResponse {}
 
 export interface FileMoveRequest {
-  userid: string;
   fatherid: string; // destination folder
   replace?: boolean;
   fileid: string[];
@@ -175,12 +160,10 @@ export interface FileMoveResponse extends WeComBaseResponse {
 }
 
 export interface FileDeleteRequest {
-  userid: string;
   fileid: string[];
 }
 
 export interface FileDownloadRequest {
-  userid: string;
   fileid: string;
 }
 
@@ -191,7 +174,6 @@ export interface FileDownloadResponse extends WeComBaseResponse {
 }
 
 export interface FileUploadRequest {
-  userid: string;
   spaceid: string;
   fatherid: string;
   file_name: string;
@@ -205,7 +187,6 @@ export interface FileUploadResponse extends WeComBaseResponse {
 // --- Chunked Upload ---
 
 export interface FileUploadInitRequest {
-  userid: string;
   spaceid: string;
   fatherid: string;
   file_name: string;
@@ -218,7 +199,6 @@ export interface FileUploadInitResponse extends WeComBaseResponse {
 }
 
 export interface FileUploadPartRequest {
-  userid: string;
   upload_key: string;
   index: number;
   file_base64_content: string;
@@ -227,26 +207,22 @@ export interface FileUploadPartRequest {
 // --- File Permissions ---
 
 export interface FileAclAddRequest {
-  userid: string;
   fileid: string;
   auth_info: AuthInfo[];
 }
 
 export interface FileAclDelRequest {
-  userid: string;
   fileid: string;
   auth_info: AuthInfo[];
 }
 
 export interface FileSettingRequest {
-  userid: string;
   fileid: string;
   auth_scope: number;
   auth?: number;
 }
 
 export interface FileShareRequest {
-  userid: string;
   fileid: string;
 }
 
@@ -255,10 +231,25 @@ export interface FileShareResponse extends WeComBaseResponse {
 }
 
 export interface FilePermissionRequest {
-  userid: string;
   fileid: string;
 }
 
 export interface FilePermissionResponse extends WeComBaseResponse {
-  auth_info: AuthInfo[];
+  share_range: {
+    enable_corp_internal: boolean;
+    corp_internal_auth: number;
+    enable_corp_external: boolean;
+    corp_external_auth: number;
+    corp_internal_approve_only_by_admin: boolean;
+    corp_external_approve_only_by_admin: boolean;
+  };
+  secure_setting: {
+    enable_readonly_copy: boolean;
+    modify_only_by_admin: boolean;
+    enable_readonly_comment: boolean;
+    ban_share_external: boolean;
+  };
+  inherit_father_auth: {
+    inherit: boolean;
+  };
 }

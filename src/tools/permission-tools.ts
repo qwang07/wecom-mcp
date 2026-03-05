@@ -7,7 +7,6 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   server.registerTool("wecom_space_acl_add", {
     description: "Add members or departments to a WeCom Drive space",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       spaceid: z.string().describe("Space ID"),
       auth_info: z.array(z.object({
         type: z.number().describe("1=member, 2=department"),
@@ -28,7 +27,6 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   server.registerTool("wecom_space_acl_del", {
     description: "Remove members or departments from a WeCom Drive space",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       spaceid: z.string().describe("Space ID"),
       auth_info: z.array(z.object({
         type: z.number().describe("1=member, 2=department"),
@@ -50,7 +48,6 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   server.registerTool("wecom_space_setting", {
     description: "Configure WeCom Drive space security settings (watermark, sharing, member management)",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       spaceid: z.string().describe("Space ID"),
       enable_watermark: z.boolean().optional().describe("Enable watermark"),
       add_member_only_admin: z.boolean().optional().describe("Only admin can add members"),
@@ -70,7 +67,6 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   server.registerTool("wecom_space_share", {
     description: "Get a share/invitation URL for a WeCom Drive space",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       spaceid: z.string().describe("Space ID"),
     },
     annotations: { readOnlyHint: true },
@@ -86,7 +82,6 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   server.registerTool("wecom_file_acl_add", {
     description: "Add permission entries to a WeCom Drive file",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       fileid: z.string().describe("File ID"),
       auth_info: z.array(z.object({
         type: z.number().describe("1=member, 2=department"),
@@ -107,7 +102,6 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   server.registerTool("wecom_file_acl_del", {
     description: "Remove permission entries from a WeCom Drive file",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       fileid: z.string().describe("File ID"),
       auth_info: z.array(z.object({
         type: z.number().describe("1=member, 2=department"),
@@ -129,7 +123,6 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   server.registerTool("wecom_file_permission", {
     description: "Get current permission/ACL information for a WeCom Drive file",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       fileid: z.string().describe("File ID"),
     },
     annotations: { readOnlyHint: true },
@@ -145,7 +138,6 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   server.registerTool("wecom_file_setting", {
     description: "Configure sharing settings for a WeCom Drive file",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       fileid: z.string().describe("File ID"),
       auth_scope: z.number().describe("Sharing scope"),
       auth: z.number().optional().describe("Permission level"),
@@ -162,7 +154,6 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   server.registerTool("wecom_file_share", {
     description: "Get a share URL for a WeCom Drive file",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       fileid: z.string().describe("File ID"),
     },
     annotations: { readOnlyHint: true },

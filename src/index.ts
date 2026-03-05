@@ -18,9 +18,7 @@ const server = new McpServer({
 });
 
 registerAllTools(server, apiClient);
-if (config.adminUserid) {
-  registerAllResources(server, apiClient, config.adminUserid);
-}
+registerAllResources(server, apiClient);
 registerAllPrompts(server);
 
 const transport = new StdioServerTransport();

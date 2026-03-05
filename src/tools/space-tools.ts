@@ -7,7 +7,6 @@ export function registerSpaceTools(server: McpServer, api: SpaceApi): void {
   server.registerTool("wecom_space_create", {
     description: "Create a new WeCom Drive space",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       space_name: z.string().describe("Space name"),
     },
   }, async (args) => {
@@ -24,7 +23,6 @@ export function registerSpaceTools(server: McpServer, api: SpaceApi): void {
   server.registerTool("wecom_space_info", {
     description: "Get WeCom Drive space information including members and permissions",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       spaceid: z.string().describe("Space ID"),
     },
   }, async (args) => {
@@ -41,7 +39,6 @@ export function registerSpaceTools(server: McpServer, api: SpaceApi): void {
   server.registerTool("wecom_space_rename", {
     description: "Rename a WeCom Drive space",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       spaceid: z.string().describe("Space ID"),
       space_name: z.string().describe("New space name"),
     },
@@ -59,7 +56,6 @@ export function registerSpaceTools(server: McpServer, api: SpaceApi): void {
   server.registerTool("wecom_space_dismiss", {
     description: "Delete/dismiss a WeCom Drive space (irreversible)",
     inputSchema: {
-      userid: z.string().describe("Operator user ID"),
       spaceid: z.string().describe("Space ID to dismiss"),
     },
     annotations: {

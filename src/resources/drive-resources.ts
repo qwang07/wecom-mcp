@@ -7,7 +7,6 @@ export function registerDriveResources(
   server: McpServer,
   spaceApi: SpaceApi,
   fileApi: FileApi,
-  defaultUserid: string
 ): void {
   // Static resource: space info
   server.registerResource(
@@ -16,7 +15,7 @@ export function registerDriveResources(
     { description: "WeCom Drive space information and membership" },
     async (uri, variables) => {
       const spaceid = variables.spaceid as string;
-      const result = await spaceApi.info({ userid: defaultUserid, spaceid });
+      const result = await spaceApi.info({ spaceid });
       return {
         contents: [
           {
@@ -38,7 +37,6 @@ export function registerDriveResources(
       const spaceid = variables.spaceid as string;
       const fatherid = variables.fatherid as string;
       const result = await fileApi.list({
-        userid: defaultUserid,
         spaceid,
         fatherid,
         limit: 200,
@@ -62,7 +60,7 @@ export function registerDriveResources(
     { description: "WeCom Drive file metadata" },
     async (uri, variables) => {
       const fileid = variables.fileid as string;
-      const result = await fileApi.info({ userid: defaultUserid, fileid });
+      const result = await fileApi.info({ fileid });
       return {
         contents: [
           {

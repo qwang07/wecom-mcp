@@ -7,9 +7,8 @@ import { registerDriveResources } from "./drive-resources";
 export function registerAllResources(
   server: McpServer,
   client: ApiClient,
-  defaultUserid: string
 ): void {
   const spaceApi = createSpaceApi(client);
   const fileApi = createFileApi(client);
-  registerDriveResources(server, spaceApi, fileApi, defaultUserid);
+  registerDriveResources(server, spaceApi, fileApi);
 }
