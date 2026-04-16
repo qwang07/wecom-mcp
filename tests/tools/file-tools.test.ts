@@ -1,14 +1,14 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerFileTools } from "../../src/tools/file-tools";
-import { spaceApi, fileApi, callTool } from "../setup";
+import { spaceApi, fileApi, callTool, ADMIN_USERID } from "../setup";
 
 describe("file tools (real API)", () => {
   let spaceid: string;
   let server: McpServer;
 
   beforeAll(async () => {
-    const result = await spaceApi.create({ space_name: "test-file-tools" });
+    const result = await spaceApi.create({ space_name: "test-file-tools", auth_info: [{ type: 1, userid: ADMIN_USERID, auth: 7 }] });
     spaceid = result.spaceid;
 
     server = new McpServer({ name: "test", version: "0.1.0" });

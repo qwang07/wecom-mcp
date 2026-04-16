@@ -23,7 +23,7 @@ const server = new McpServer({
   version: "0.1.0",
 });
 
-registerAllTools(server, spaceApi, fileApi, permissionApi);
+registerAllTools(server, spaceApi, fileApi, permissionApi, config.adminUserid);
 registerAllResources(server, spaceApi, fileApi);
 registerAllPrompts(server);
 

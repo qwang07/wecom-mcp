@@ -19,6 +19,7 @@ export interface GetTokenResponse extends WeComBaseResponse {
 export interface SpaceCreateRequest {
   space_name: string;
   auth_info?: AuthInfo[];
+  space_sub_type?: number;
 }
 
 export interface SpaceCreateResponse extends WeComBaseResponse {

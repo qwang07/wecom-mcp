@@ -3,13 +3,27 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { SpaceApi } from "../api/space";
 import { wrapToolHandler } from "../errors";
 
-export function registerSpaceTools(server: McpServer, api: SpaceApi): void {
+const spaceAuthInfoSchema = z.array(z.object({
+  type: z.number().describe("1=member, 2=department"),
+  userid: z.string().optional().describe("User ID (when type=1)"),
+  departmentid: z.number().optional().describe("Department ID (when type=2)"),
+  auth: z.number().describe("1=download only, 4=preview (pro only), 7=space admin (max 3, member only)"),
+}));
+
+export function registerSpaceTools(server: McpServer, api: SpaceApi, adminUserid?: string): void {
   server.registerTool("wecom_space_create", {
-    description: "Create a new WeCom Drive space",
+    description: "Create a new WeCom Drive space. The configured admin user is automatically added as space admin.",
     inputSchema: {
       space_name: z.string().describe("Space name"),
+      auth_info: spaceAuthInfoSchema.optional().describe("Additional space members (optional)"),
     },
-  }, wrapToolHandler((args) => api.create(args)));
+  }, wrapToolHandler((args) => {
+    const authInfo = [...(args.auth_info ?? [])];
+    if (adminUserid && !authInfo.some((a: { userid?: string }) => a.userid === adminUserid)) {
+      authInfo.push({ type: 1, userid: adminUserid, auth: 7 });
+    }
+    return api.create({ space_name: args.space_name, auth_info: authInfo } as Parameters<typeof api.create>[0]);
+  }));
 
   server.registerTool("wecom_space_info", {
     description: "Get WeCom Drive space information including members and permissions",

@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
-import { spaceApi, fileApi } from "../setup";
+import { spaceApi, fileApi, ADMIN_USERID } from "../setup";
 
 describe("fileApi (real API)", () => {
   let spaceid: string;
@@ -8,7 +8,7 @@ describe("fileApi (real API)", () => {
   let uploadedFileId: string;
 
   beforeAll(async () => {
-    const result = await spaceApi.create({ space_name: "test-file-api" });
+    const result = await spaceApi.create({ space_name: "test-file-api", auth_info: [{ type: 1, userid: ADMIN_USERID, auth: 7 }] });
     spaceid = result.spaceid;
   });
 

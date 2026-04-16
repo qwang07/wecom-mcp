@@ -1,12 +1,12 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
-import { spaceApi, fileApi, permissionApi } from "../setup";
+import { spaceApi, fileApi, permissionApi, ADMIN_USERID } from "../setup";
 
 describe("permissionApi (real API)", () => {
   let spaceid: string;
   let fileid: string;
 
   beforeAll(async () => {
-    const spaceResult = await spaceApi.create({ space_name: "test-permission-api" });
+    const spaceResult = await spaceApi.create({ space_name: "test-permission-api", auth_info: [{ type: 1, userid: ADMIN_USERID, auth: 7 }] });
     spaceid = spaceResult.spaceid;
 
     const fileResult = await fileApi.create({

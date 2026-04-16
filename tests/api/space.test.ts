@@ -1,5 +1,5 @@
 import { describe, test, expect, afterAll } from "bun:test";
-import { spaceApi } from "../setup";
+import { spaceApi, ADMIN_USERID } from "../setup";
 
 describe("spaceApi (real API)", () => {
   let spaceid: string;
@@ -18,6 +18,7 @@ describe("spaceApi (real API)", () => {
     // create
     const createResult = await spaceApi.create({
       space_name: "test-space-api",
+      auth_info: [{ type: 1, userid: ADMIN_USERID, auth: 7 }],
     });
     spaceid = createResult.spaceid;
     expect(spaceid).toBeTruthy();

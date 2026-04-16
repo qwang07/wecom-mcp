@@ -7,6 +7,7 @@ import { createFileApi } from "../src/api/file";
 import { createPermissionApi } from "../src/api/permission";
 
 const config = loadConfig();
+export const ADMIN_USERID = process.env.WECOM_ADMIN_USERID!;
 
 export const tokenManager = createTokenManager(config);
 export const apiClient = createApiClient(tokenManager);

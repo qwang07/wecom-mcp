@@ -1,14 +1,14 @@
 import { describe, test, expect } from "bun:test";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerSpaceTools } from "../../src/tools/space-tools";
-import { spaceApi, callTool } from "../setup";
+import { spaceApi, callTool, ADMIN_USERID } from "../setup";
 
 describe("space tools (real API)", () => {
   test("wecom_space_create -> info -> rename -> dismiss via MCP tools", async () => {
     const server = new McpServer({ name: "test", version: "0.1.0" });
-    registerSpaceTools(server, spaceApi);
+    registerSpaceTools(server, spaceApi, ADMIN_USERID);
 
-    // create
+    // create (admin auto-injected)
     const createResult = await callTool(server, "wecom_space_create", {
       space_name: "test-space-tools",
     });

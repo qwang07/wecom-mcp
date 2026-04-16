@@ -11,8 +11,9 @@ export function registerAllTools(
   spaceApi: SpaceApi,
   fileApi: FileApi,
   permissionApi: PermissionApi,
+  adminUserid?: string,
 ): void {
-  registerSpaceTools(server, spaceApi);
+  registerSpaceTools(server, spaceApi, adminUserid);
   registerFileTools(server, fileApi);
   registerPermissionTools(server, permissionApi);
 }
