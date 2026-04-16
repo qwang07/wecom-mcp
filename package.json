@@ -1,11 +1,11 @@
 {
-  "name": "wecom-drive-mcp",
-  "version": "0.1.0",
-  "description": "WeCom Drive MCP Server - AI assistant integration for WeCom enterprise drive",
+  "name": "wecom-mcp",
+  "version": "0.2.0",
+  "description": "WeCom MCP Server - AI integration for WeCom capabilities (drive, approval, contact)",
   "type": "module",
   "main": "src/index.ts",
   "bin": {
-    "wecom-drive-mcp": "src/index.ts"
+    "wecom-mcp": "src/index.ts"
   },
   "scripts": {
     "start": "bun run src/index.ts",

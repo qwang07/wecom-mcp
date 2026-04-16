@@ -19,8 +19,8 @@ const fileApi = createFileApi(apiClient);
 const permissionApi = createPermissionApi(apiClient);
 
 const server = new McpServer({
-  name: "wecom-drive",
-  version: "0.1.0",
+  name: "wecom-mcp",
+  version: "0.2.0",
 });
 
 registerAllTools(server, spaceApi, fileApi, permissionApi, config.adminUserid);

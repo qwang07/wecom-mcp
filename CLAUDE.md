@@ -1,4 +1,4 @@
-# WeCom Drive MCP Server
+# WeCom MCP Server
 
 ## 技术栈
 - Runtime: Bun
