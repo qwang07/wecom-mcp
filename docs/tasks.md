@@ -87,9 +87,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Blocks**: all Drive / Contact / Approval / Doc tasks depend on this
 - **Verify**: `bun run typecheck` passes; existing Drive tests still pass against the parameterized client (temporarily wire with `DRIVE_BASE_URL` constant)
 
-### T-A.2 — [~] Add 4 module base URL constants
+### T-A.2 — [x] Add 4 module base URL constants
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/api/client.ts` (export `CONTACT_BASE_URL / APPROVAL_BASE_URL / DRIVE_BASE_URL / DOC_BASE_URL`)
 - **Spec anchors**: §2.5
 - **Change**: export 4 string constants with the WeCom endpoints

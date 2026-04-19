@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { createApiClient, DRIVE_BASE_URL } from "../../../src/api/client";
+import {
+  APPROVAL_BASE_URL,
+  CONTACT_BASE_URL,
+  DOC_BASE_URL,
+  DRIVE_BASE_URL,
+  createApiClient,
+} from "../../../src/api/client";
 import type { TokenManager } from "../../../src/auth/token-manager";
 
 function fakeTokenManager(token = "tok"): TokenManager {
@@ -37,6 +43,13 @@ describe("createApiClient", () => {
 
   test("DRIVE_BASE_URL matches the WeCom drive endpoint", () => {
     expect(DRIVE_BASE_URL).toBe("https://qyapi.weixin.qq.com/cgi-bin/wedrive");
+  });
+
+  test("module base URLs match spec §2.5 exactly", () => {
+    expect(CONTACT_BASE_URL).toBe("https://qyapi.weixin.qq.com/cgi-bin");
+    expect(APPROVAL_BASE_URL).toBe("https://qyapi.weixin.qq.com/cgi-bin/oa");
+    expect(DRIVE_BASE_URL).toBe("https://qyapi.weixin.qq.com/cgi-bin/wedrive");
+    expect(DOC_BASE_URL).toBe("https://qyapi.weixin.qq.com/cgi-bin/wedoc");
   });
 
   test("get() issues GET with access_token and query params", async () => {

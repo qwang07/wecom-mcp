@@ -2,7 +2,10 @@ import type { TokenManager } from "../auth/token-manager";
 import { WeComApiError } from "../errors";
 import type { WeComBaseResponse } from "./types";
 
+export const CONTACT_BASE_URL = "https://qyapi.weixin.qq.com/cgi-bin";
+export const APPROVAL_BASE_URL = "https://qyapi.weixin.qq.com/cgi-bin/oa";
 export const DRIVE_BASE_URL = "https://qyapi.weixin.qq.com/cgi-bin/wedrive";
+export const DOC_BASE_URL = "https://qyapi.weixin.qq.com/cgi-bin/wedoc";
 
 export type HttpFetchFn = (url: string, init?: RequestInit) => Promise<Response>;
 
