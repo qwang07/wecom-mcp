@@ -185,9 +185,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: export `assertMcpSuccess`, `assertMcpError`, `assertNoPrivacyFields`, `assertZodRejection` per §5.5 signatures
 - **Verify**: import in a smoke test that exercises each helper with expected/unexpected inputs
 
-### T-A.14 — [ ] Create tests/unit/support/mock-fetch.ts
+### T-A.14 — [~] Create tests/unit/support/mock-fetch.ts
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `tests/unit/support/mock-fetch.ts`
 - **Spec anchors**: §5.3
 - **Change**: export 4 factory functions implementing Mock Patterns 1-4
