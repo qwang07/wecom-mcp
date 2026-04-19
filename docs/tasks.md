@@ -96,9 +96,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Blocks**: T-A.1 consumes; all module `register.ts` will import from here
 - **Verify**: constants exported and importable; values match §2.5 table exactly
 
-### T-A.3 — [~] Extend errors.ts with WECOM_ERROR_CATALOG + enhanced formatMcpError
+### T-A.3 — [x] Extend errors.ts with WECOM_ERROR_CATALOG + enhanced formatMcpError
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/errors.ts`
 - **Spec anchors**: §2.8.7
 - **Change**: add `WECOM_ERROR_CATALOG` map (20+ entries from §2.8.7), add `WeComErrorInfo` interface, update `formatMcpError` to lookup catalog and emit `"<errmsg> (errcode=<N>): <message>. Suggestion: <hint>"` format when found

@@ -1,6 +1,6 @@
 ---
 active: true
-iteration: 2
+iteration: 3
 session_id: 
 max_iterations: 30
 completion_promise: "Phase A complete: all T-A.1 through T-A.15 status=completed"

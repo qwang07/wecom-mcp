@@ -27,15 +27,15 @@ describe("WeComApiError", () => {
 });
 
 describe("formatMcpError", () => {
-  test("formats WeComApiError for MCP response", () => {
-    const err = new WeComApiError(60011, "no permission");
+  test("formats uncatalogued WeComApiError for MCP response", () => {
+    const err = new WeComApiError(999999, "some error");
     const result = formatMcpError(err);
     expect(result).toEqual({
       isError: true,
       content: [
         {
           type: "text",
-          text: "WeCom API error 60011: no permission",
+          text: "WeCom API error 999999: some error",
         },
       ],
     });
