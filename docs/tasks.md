@@ -137,9 +137,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: export `xorRefinement`, `validateAuthValue`, `conditionalEnumRefinement`, `exclusiveFieldsRefinement`, `deprecatedFieldsWarning` + the 6 auth-matrix constants (`AUTH_ALLOWED_SPACE_CREATE` etc.)
 - **Verify**: zod refinement tests with valid/invalid input pairs for each helper
 
-### T-A.8 — [ ] Create src/util/privacy.ts
+### T-A.8 — [~] Create src/util/privacy.ts
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/util/privacy.ts`, `tests/unit/util/privacy.test.ts`
 - **Spec anchors**: §2.8.4
 - **Change**: export `USER_PRIVACY_FIELDS` (13 strings), `stripUserPrivacy`, `stripUserListPrivacy`
