@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { loadConfig } from "../src/config";
 import { createTokenManager } from "../src/auth/token-manager";
-import { createApiClient } from "../src/api/client";
+import { createApiClient, DRIVE_BASE_URL } from "../src/api/client";
 import { createSpaceApi } from "../src/api/space";
 import { createFileApi } from "../src/api/file";
 import { createPermissionApi } from "../src/api/permission";
@@ -10,7 +10,7 @@ const config = loadConfig();
 export const ADMIN_USERID = process.env.WECOM_ADMIN_USERID!;
 
 export const tokenManager = createTokenManager(config);
-export const apiClient = createApiClient(tokenManager);
+export const apiClient = createApiClient(tokenManager, { baseUrl: DRIVE_BASE_URL });
 export const spaceApi = createSpaceApi(apiClient);
 export const fileApi = createFileApi(apiClient);
 export const permissionApi = createPermissionApi(apiClient);

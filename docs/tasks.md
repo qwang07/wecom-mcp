@@ -78,9 +78,9 @@ Each task has a `Status` field using one of three values:
 
 Foundational utilities, schemas, error catalog, test infrastructure. Must complete before any module work.
 
-### T-A.1 — [~] Parameterize ApiClient with baseUrl and add get() method
+### T-A.1 — [x] Parameterize ApiClient with baseUrl and add get() method
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/api/client.ts`
 - **Spec anchors**: §2.5
 - **Change**: `createApiClient(tokenManager, options: { baseUrl }, fetchFn?)` — remove hardcoded `BASE_URL`. Add `get<T>(endpoint, params?)` method that builds query string via `buildQueryString` (added in T-A.6).

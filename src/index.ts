@@ -3,7 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { loadConfig } from "./config";
 import { createTokenManager } from "./auth/token-manager";
-import { createApiClient } from "./api/client";
+import { createApiClient, DRIVE_BASE_URL } from "./api/client";
 import { createSpaceApi } from "./api/space";
 import { createFileApi } from "./api/file";
 import { createPermissionApi } from "./api/permission";
@@ -13,7 +13,7 @@ import { registerAllPrompts } from "./prompts/register";
 
 const config = loadConfig();
 const tokenManager = createTokenManager(config);
-const apiClient = createApiClient(tokenManager);
+const apiClient = createApiClient(tokenManager, { baseUrl: DRIVE_BASE_URL });
 const spaceApi = createSpaceApi(apiClient);
 const fileApi = createFileApi(apiClient);
 const permissionApi = createPermissionApi(apiClient);
