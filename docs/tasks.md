@@ -112,9 +112,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: export `OffsetPage<T>`, `CursorPage<T>`, `paginateAll`, `paginateAllCursor`
 - **Verify**: unit tests cover (a) single-page exhaustion, (b) multi-page iteration, (c) cursor/next drift
 
-### T-A.5 — [ ] Create src/util/batch.ts
+### T-A.5 — [x] Create src/util/batch.ts
 
-- **Status**: pending
+- **Status**: completed
 - **Files**: `src/util/batch.ts`, `tests/unit/util/batch.test.ts`
 - **Spec anchors**: §2.8.2
 - **Change**: export `chunkBatch` + `BATCH_LIMITS` constant map
