@@ -193,9 +193,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: export 4 factory functions implementing Mock Patterns 1-4
 - **Verify**: unit test that uses each factory and asserts expected fetch behavior
 
-### T-A.15 — [ ] Create tests/integration/setup.ts
+### T-A.15 — [~] Create tests/integration/setup.ts
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `tests/integration/setup.ts`
 - **Spec anchors**: §5.4
 - **Change**: export `createTestTokenManager`, per-module `createXxxClient`, `callTool` helper, `TEST_CONSTANTS` from `.env`. Add `.env.example` entries for all 6 test env vars
