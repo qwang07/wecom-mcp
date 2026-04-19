@@ -1,0 +1,914 @@
+# wecom-mcp Implementation Tasks
+
+> Generated from `docs/specs.md`. Each task is a discrete unit of work (~2-4 hours) that can be executed and verified independently.
+>
+> **Scope**: 75 tools across 4 modules (Contact 3 + Approval 6 + Drive 21 + Doc 45), plus foundation utilities, schemas, and tests.
+>
+> **Execution model**: Phases A→F are sequential (later phases depend on earlier). Within a phase, most tasks are parallelizable. The dependency column uses task IDs with prefix `T<phase>.<n>`.
+>
+> **Verification**: every task ends with a concrete pass/fail check. A task is "done" only when its verification passes. Tests are written alongside implementation (TDD per §5.1 Acceptance Criteria Matrix).
+
+---
+
+## Standard Task Workflow (applies to every task)
+
+Every task follows this 5-step TDD loop:
+
+**Step 1 — Write tests (RED)**
+- Before any implementation code, write the test cases covering the task's `Verify` criteria + applicable §5.1 Acceptance Criteria (U1-U7 universal + category cases)
+- Use fixtures from `tests/fixtures/<module>/` or the `mock-fetch` helper patterns (§5.3)
+- Use `assertMcpSuccess / assertMcpError / assertNoPrivacyFields / assertZodRejection` helpers (§5.5)
+- Run tests — they MUST fail (red). If they pass without any implementation, the tests are wrong.
+
+**Step 2 — Implement (GREEN)**
+- Write the minimum code needed to make tests pass
+- Wire schemas from `src/schemas/`, utilities from `src/util/`
+- Follow §3 naming conventions (kebab-case files, PascalCase types, `<module>_` tool prefix)
+- Every tool handler wrapped in `wrapToolHandler` (§2.6)
+
+**Step 3 — Review**
+- Launch `superpowers:code-reviewer` agent with BASE_SHA (pre-task commit) + HEAD_SHA (current) + the spec anchors
+- Address Critical / Important feedback immediately
+- Informational feedback judgment-call
+
+**Step 4 — Test / fix loop**
+- Run `bun run test tests/unit/...` (the task's test file) — must be green
+- Run `bun run typecheck` — no errors
+- If failing, debug root cause (use `superpowers:systematic-debugging` for non-trivial bugs); do NOT silence failures
+- Loop until green; if same issue persists 3 iterations, STOP and surface to user
+
+**Step 5 — Simplify**
+- Run `code-simplifier` agent on the changed files
+- Accept genuine simplifications (dead code removal, redundant abstractions, duplicated logic)
+- Reject over-engineering suggestions (premature patterns, speculative generality)
+- Re-run tests after simplification to ensure no regression
+
+**Task complete** = all 5 steps done + `Verify` criterion satisfied + tests pass + no code-reviewer Critical/Important open.
+
+**Blocked-task handling**: if a task discovers spec ambiguity or missing info, STOP. Do NOT guess. Surface the gap, update `docs/specs.md`, then resume.
+
+---
+
+## Status Tracking
+
+Each task has a `Status` field using one of three values:
+
+- `pending` — not yet started
+- `in_progress` — actively being worked on (only ONE task per executor at a time)
+- `completed` — all 5 workflow steps done, verify passed
+
+**Updating status**: when starting a task, change `Status: pending` → `Status: in_progress`. When finishing, change to `Status: completed`. Do not skip statuses. Status updates happen inline in this file.
+
+**Progress indicator in task header**: `[ ]` pending, `[~]` in_progress, `[x]` completed.
+
+---
+
+## Legend
+
+- **Subject**: imperative summary ("Add X", "Refactor Y")
+- **Status**: pending / in_progress / completed
+- **Files**: paths to create / modify
+- **Spec anchors**: §-references that define the contract
+- **Blocks / Blocked-by**: dependency IDs
+- **Verify**: concrete check that proves completion
+
+---
+
+## Phase A — Foundation (no module dependencies; parallelizable within phase)
+
+Foundational utilities, schemas, error catalog, test infrastructure. Must complete before any module work.
+
+### T-A.1 — [ ] Parameterize ApiClient with baseUrl and add get() method
+
+- **Status**: pending
+- **Files**: `src/api/client.ts`
+- **Spec anchors**: §2.5
+- **Change**: `createApiClient(tokenManager, options: { baseUrl }, fetchFn?)` — remove hardcoded `BASE_URL`. Add `get<T>(endpoint, params?)` method that builds query string via `buildQueryString` (added in T-A.6).
+- **Blocks**: all Drive / Contact / Approval / Doc tasks depend on this
+- **Verify**: `bun run typecheck` passes; existing Drive tests still pass against the parameterized client (temporarily wire with `DRIVE_BASE_URL` constant)
+
+### T-A.2 — [ ] Add 4 module base URL constants
+
+- **Status**: pending
+- **Files**: `src/api/client.ts` (export `CONTACT_BASE_URL / APPROVAL_BASE_URL / DRIVE_BASE_URL / DOC_BASE_URL`)
+- **Spec anchors**: §2.5
+- **Change**: export 4 string constants with the WeCom endpoints
+- **Blocks**: T-A.1 consumes; all module `register.ts` will import from here
+- **Verify**: constants exported and importable; values match §2.5 table exactly
+
+### T-A.3 — [ ] Extend errors.ts with WECOM_ERROR_CATALOG + enhanced formatMcpError
+
+- **Status**: pending
+- **Files**: `src/errors.ts`
+- **Spec anchors**: §2.8.7
+- **Change**: add `WECOM_ERROR_CATALOG` map (20+ entries from §2.8.7), add `WeComErrorInfo` interface, update `formatMcpError` to lookup catalog and emit `"<errmsg> (errcode=<N>): <message>. Suggestion: <hint>"` format when found
+- **Verify**: unit test `tests/unit/errors.test.ts` asserts enhanced message for a catalogued code, raw fallback for unknown code
+
+### T-A.4 — [ ] Create src/util/pagination.ts
+
+- **Status**: pending
+- **Files**: `src/util/pagination.ts`, `tests/unit/util/pagination.test.ts`
+- **Spec anchors**: §2.8.1
+- **Change**: export `OffsetPage<T>`, `CursorPage<T>`, `paginateAll`, `paginateAllCursor`
+- **Verify**: unit tests cover (a) single-page exhaustion, (b) multi-page iteration, (c) cursor/next drift
+
+### T-A.5 — [ ] Create src/util/batch.ts
+
+- **Status**: pending
+- **Files**: `src/util/batch.ts`, `tests/unit/util/batch.test.ts`
+- **Spec anchors**: §2.8.2
+- **Change**: export `chunkBatch` + `BATCH_LIMITS` constant map
+- **Verify**: unit tests cover (a) input at limit → 1 chunk, (b) input > limit → N chunks, (c) empty input → empty array
+
+### T-A.6 — [ ] Create src/util/http.ts (buildQueryString)
+
+- **Status**: pending
+- **Files**: `src/util/http.ts`, `tests/unit/util/http.test.ts`
+- **Spec anchors**: §2.8.5
+- **Change**: export `buildQueryString(params)` — URL-encodes keys/values, skips null/undefined, stringifies numbers
+- **Blocks**: T-A.1's `ApiClient.get()` implementation
+- **Verify**: test covers `{ id: 1, name: "张三", skip: null }` → `"id=1&name=%E5%BC%A0%E4%B8%89"`
+
+### T-A.7 — [ ] Create src/util/validators.ts
+
+- **Status**: pending
+- **Files**: `src/util/validators.ts`, `tests/unit/util/validators.test.ts`
+- **Spec anchors**: §2.8.3, §2.7 (conditional refinements)
+- **Change**: export `xorRefinement`, `validateAuthValue`, `conditionalEnumRefinement`, `exclusiveFieldsRefinement`, `deprecatedFieldsWarning` + the 6 auth-matrix constants (`AUTH_ALLOWED_SPACE_CREATE` etc.)
+- **Verify**: zod refinement tests with valid/invalid input pairs for each helper
+
+### T-A.8 — [ ] Create src/util/privacy.ts
+
+- **Status**: pending
+- **Files**: `src/util/privacy.ts`, `tests/unit/util/privacy.test.ts`
+- **Spec anchors**: §2.8.4
+- **Change**: export `USER_PRIVACY_FIELDS` (13 strings), `stripUserPrivacy`, `stripUserListPrivacy`
+- **Verify**: test feeds a user object with all 13 fields → asserts all absent in output
+
+### T-A.9 — [ ] Create src/util/time.ts
+
+- **Status**: pending
+- **Files**: `src/util/time.ts`, `tests/unit/util/time.test.ts`
+- **Spec anchors**: §2.8.6
+- **Change**: export `toUnixSeconds`, `toUnixMillisString`, `alignToDayStart`, `alignToDayEnd`, `alignToHalfDay` (default tz `Asia/Shanghai`)
+- **Verify**: `alignToDayStart(2024-01-15T14:30:00+08:00)` returns unix seconds of `2024-01-15T00:00:00+08:00`
+
+### T-A.10 — [ ] Create src/schemas/common.ts
+
+- **Status**: pending
+- **Files**: `src/schemas/common.ts`
+- **Spec anchors**: §2.9
+- **Change**: export `WeComBaseResponseSchema`, `LangTextSchema`, `PaginationInputSchema`, `XorDocidFormidSchema`, `UserOrTmpExternalUseridSchema` + inferred TypeScript types via dual-export pattern
+- **Verify**: `bun run typecheck`; import test from Approval task proves the types are consumable
+
+### T-A.11 — [ ] Create src/schemas/auth.ts
+
+- **Status**: pending
+- **Files**: `src/schemas/auth.ts`
+- **Spec anchors**: §2.9, §4.3 Drive, §4.4 Doc permission
+- **Change**: export `AuthInfoSchema`, `SpaceAclDelEntrySchema`, `FileAclEntrySchema`, `FileAclDelEntrySchema`, `DocAuthSchema`, `DocCorpAuthSchema`, `DocMemberEntrySchema`, `DocDeptAuthEntrySchema`
+- **Verify**: parse test with sample JSON from spec for each schema
+
+### T-A.12 — [ ] Test infrastructure setup (scripts + directories)
+
+- **Status**: pending
+- **Files**: `package.json` (scripts), `tests/unit/`, `tests/integration/`, `tests/fixtures/`
+- **Spec anchors**: §5 scripts block, §5.2 fixture layout
+- **Change**: update `package.json` scripts to `test / test:integration / test:all`; create empty directory structure per §5.2
+- **Verify**: `bun run test` runs zero tests without error; `bun run test:integration` runs zero tests without error
+
+### T-A.13 — [ ] Create tests/unit/support/assertions.ts
+
+- **Status**: pending
+- **Files**: `tests/unit/support/assertions.ts`
+- **Spec anchors**: §5.5
+- **Change**: export `assertMcpSuccess`, `assertMcpError`, `assertNoPrivacyFields`, `assertZodRejection` per §5.5 signatures
+- **Verify**: import in a smoke test that exercises each helper with expected/unexpected inputs
+
+### T-A.14 — [ ] Create tests/unit/support/mock-fetch.ts
+
+- **Status**: pending
+- **Files**: `tests/unit/support/mock-fetch.ts`
+- **Spec anchors**: §5.3
+- **Change**: export 4 factory functions implementing Mock Patterns 1-4
+- **Verify**: unit test that uses each factory and asserts expected fetch behavior
+
+### T-A.15 — [ ] Create tests/integration/setup.ts
+
+- **Status**: pending
+- **Files**: `tests/integration/setup.ts`
+- **Spec anchors**: §5.4
+- **Change**: export `createTestTokenManager`, per-module `createXxxClient`, `callTool` helper, `TEST_CONSTANTS` from `.env`. Add `.env.example` entries for all 6 test env vars
+- **Verify**: a smoke integration test imports from setup and calls `createTestTokenManager()` without error
+
+---
+
+## Phase B — Drive Migration (21 tools; depends on Phase A)
+
+Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modular (`src/modules/drive/`) and update to match spec.
+
+### T-B.0 — [ ] Scaffold src/modules/drive/ and move existing files
+
+- **Status**: pending
+- **Files**: `src/modules/drive/api/{types,space,file,permission}.ts`, `src/modules/drive/tools/{space-tools,file-tools,permission-tools}.ts`, `src/modules/drive/{resources,prompts,register}.ts`
+- **Change**: `git mv` existing `src/api/{space,file,permission,types}.ts` → `src/modules/drive/api/`; same for tools; same for resources and prompts. Create `register.ts` that wires everything via `createApiClient(tm, { baseUrl: DRIVE_BASE_URL })`. Update `src/index.ts` to call `registerDrive(server, tokenManager)`.
+- **Blocks**: T-B.1 .. T-B.21
+- **Verify**: `bun run typecheck` passes; existing drive tests pass (may need `import` path updates)
+
+### T-B.1 — [ ] Create src/schemas/drive.ts
+
+- **Status**: pending
+- **Files**: `src/schemas/drive.ts`
+- **Spec anchors**: §2.9, §4.3 Key Types
+- **Change**: export `FileTypeSchema` (6 values), `FileCreateTypeSchema` (3 values), `FileStatusSchema`, `FileSortTypeSchema`, `FileAuthScopeSchema` (5 values), `ShareUrlAuthSchema` (5 values including 200), `SpaceSecureSettingSchema`
+- **Verify**: typecheck; parse test with spec-canonical JSON
+
+### T-B.2 — [ ] Drive tool: drive_space_create (rename + validation)
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/space-tools.ts`, `tests/unit/modules/drive/space_create.test.ts`
+- **Spec anchors**: §4.3 `drive_space_create`
+- **Change**: rename `wecom_space_create` → `drive_space_create`. Add `validateAuthValue(auth, AUTH_ALLOWED_SPACE_CREATE)` per entry. Keep admin auto-injection. Strip top-level `userid` if accidentally passed (surface as rejection via zod).
+- **Verify**: unit tests cover U1-U7 (§5.1) + category A1-A3 (auth subset) + admin-injection path
+
+### T-B.3 — [ ] Drive tool: drive_space_info (switch endpoint to new_space_info)
+
+- **Status**: pending
+- **Files**: `src/modules/drive/api/space.ts`, `src/modules/drive/api/types.ts`, `tests/unit/modules/drive/space_info.test.ts`
+- **Spec anchors**: §4.3 `drive_space_info`
+- **Change**: change endpoint from `space_info` to **`new_space_info`**. Expand `SpaceInfoResponse.space_info` to include `secure_setting: SpaceSecureSetting`. Rename tool.
+- **Verify**: unit tests covering U1-U7; fixture `tests/fixtures/drive/space_info.success.json` captured from live
+
+### T-B.4 — [ ] Drive tool: drive_space_rename
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/space-tools.ts`
+- **Change**: rename tool; no semantic change
+- **Verify**: unit tests U1-U7
+
+### T-B.5 — [ ] Drive tool: drive_space_dismiss
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/space-tools.ts`
+- **Change**: rename; ensure `destructiveHint: true` annotation
+- **Verify**: unit tests U1-U7 + D1 (destructive annotation)
+
+### T-B.6 — [ ] Drive tool: drive_file_list
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/file-tools.ts`, `src/modules/drive/api/types.ts`
+- **Spec anchors**: §4.3 `drive_file_list`
+- **Change**: rename. Remove deprecated `userid` param if present. Make sort_type / start / limit REQUIRED (per spec). `limit` max 1000.
+- **Verify**: unit tests U1-U7 + G1-G3 (pagination)
+
+### T-B.7 — [ ] Drive tool: drive_file_info
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/file-tools.ts`
+- **Change**: rename; strip `create_userid` / `update_userid` fields from response type (removed per new WeCom docs)
+- **Verify**: unit tests U1-U7
+
+### T-B.8 — [ ] Drive tool: drive_file_download
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/file-tools.ts`
+- **Change**: rename; do NOT expose `selected_ticket`
+- **Verify**: unit tests U1-U7
+
+### T-B.9 — [ ] Drive tool: drive_file_create
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/file-tools.ts`
+- **Spec anchors**: §4.3 `drive_file_create`
+- **Change**: rename; restrict `file_type` to `z.enum([1, 3, 4])` (only folder/doc/sheet — not file=2 / form=5 / slides=6 / smartsheet=10)
+- **Verify**: unit tests U1-U7 + rejection of file_type=2/5/6
+
+### T-B.10 — [ ] Drive tool: drive_file_upload
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/file-tools.ts`
+- **Change**: rename; enforce base64 no data-URI prefix client-side; document 10MB limit in description
+- **Verify**: unit tests U1-U7 + base64-format check
+
+### T-B.11 — [ ] Drive tool: drive_file_rename
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/file-tools.ts`, `src/modules/drive/api/types.ts`
+- **Spec anchors**: §4.3 `drive_file_rename`
+- **Change**: rename; update `FileRenameResponse` to include `file: Omit<FileItem, "url">` (per current WeCom docs — prior spec said no file object, corrected)
+- **Verify**: unit tests U1-U7; fixture captured
+
+### T-B.12 — [ ] Drive tool: drive_file_move
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/file-tools.ts`
+- **Change**: rename; fileid array input
+- **Verify**: unit tests U1-U7
+
+### T-B.13 — [ ] Drive tool: drive_file_delete
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/file-tools.ts`
+- **Change**: rename; `destructiveHint: true`
+- **Verify**: unit tests U1-U7 + D1
+
+### T-B.14 — [ ] Drive tool: drive_space_acl_add
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/permission-tools.ts`
+- **Spec anchors**: §4.3 `drive_space_acl_add`
+- **Change**: rename; `validateAuthValue(auth, AUTH_ALLOWED_SPACE_ACL_ADD)` — auth in {1, 7} (NOT 4); per-entry `xorRefinement(['userid', 'departmentid'])`; reject auth=7 for department entries
+- **Verify**: unit tests U1-U7 + A1-A3 + X1-X4
+
+### T-B.15 — [ ] Drive tool: drive_space_acl_del
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/permission-tools.ts`
+- **Change**: rename; `SpaceAclDelEntry` (no auth); `destructiveHint: true`
+- **Verify**: unit tests U1-U7 + X1-X4 + D1
+
+### T-B.16 — [ ] Drive tool: drive_space_setting
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/permission-tools.ts`
+- **Spec anchors**: §4.3 `drive_space_setting`
+- **Change**: rename; PATCH semantics (all fields optional except spaceid); `share_url_no_approve_default_auth: z.enum([1,2,4,5,200])`
+- **Verify**: unit tests U1-U7 + C1-C2
+
+### T-B.17 — [ ] Drive tool: drive_space_share
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/permission-tools.ts`
+- **Change**: rename; `readOnlyHint: true`; response field is `space_share_url`
+- **Verify**: unit tests U1-U7
+
+### T-B.18 — [ ] Drive tool: drive_file_acl_add
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/permission-tools.ts`
+- **Spec anchors**: §4.3 `drive_file_acl_add`
+- **Change**: rename; `auth: z.literal(1)` only; add `deprecatedFieldsWarning(['type', 'departmentid'], ...)`; `userid` required unconditionally per docs
+- **Verify**: unit tests U1-U7 + A1-A3 + deprecated-field warning emitted
+
+### T-B.19 — [ ] Drive tool: drive_file_acl_del
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/permission-tools.ts`
+- **Change**: rename; same deprecation pattern as acl_add; `destructiveHint: true`
+- **Verify**: unit tests U1-U7 + D1
+
+### T-B.20 — [ ] Drive tool: drive_file_setting
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/permission-tools.ts`
+- **Spec anchors**: §4.3 `drive_file_setting`
+- **Change**: rename; `auth_scope: z.enum([1,2,3,4,5])`; `auth: z.enum([1,4]).optional()`; document that `auth=7` is NOT accepted here (only in space-level)
+- **Verify**: unit tests U1-U7 + A1-A3; rejection of `auth=7`
+
+### T-B.21 — [ ] Drive tool: drive_file_share
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/permission-tools.ts`
+- **Change**: rename; `readOnlyHint: true`; response field `share_url` (no space_ prefix)
+- **Verify**: unit tests U1-U7
+
+### T-B.22 — [ ] Drive tool: drive_file_permission
+
+- **Status**: pending
+- **Files**: `src/modules/drive/tools/permission-tools.ts`, `src/modules/drive/api/types.ts`
+- **Spec anchors**: §4.3 `drive_file_permission`
+- **Change**: rename from `wecom_file_permission`; update response type `FilePermissionResponse` to match current WeCom shape: `share_range` (corp_internal_auth as `number`), `secure_setting`, `inherit_father_auth`, `file_member_list?`, `member_list?`, `co_auth_list?`, `watermark`
+- **Verify**: unit tests U1-U7; fixture captured from live for both folder and file cases
+
+### T-B.23 — [ ] Drive resources & prompts migration
+
+- **Status**: pending
+- **Files**: `src/modules/drive/resources.ts`, `src/modules/drive/prompts.ts`
+- **Change**: migrate existing 3 resources (wecom-drive:// URIs) + 3 prompts to module-local files; register via drive `register.ts`
+- **Verify**: MCP server starts; resources / prompts listed correctly
+
+### T-B.24 — [ ] Drive integration lifecycle tests
+
+- **Status**: pending
+- **Files**: `tests/integration/modules/drive/space-lifecycle.test.ts`, `file-lifecycle.test.ts`, `permission-lifecycle.test.ts`
+- **Spec anchors**: §5.4
+- **Change**: create space → perform file / permission operations → dismiss space in afterAll. Cover at minimum one happy-path per tool.
+- **Verify**: `bun run test:integration tests/integration/modules/drive/` all green against live WeCom
+
+---
+
+## Phase C — Contact Module (3 tools; depends on Phase A)
+
+### T-C.0 — [ ] Scaffold src/modules/contact/
+
+- **Status**: pending
+- **Files**: `src/modules/contact/api/{types,department,user}.ts`, `src/modules/contact/tools/contact-tools.ts`, `src/modules/contact/register.ts`
+- **Change**: create directory structure with empty stubs; wire `createApiClient(tm, { baseUrl: CONTACT_BASE_URL })`
+- **Blocks**: T-C.1 .. T-C.4
+
+### T-C.1 — [ ] Contact types + schemas
+
+- **Status**: pending
+- **Files**: `src/modules/contact/api/types.ts`, `src/schemas/contact.ts` (if desired or co-locate)
+- **Spec anchors**: §4.1 Key Types
+- **Change**: define `Department`, `User` interfaces + matching zod schemas
+- **Verify**: typecheck
+
+### T-C.2 — [ ] Contact tool: contact_list_departments
+
+- **Status**: pending
+- **Files**: `src/modules/contact/api/department.ts`, `src/modules/contact/tools/contact-tools.ts`, `tests/unit/modules/contact/list_departments.test.ts`
+- **Spec anchors**: §4.1 `contact_list_departments`
+- **Change**: implement via `ApiClient.get('department/list', { id })`; `id` optional; `readOnlyHint: true`
+- **Verify**: unit tests U1-U7; fixture `tests/fixtures/contact/list_departments.success.json` captured
+
+### T-C.3 — [ ] Contact tool: contact_list_users
+
+- **Status**: pending
+- **Files**: `src/modules/contact/api/user.ts`, `src/modules/contact/tools/contact-tools.ts`, `tests/unit/modules/contact/list_users.test.ts`
+- **Spec anchors**: §4.1 `contact_list_users`
+- **Change**: implement via `ApiClient.get('user/list', { department_id })`; apply `stripUserListPrivacy` on response before MCP layer
+- **Verify**: unit tests U1-U7 + P1-P2 (privacy stripping); test feeds mock response with all 13 privacy fields → assert all absent
+
+### T-C.4 — [ ] Contact tool: contact_get_user
+
+- **Status**: pending
+- **Files**: `src/modules/contact/api/user.ts`, `src/modules/contact/tools/contact-tools.ts`, `tests/unit/modules/contact/get_user.test.ts`
+- **Spec anchors**: §4.1 `contact_get_user`
+- **Change**: implement via `ApiClient.get('user/get', { userid })`; apply `stripUserPrivacy`; `userid: z.string().min(1).max(64)`
+- **Verify**: unit tests U1-U7 + P1-P2; fixture captured
+
+### T-C.5 — [ ] Contact integration test
+
+- **Status**: pending
+- **Files**: `tests/integration/modules/contact/contact.test.ts`
+- **Change**: live smoke test: `contact_list_departments(root)` → `contact_list_users(dept)` → `contact_get_user(TEST_USERID)`
+- **Verify**: against live WeCom, all three calls succeed; no privacy fields present in responses
+
+---
+
+## Phase D — Approval Module (6 tools; depends on Phase A)
+
+### T-D.0 — [ ] Scaffold src/modules/approval/
+
+- **Status**: pending
+- **Files**: `src/modules/approval/api/{types,approval,template}.ts`, `src/modules/approval/tools/{approval-tools,template-tools}.ts`, `src/modules/approval/register.ts`
+- **Change**: directory structure + register.ts wiring `APPROVAL_BASE_URL`
+- **Blocks**: T-D.1 .. T-D.7
+
+### T-D.1 — [ ] Approval types + schemas
+
+- **Status**: pending
+- **Files**: `src/modules/approval/api/types.ts`, `src/schemas/approval.ts`
+- **Spec anchors**: §4.2 Shared Types, Key Types
+- **Change**: define `LangText`, `ControlType` (17 writable + 2 read-only = 18 including Formula; +PunchCorrection for instances = 19), all 11 `ControlDefinition` variants + 13 `TemplateControlDefinition` variants, `ApplyControlValue` discriminated union (15 variants), `ControlInstance` read-side union (18 variants), `SpStatus`, `SliceInfo` + `ApplySliceInfo`, `ProcessConfig`, `ProcessNode`, `SpRecord`, `ApprovalDetail`, full request/response shapes
+- **Verify**: typecheck; representative parse tests for each discriminated union
+
+### T-D.2 — [ ] Approval tool: approval_create_template
+
+- **Status**: pending
+- **Files**: `src/modules/approval/api/template.ts`, `src/modules/approval/tools/template-tools.ts`, `tests/unit/modules/approval/create_template.test.ts`
+- **Spec anchors**: §4.2 `approval_create_template`
+- **Change**: implement; 11 control-config variants validated by zod discriminated union; enforce constraints (name ≤ 40 chars, control id format, Vacation/Attendance mutual exclusion within template, Table.children restrictions)
+- **Verify**: unit tests U1-U7; tests for each constraint; fixture captured
+
+### T-D.3 — [ ] Approval tool: approval_update_template
+
+- **Status**: pending
+- **Files**: `src/modules/approval/api/template.ts`, `src/modules/approval/tools/template-tools.ts`
+- **Change**: reuse `ControlDefinition` from create; require `template_id`; surface 301115 correctly
+- **Verify**: unit tests U1-U7
+
+### T-D.4 — [ ] Approval tool: approval_get_template
+
+- **Status**: pending
+- **Files**: `src/modules/approval/api/template.ts`, `src/modules/approval/tools/template-tools.ts`
+- **Spec anchors**: §4.2 `approval_get_template`
+- **Change**: implement; response uses `TemplateControlDefinition` (read-side with extras like `op_relations`, `vacation_list`, `stat_field`, `exp_type`, Formula); `readOnlyHint: true`
+- **Verify**: unit tests U1-U7 + E1-E2 (forward compat for unknown enum variants); fixture captured
+
+### T-D.5 — [ ] Approval tool: approval_apply_event
+
+- **Status**: pending
+- **Files**: `src/modules/approval/api/approval.ts`, `src/modules/approval/tools/approval-tools.ts`
+- **Spec anchors**: §4.2 `approval_apply_event`
+- **Change**: implement; `ApplyControlValue` discriminated union (15 variants); forbid Tips/Formula/PunchCorrection in `apply_data.contents`; halfday time alignment via `alignToHalfDay`; `summary_list` 1-3 rows, each ≤ 20 chars; `process` required when `use_template_approver=0`
+- **Verify**: unit tests U1-U7 + F1-F2 (preflight) + T1-T2 (time alignment)
+
+### T-D.6 — [ ] Approval tool: approval_get_detail
+
+- **Status**: pending
+- **Files**: `src/modules/approval/api/approval.ts`, `src/modules/approval/tools/approval-tools.ts`
+- **Spec anchors**: §4.2 `approval_get_detail`
+- **Change**: implement; response `ControlInstance` union (18 variants including PunchCorrection + Formula); parse `applyer` vs `batch_applyer` (mutually exclusive); `sp_record[]` + `process_list.node_list[]`
+- **Verify**: unit tests U1-U7 + E1-E2; fixture covers all 18 ControlInstance variants
+
+### T-D.7 — [ ] Approval tool: approval_list_instances
+
+- **Status**: pending
+- **Files**: `src/modules/approval/api/approval.ts`, `src/modules/approval/tools/approval-tools.ts`
+- **Spec anchors**: §4.2 `approval_list_instances`
+- **Change**: implement; time-span refinement ≤ 31 days; cursor pagination (`new_cursor`/`new_next_cursor`); `ApprovalFilterKey` enum; `record_type` 1-9 enum
+- **Verify**: unit tests U1-U7 + G1-G3 + time-span rejection
+
+### T-D.8 — [ ] Approval integration tests
+
+- **Status**: pending
+- **Files**: `tests/integration/modules/approval/template-lifecycle.test.ts`, `apply-loop.test.ts`, `list-instances.test.ts`
+- **Change**: template lifecycle (create/update/get/delete via UI); self-approval loop (get_template → apply_event with creator=approver=TEST_USERID → get_detail); list_instances with filters
+- **Verify**: all integration tests pass against live WeCom with `TEST_APPROVAL_TEMPLATE_ID` pre-configured
+
+---
+
+## Phase E — Documents Module (45 tools; depends on Phase A; parallelizable by sub-area after scaffolding)
+
+### T-E.0 — [ ] Scaffold src/modules/doc/
+
+- **Status**: pending
+- **Files**: `src/modules/doc/api/{types,document,content,smartsheet,form,permission,image}.ts`, `src/modules/doc/tools/{doc-management-tools,doc-content-tools,smartsheet-tools,form-tools,permission-tools,image-tools}.ts`, `src/modules/doc/register.ts`
+- **Change**: directory + empty stubs + register.ts wiring `DOC_BASE_URL`
+- **Blocks**: all Phase E tasks
+
+### T-E.1 — [ ] Doc schemas
+
+- **Status**: pending
+- **Files**: `src/schemas/doc.ts`, `src/schemas/smartsheet.ts`, `src/schemas/form.ts`
+- **Spec anchors**: §2.9, §4.4 Shared Types throughout
+- **Change**: define zod schemas for `DocType`, `DocNodeType` (9-value), all node-property enums (AlignmentType, TextDirection, PageOrientation, LineSpacingRule, TextVerticalAlign, TableHorizontalAlignmentType, TableLayoutType, VerticalAlignment, AddonSourceType, RelativeFromHorizontal/Vertical, WrapText); for SmartSheet: `FieldType` 24-value, `ViewType` 5-value, all field-property types, `CellValue` discriminated union (12 variants), `CellValueKeyType`, content-permission enums (`ContentRuleType`, `SheetPriv`, `FieldRangeType`, `RecordRangeType`, `ContentRecordOper`, `OtherPriv`); for Forms: `FormReplyType` 14-value, `QuestionExtendSetting` discriminated union (11 variants), `FillOutAuth`, `RepeatType`, `ForkFinishType`, `FormStatReqType`
+- **Verify**: typecheck; parse tests for each discriminated union
+
+### Doc Management (5 tools): T-E.2 .. T-E.6
+
+### T-E.2 — [ ] doc_create
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_create`
+- **Change**: `doc_type: z.enum([3,4,10])`; spaceid/fatherid paired refinement; `doc_name` ≤ 255 chars
+- **Verify**: U1-U7 + paired-field refinement tests
+
+### T-E.3 — [ ] doc_rename
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_rename`
+- **Change**: `xorRefinement(['docid', 'formid'])`
+- **Verify**: U1-U7 + X1-X4
+
+### T-E.4 — [ ] doc_delete
+
+- **Status**: pending
+- **Change**: `xorRefinement(['docid', 'formid'])`; `destructiveHint: true`
+- **Verify**: U1-U7 + X1-X4 + D1
+
+### T-E.5 — [ ] doc_get_info
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_get_info`
+- **Change**: `docid` ONLY (NO formid) — use `exclusiveFieldsRefinement(['formid'])`; `readOnlyHint: true`
+- **Verify**: U1-U7 + rejection of formid
+
+### T-E.6 — [ ] doc_share
+
+- **Status**: pending
+- **Change**: `xorRefinement(['docid', 'formid'])`; `readOnlyHint: true`
+- **Verify**: U1-U7 + X1-X4
+
+### Content Editing (5 tools): T-E.7 .. T-E.11
+
+### T-E.7 — [ ] doc_get_content
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_get_content`
+- **Change**: large nested response — `DocNode` tree (9 types); lenient enum for forward compat
+- **Verify**: U1-U7 + E1-E2
+
+### T-E.8 — [ ] doc_edit_content
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_edit_content`, index-shift algorithm
+- **Change**: batch ≤ 30; atomic (all-or-nothing); 8 operation types via `z.union`; version drift ≤ 100; inline validators for Range/Table/color/InsertImage
+- **Verify**: U1-U7 + B1 (at limit 30) + B2 (>30 rejected — NOT chunked since atomicity required); preflight test
+
+### T-E.9 — [ ] doc_get_sheet_properties
+
+- **Status**: pending
+- **Change**: `readOnlyHint: true`; preflight for `doc_edit_sheet`
+- **Verify**: U1-U7
+
+### T-E.10 — [ ] doc_get_sheet_range_data
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_get_sheet_range_data`
+- **Change**: A1 notation validation (regex); range limits documented; `GridData` response type; `CellValue` (text/link) with forward-compat
+- **Verify**: U1-U7 + A1-format tests + E1-E2
+
+### T-E.11 — [ ] doc_edit_sheet
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_edit_sheet`, partial-failure recovery
+- **Change**: batch ≤ 5; NON-atomic (parse partial responses); 4 operation variants (`add_sheet_request` / `delete_sheet_request` / `update_range_request` / `delete_dimension_request`); handler surfaces `responses[]` even on error
+- **Verify**: U1-U7 + B1 + B2 (reject >5, no chunking due to partial-failure semantics); partial-failure simulation test
+
+### SmartSheet (25 tools, grouped): T-E.12 .. T-E.36
+
+### T-E.12 — [ ] doc_smartsheet_add_sheet
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_smartsheet_add_sheet`
+- **Verify**: U1-U7
+
+### T-E.13 — [ ] doc_smartsheet_delete_sheet
+
+- **Status**: pending
+- **Change**: `destructiveHint: true`; cascades
+- **Verify**: U1-U7 + D1
+
+### T-E.14 — [ ] doc_smartsheet_update_sheet
+
+- **Status**: pending
+- **Change**: only `title` modifiable
+- **Verify**: U1-U7
+
+### T-E.15 — [ ] doc_smartsheet_get_sheet
+
+- **Status**: pending
+- **Change**: `need_all_type_sheet` default false; returns `SmartSheetListItem[]` (distinct from add-side SmartSheetProperties); `SmartSheetType` lenient for forward compat
+- **Verify**: U1-U7 + E1
+
+### T-E.16 — [ ] doc_smartsheet_add_view
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_smartsheet_add_view`
+- **Change**: conditional refinement — Gantt requires `property_gantt`, Calendar requires `property_calendar`, others forbid both
+- **Verify**: U1-U7 + C1-C2
+
+### T-E.17 — [ ] doc_smartsheet_delete_views
+
+- **Status**: pending
+- **Change**: batch (plural); `destructiveHint: true`
+- **Verify**: U1-U7 + D1
+
+### T-E.18 — [ ] doc_smartsheet_update_view
+
+- **Status**: pending
+- **Change**: PATCH semantics; `ViewColorCondition.id` discriminates create vs update per entry
+- **Verify**: U1-U7
+
+### T-E.19 — [ ] doc_smartsheet_get_views
+
+- **Status**: pending
+- **Change**: pagination (total/has_more/next); responses include `property`
+- **Verify**: U1-U7 + G1-G3
+
+### T-E.20 — [ ] doc_smartsheet_add_fields
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_smartsheet_add_fields`
+- **Change**: 18 `AddField` discriminated variants per field_type-to-property mapping; 150-field cap; reject `FIELD_TYPE_FORMULA` (read-only)
+- **Verify**: U1-U7; one test per field_type / property mapping
+
+### T-E.21 — [ ] doc_smartsheet_delete_fields
+
+- **Status**: pending
+- **Change**: batch; `destructiveHint: true`
+- **Verify**: U1-U7 + D1
+
+### T-E.22 — [ ] doc_smartsheet_update_fields
+
+- **Status**: pending
+- **Change**: field_type immutable; at least one of field_title/property must change
+- **Verify**: U1-U7 + C1-C2
+
+### T-E.23 — [ ] doc_smartsheet_get_fields
+
+- **Status**: pending
+- **Change**: filter by `view_id` / `field_ids` / `field_titles`; pagination WITHOUT has_more/next (compute via `offset + length < total`)
+- **Verify**: U1-U7 + G1-G3 adapted
+
+### T-E.24 — [ ] doc_smartsheet_add_records
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_smartsheet_add_records`
+- **Change**: batch ≤ 500 (`BATCH_LIMITS.recordAdd`) + `chunkBatch`; forbidden field types (CREATED_TIME/MODIFIED_TIME/CREATED_USER/MODIFIED_USER/FORMULA/REFERENCE/WWGROUP/AUTONUMBER); `CellValue` 10 variants; preflight `doc_smartsheet_get_fields`
+- **Verify**: U1-U7 + B1-B3 + F1-F2
+
+### T-E.25 — [ ] doc_smartsheet_delete_records
+
+- **Status**: pending
+- **Change**: batch ≤ 500; `destructiveHint: true`
+- **Verify**: U1-U7 + B1-B3 + D1
+
+### T-E.26 — [ ] doc_smartsheet_update_records
+
+- **Status**: pending
+- **Change**: batch ≤ 500; partial cell update; same forbidden fields as add
+- **Verify**: U1-U7 + B1-B3
+
+### T-E.27 — [ ] doc_smartsheet_get_records
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_smartsheet_get_records`
+- **Change**: `filter_spec`/`sort` mutually exclusive refinement; `field_titles`/`field_ids` bound to `key_type`; returns `FullRecord` (richer than CommonRecord); pagination; read-side CellValue adds REFERENCE + AUTONUMBER; CellUserValue read-side has id_type + tmp_external_userid + agentid
+- **Verify**: U1-U7 + C1-C2 (mutual exclusion) + G1-G3 + E1
+
+### T-E.28 — [ ] doc_smartsheet_add_field_group
+
+- **Status**: pending
+- **Change**: 150 group cap, 150 fields/group cap, exclusive membership
+- **Verify**: U1-U7
+
+### T-E.29 — [ ] doc_smartsheet_delete_field_groups
+
+- **Status**: pending
+- **Change**: batch (plural); members survive ungrouped; `destructiveHint: true`
+- **Verify**: U1-U7 + D1
+
+### T-E.30 — [ ] doc_smartsheet_update_field_group
+
+- **Status**: pending
+- **Change**: `children` as full replacement (not delta)
+- **Verify**: U1-U7
+
+### T-E.31 — [ ] doc_smartsheet_get_field_groups
+
+- **Status**: pending
+- **Change**: standard pagination
+- **Verify**: U1-U7 + G1-G3
+
+### T-E.32 — [ ] doc_smartsheet_content_priv_get
+
+- **Status**: pending
+- **Change**: `type: z.enum([1, 2])`; when type=2, `rule_id_list` required
+- **Verify**: U1-U7 + C1-C2
+
+### T-E.33 — [ ] doc_smartsheet_content_priv_update
+
+- **Status**: pending
+- **Change**: complex conditional refinements (type=1 requires field_default_rule, type=2 forbids it); `record_priv` required when priv=2/3; CREATED_USER literal for record-creator match
+- **Verify**: U1-U7 + C1-C2 + boundary tests for priv_list
+
+### T-E.34 — [ ] doc_smartsheet_content_priv_create_rule
+
+- **Status**: pending
+- **Change**: `name` uniqueness; 20-rule cap
+- **Verify**: U1-U7
+
+### T-E.35 — [ ] doc_smartsheet_content_priv_update_rule_members
+
+- **Status**: pending
+- **Change**: per-rule 50-member cap
+- **Verify**: U1-U7
+
+### T-E.36 — [ ] doc_smartsheet_content_priv_delete_rule
+
+- **Status**: pending
+- **Change**: cannot delete type=1 (all-member); only type=2; `destructiveHint: true`
+- **Verify**: U1-U7 + D1
+
+### Form (5 tools): T-E.37 .. T-E.41
+
+### T-E.37 — [ ] doc_create_form
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_create_form`
+- **Change**: 14 `FormReplyType` variants with 11 `QuestionExtendSetting` variants; 200-question cap; `fill_in_range` required when timed_repeat; `timed_finish` vs `timed_repeat_info` mutually exclusive
+- **Verify**: U1-U7 + C1-C2
+
+### T-E.38 — [ ] doc_modify_form
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_modify_form`
+- **Change**: `oper: z.enum([1,2])` with conditional refinement — oper=2 restricts `fill_out_auth` to {0,1}; mark deleted with `status: 2`
+- **Verify**: U1-U7 + C1-C2
+
+### T-E.39 — [ ] doc_get_form_info
+
+- **Status**: pending
+- **Change**: `FormInfoRead` includes `rule_ctime`/`rule_mtime` + `repeated_id[]`
+- **Verify**: U1-U7
+
+### T-E.40 — [ ] doc_get_form_statistic
+
+- **Status**: pending
+- **Change**: `req_type` 1|2|3; conditional start_time/end_time (required when req_type=2, day-aligned); pagination
+- **Verify**: U1-U7 + C1-C2 + T1-T2 (day alignment) + G1-G3
+
+### T-E.41 — [ ] doc_get_form_answer
+
+- **Status**: pending
+- **Change**: batch ≤ 100; preflight chain `doc_get_form_info` → `doc_get_form_statistic`; `FormReplyItem` 8 *_reply variants; anonymous submissions omit identity fields
+- **Verify**: U1-U7 + B1-B3 + F1-F2
+
+### Permission (4 tools): T-E.42 .. T-E.45
+
+### T-E.42 — [ ] doc_get_permission
+
+- **Status**: pending
+- **Change**: `docid` only (no formid); Doc-side permission types (distinct from Drive's)
+- **Verify**: U1-U7
+
+### T-E.43 — [ ] doc_set_join_rule
+
+- **Status**: pending
+- **Change**: PATCH semantics; coupling refinements; admin precondition; `update_co_auth_list` flag semantics
+- **Verify**: U1-U7 + C1-C2
+
+### T-E.44 — [ ] doc_set_member
+
+- **Status**: pending
+- **Change**: batch ≤ 100 each for add/del; `xorRefinement(['userid', 'tmp_external_userid'])` per entry; `auth: z.enum([1,2,7])`
+- **Verify**: U1-U7 + B1-B3 + X1-X4 + A1-A3
+
+### T-E.45 — [ ] doc_set_security
+
+- **Status**: pending
+- **Change**: PATCH semantics; endpoint `mod_doc_safty_setting` (typo preserved); `enable_readonly_comment` NOT writable
+- **Verify**: U1-U7 + C1-C2
+
+### T-E.46 — [ ] doc_upload_image
+
+- **Status**: pending
+- **Spec anchors**: §4.4 `doc_upload_image`
+- **Change**: endpoint `image_upload` (NOT `upload_doc_image`); base64 no data-URI; response fields typed as number despite doc claims
+- **Verify**: U1-U7
+
+### T-E.47 — [ ] Doc integration tests
+
+- **Status**: pending
+- **Files**: `tests/integration/modules/doc/doc-lifecycle.test.ts`, `smartsheet-lifecycle.test.ts`, `content-priv-lifecycle.test.ts`, `form-lifecycle.test.ts`, `permission-lifecycle.test.ts`
+- **Change**: per-subdomain lifecycle tests with create → exercise → cleanup
+- **Verify**: all against live WeCom; fixtures captured for unit tests
+
+---
+
+## Phase F — Bootstrap, Config & Docs (depends on all modules)
+
+### T-F.1 — [ ] Update src/index.ts bootstrap
+
+- **Status**: pending
+- **Files**: `src/index.ts`
+- **Spec anchors**: §2.3
+- **Change**: rewrite to call `registerContact / registerApproval / registerDrive / registerDoc` in that order; pass shared `tokenManager`
+- **Verify**: MCP server starts; `tools/list` returns all 75 tools
+
+### T-F.2 — [ ] Update CLAUDE.md to reflect final structure
+
+- **Status**: pending
+- **Files**: `CLAUDE.md`
+- **Change**: update directory section, tool counts (3 / 6 / 21 / 45 = 75), commands, schema/util file listing
+- **Verify**: CLAUDE.md links resolve; counts match spec §1
+
+### T-F.3 — [ ] Update .env.example with test variables
+
+- **Status**: pending
+- **Files**: `.env.example`
+- **Change**: add `TEST_USERID`, `TEST_DEPARTMENT_ID`, `TEST_APPROVAL_TEMPLATE_ID` alongside existing runtime vars
+- **Verify**: integration test suite reads all vars without "missing" errors
+
+### T-F.4 — [ ] End-to-end smoke test
+
+- **Status**: pending
+- **Files**: `tests/integration/smoke.test.ts`
+- **Change**: spin up MCP server, enumerate tools via `server.tools`, assert count = 75 and all expected tool names present
+- **Verify**: `bun run test:integration tests/integration/smoke.test.ts` green
+
+### T-F.5 — [ ] Coverage report
+
+- **Status**: pending
+- **Files**: `package.json` (coverage script)
+- **Spec anchors**: §5.6
+- **Change**: add `bun test --coverage` script; validate ≥ 80% line coverage
+- **Verify**: coverage report ≥ 80%
+
+### T-F.6 — [ ] Final CLAUDE.md cross-check
+
+- **Status**: pending
+- **Files**: `CLAUDE.md` + `docs/specs.md` + `docs/tasks.md`
+- **Change**: verify all three documents agree on tool counts, module layout, convention rules
+- **Verify**: manual diff / spec-reviewer agent pass
+
+---
+
+## Task Count Summary
+
+| Phase | Tasks | Prerequisite |
+|-------|-------|--------------|
+| **A. Foundation** | 15 (T-A.1 .. T-A.15) | none |
+| **B. Drive migration** | 25 (T-B.0 .. T-B.24) | Phase A |
+| **C. Contact** | 6 (T-C.0 .. T-C.5) | Phase A |
+| **D. Approval** | 9 (T-D.0 .. T-D.8) | Phase A |
+| **E. Documents** | 48 (T-E.0 .. T-E.47) | Phase A |
+| **F. Bootstrap** | 6 (T-F.1 .. T-F.6) | Phases B-E |
+| **Total** | **109 tasks** | |
+
+Phases B, C, D, E can run in parallel after Phase A completes. Phase F requires all of B-E.
+
+---
+
+## Execution Notes
+
+1. **TDD-first**: every tool task writes unit tests FIRST (RED), implements (GREEN), then refactors (per global CLAUDE.md §Phase 4 loop)
+2. **Fixture capture**: for each tool, the first integration test run captures the live response into `tests/fixtures/<module>/<tool>.success.json` and commits it. Unit tests replay via `mock-fetch` Pattern 2
+3. **Naming consistency**: every tool name uses module prefix `<module>_*`; every file uses kebab-case; every type uses PascalCase (§3.2)
+4. **Acceptance gate per task**: the task's "Verify" step MUST pass before moving on. Do not batch completions across tasks
+5. **Task reporting**: when executing, update the task status in this file (or companion tracking tool) from pending → in_progress → completed
+6. **Blocked tasks**: if a task discovers a missing spec, STOP — surface the gap, update spec, then resume
