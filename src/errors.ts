@@ -108,7 +108,7 @@ export const WECOM_ERROR_CATALOG: Record<number, WeComErrorInfo> = {
   },
 };
 
-type McpToolResult = {
+export type McpToolResult = {
   isError?: true;
   content: Array<{ type: "text"; text: string }>;
 };
