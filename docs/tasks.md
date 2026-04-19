@@ -169,9 +169,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: export `AuthInfoSchema`, `SpaceAclDelEntrySchema`, `FileAclEntrySchema`, `FileAclDelEntrySchema`, `DocAuthSchema`, `DocCorpAuthSchema`, `DocMemberEntrySchema`, `DocDeptAuthEntrySchema`
 - **Verify**: parse test with sample JSON from spec for each schema
 
-### T-A.12 — [~] Test infrastructure setup (scripts + directories)
+### T-A.12 — [x] Test infrastructure setup (scripts + directories)
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `package.json` (scripts), `tests/unit/`, `tests/integration/`, `tests/fixtures/`
 - **Spec anchors**: §5 scripts block, §5.2 fixture layout
 - **Change**: update `package.json` scripts to `test / test:integration / test:all`; create empty directory structure per §5.2
