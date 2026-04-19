@@ -153,9 +153,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: export `toUnixSeconds`, `toUnixMillisString`, `alignToDayStart`, `alignToDayEnd`, `alignToHalfDay` (default tz `Asia/Shanghai`)
 - **Verify**: `alignToDayStart(2024-01-15T14:30:00+08:00)` returns unix seconds of `2024-01-15T00:00:00+08:00`
 
-### T-A.10 — [ ] Create src/schemas/common.ts
+### T-A.10 — [~] Create src/schemas/common.ts
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/schemas/common.ts`
 - **Spec anchors**: §2.9
 - **Change**: export `WeComBaseResponseSchema`, `LangTextSchema`, `PaginationInputSchema`, `XorDocidFormidSchema`, `UserOrTmpExternalUseridSchema` + inferred TypeScript types via dual-export pattern
