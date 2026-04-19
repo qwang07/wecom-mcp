@@ -129,9 +129,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Blocks**: T-A.1's `ApiClient.get()` implementation
 - **Verify**: test covers `{ id: 1, name: "张三", skip: null }` → `"id=1&name=%E5%BC%A0%E4%B8%89"`
 
-### T-A.7 — [~] Create src/util/validators.ts
+### T-A.7 — [x] Create src/util/validators.ts
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/util/validators.ts`, `tests/unit/util/validators.test.ts`
 - **Spec anchors**: §2.8.3, §2.7 (conditional refinements)
 - **Change**: export `xorRefinement`, `validateAuthValue`, `conditionalEnumRefinement`, `exclusiveFieldsRefinement`, `deprecatedFieldsWarning` + the 6 auth-matrix constants (`AUTH_ALLOWED_SPACE_CREATE` etc.)
