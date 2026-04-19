@@ -161,9 +161,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: export `WeComBaseResponseSchema`, `LangTextSchema`, `PaginationInputSchema`, `XorDocidFormidSchema`, `UserOrTmpExternalUseridSchema` + inferred TypeScript types via dual-export pattern
 - **Verify**: `bun run typecheck`; import test from Approval task proves the types are consumable
 
-### T-A.11 — [~] Create src/schemas/auth.ts
+### T-A.11 — [x] Create src/schemas/auth.ts
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/schemas/auth.ts`
 - **Spec anchors**: §2.9, §4.3 Drive, §4.4 Doc permission
 - **Change**: export `AuthInfoSchema`, `SpaceAclDelEntrySchema`, `FileAclEntrySchema`, `FileAclDelEntrySchema`, `DocAuthSchema`, `DocCorpAuthSchema`, `DocMemberEntrySchema`, `DocDeptAuthEntrySchema`
