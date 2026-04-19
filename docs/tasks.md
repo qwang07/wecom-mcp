@@ -104,9 +104,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: add `WECOM_ERROR_CATALOG` map (20+ entries from §2.8.7), add `WeComErrorInfo` interface, update `formatMcpError` to lookup catalog and emit `"<errmsg> (errcode=<N>): <message>. Suggestion: <hint>"` format when found
 - **Verify**: unit test `tests/unit/errors.test.ts` asserts enhanced message for a catalogued code, raw fallback for unknown code
 
-### T-A.4 — [~] Create src/util/pagination.ts
+### T-A.4 — [x] Create src/util/pagination.ts
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/util/pagination.ts`, `tests/unit/util/pagination.test.ts`
 - **Spec anchors**: §2.8.1
 - **Change**: export `OffsetPage<T>`, `CursorPage<T>`, `paginateAll`, `paginateAllCursor`
