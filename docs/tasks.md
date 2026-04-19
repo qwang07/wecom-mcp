@@ -120,9 +120,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: export `chunkBatch` + `BATCH_LIMITS` constant map
 - **Verify**: unit tests cover (a) input at limit → 1 chunk, (b) input > limit → N chunks, (c) empty input → empty array
 
-### T-A.6 — [~] Create src/util/http.ts (buildQueryString)
+### T-A.6 — [x] Create src/util/http.ts (buildQueryString)
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/util/http.ts`, `tests/unit/util/http.test.ts`
 - **Spec anchors**: §2.8.5
 - **Change**: export `buildQueryString(params)` — URL-encodes keys/values, skips null/undefined, stringifies numbers

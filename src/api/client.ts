@@ -1,5 +1,6 @@
 import type { TokenManager } from "../auth/token-manager";
 import { WeComApiError } from "../errors";
+import { buildQueryString, type QueryParams } from "../util/http";
 import type { WeComBaseResponse } from "./types";
 
 export const CONTACT_BASE_URL = "https://qyapi.weixin.qq.com/cgi-bin";
@@ -13,21 +14,15 @@ export interface ApiClientOptions {
   baseUrl: string;
 }
 
-export type QueryParams = Record<string, string | number | boolean | null | undefined>;
-
 export interface ApiClient {
   post<T>(endpoint: string, body: unknown): Promise<T>;
   get<T>(endpoint: string, params?: QueryParams): Promise<T>;
 }
 
-function encodeQuery(params: QueryParams | undefined): string {
+function appendQuery(params: QueryParams | undefined): string {
   if (!params) return "";
-  const parts: string[] = [];
-  for (const [key, value] of Object.entries(params)) {
-    if (value === null || value === undefined) continue;
-    parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
-  }
-  return parts.length > 0 ? `&${parts.join("&")}` : "";
+  const qs = buildQueryString(params);
+  return qs ? `&${qs}` : "";
 }
 
 export function createApiClient(
@@ -44,7 +39,7 @@ export function createApiClient(
     params?: QueryParams
   ): Promise<T> {
     const token = await tokenManager.getToken();
-    const url = `${baseUrl}/${endpoint}?access_token=${token}${encodeQuery(params)}`;
+    const url = `${baseUrl}/${endpoint}?access_token=${token}${appendQuery(params)}`;
 
     const init: RequestInit = {
       method,
