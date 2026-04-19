@@ -177,9 +177,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: update `package.json` scripts to `test / test:integration / test:all`; create empty directory structure per §5.2
 - **Verify**: `bun run test` runs zero tests without error; `bun run test:integration` runs zero tests without error
 
-### T-A.13 — [ ] Create tests/unit/support/assertions.ts
+### T-A.13 — [~] Create tests/unit/support/assertions.ts
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `tests/unit/support/assertions.ts`
 - **Spec anchors**: §5.5
 - **Change**: export `assertMcpSuccess`, `assertMcpError`, `assertNoPrivacyFields`, `assertZodRejection` per §5.5 signatures
