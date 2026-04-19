@@ -145,9 +145,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: export `USER_PRIVACY_FIELDS` (13 strings), `stripUserPrivacy`, `stripUserListPrivacy`
 - **Verify**: test feeds a user object with all 13 fields → asserts all absent in output
 
-### T-A.9 — [ ] Create src/util/time.ts
+### T-A.9 — [~] Create src/util/time.ts
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/util/time.ts`, `tests/unit/util/time.test.ts`
 - **Spec anchors**: §2.8.6
 - **Change**: export `toUnixSeconds`, `toUnixMillisString`, `alignToDayStart`, `alignToDayEnd`, `alignToHalfDay` (default tz `Asia/Shanghai`)
