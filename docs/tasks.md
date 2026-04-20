@@ -468,6 +468,62 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: create space → perform file / permission operations → dismiss space in afterAll. Cover at minimum one happy-path per tool.
 - **Verify**: `bun run test:integration tests/integration/modules/drive/` all green against live WeCom
 
+### T-B.25 — [ ] Audit: delete legacy pre-restructure test directories
+
+- **Status**: pending
+- **Kind**: audit
+- **Files**: delete `tests/tools/`, `tests/api/`, `tests/auth/`, `tests/setup.ts`, `tests/config.test.ts`, `tests/errors.test.ts`
+- **Spec anchors**: §5.2 (test layout — `tests/unit/`, `tests/integration/`, `tests/fixtures/` only)
+- **Change**: flat-layout live-API integration tests predating T-B.0 scaffold. They still reference renamed `wecom_*` tool names (T-B.2..22 renamed to `drive_*`) so `bun run test:all` fails on them. Functionality will be re-implemented by T-B.24. `git rm` all listed paths.
+- **Verify**: `ls tests/` shows only `unit/ integration/ fixtures/`; `bun run test` / `bun run test:integration` / `bun run test:all` pass; `bun run typecheck` clean; no remaining `wecom_*` tool-name literals in repo (`grep -rn "wecom_" src/ tests/` returns only acceptable matches)
+- **Supersedes**: tests that existed before T-B.0 (Phase B retrospective review finding C-1)
+
+### T-B.26 — [ ] Refactor: extract shared drive test helpers
+
+- **Status**: pending
+- **Kind**: refactor
+- **Files**: new `tests/unit/support/drive-test-helpers.ts`; rewrite 22 files under `tests/unit/modules/drive/*.test.ts`
+- **Spec anchors**: §5.5 (Reusable test helpers)
+- **Change**: extract the `stubApi`/`registerAndGet`/`_registeredTools` reflection pattern currently copy-pasted across 22 drive test files. Provide:
+  - `stubApi<T>(overrides: Partial<T>): T` — generic stub factory; un-overridden methods throw "not mocked"
+  - `getRegisteredTool(server, name)` — returns `{ handler, inputSchema, annotations }`
+  - `getRegisteredPrompt(server, name)` / `getRegisteredResource(server, name)` — parallel helpers for T-B.23 tests
+- **Verify**: 423/423 drive tests remain green; helper file < 150 lines; diff shows ≥200 line net reduction across the 22 drive test files; typecheck clean
+- **Supersedes**: Phase B retrospective review finding N-4
+
+### T-B.27 — [ ] Refactor: narrow FileItem / FileMove / FileCreate / FileSetting types
+
+- **Status**: pending
+- **Kind**: refactor
+- **Files**: `src/modules/drive/api/types.ts`
+- **Spec anchors**: §4.3 `drive_file_move` (line 2427), §4.3 FileItem definitions, §4.3 `drive_file_create` / `drive_file_setting`
+- **Change**: narrow API-layer types to schema-derived types from `src/schemas/drive.ts`:
+  - `FileMoveResponse.file_list.item: Array<Omit<FileItem, "url">>` (spec §4.3 line 2427)
+  - `FileItem.file_type: FileType`, `FileItem.file_status: FileStatus` (import from `src/schemas/drive`)
+  - `FileCreateRequest.file_type: FileCreateType`
+  - `FileSettingRequest.auth_scope: FileAuthScope`, `FileSettingRequest.auth?: 1 | 4`
+- **Verify**: `bun run typecheck` clean; 423/423 tests no regression
+- **Blocked-by**: T-B.25 (ensure legacy tests are deleted before tightening types, to avoid cascade typecheck failures)
+- **Supersedes**: Phase B retrospective review findings I-2, N-2, N-3
+
+### T-B.28 — [ ] Chore: bump CLAUDE.md Drive module status Restructure → Done
+
+- **Status**: pending
+- **Kind**: chore
+- **Files**: `CLAUDE.md`
+- **Change**: line 61 (module table) — change Drive row status `Restructure` → `Done`
+- **Verify**: `grep Restructure CLAUDE.md` returns no matches
+- **Supersedes**: Phase B retrospective review finding S-3
+
+---
+
+## Deferred / Backlog (post-Phase-B review)
+
+Captured during Phase B retrospective review (2026-04-21). Not scheduled — revisit at appropriate phase.
+
+- **drive_space_acl_add admin-cap preflight** (spec §4.3 line 2495) — add preflight via `drive_space_info` to count existing admins ≤3 before submitting. Currently relies on WeCom errcode 50080 surface. Revisit Phase C or on user request.
+- **Chunked upload decision** — `src/modules/drive/api/file.ts` exports `uploadInit`/`uploadPart` and `src/modules/drive/api/types.ts` defines request/response types, but no MCP tool exposes them (`drive_file_upload` description: "Chunked upload intentionally not exposed"). Decide: delete dead API surface, OR keep as future-hook with explicit comment. Revisit Phase F when considering API coverage.
+
 ---
 
 ## Phase C — Contact Module (3 tools; depends on Phase A)
@@ -966,12 +1022,12 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 | Phase | Tasks | Prerequisite |
 |-------|-------|--------------|
 | **A. Foundation** | 19 (T-A.1 .. T-A.19) | none |
-| **B. Drive migration** | 25 (T-B.0 .. T-B.24) | Phase A |
+| **B. Drive migration** | 29 (T-B.0 .. T-B.28) | Phase A |
 | **C. Contact** | 6 (T-C.0 .. T-C.5) | Phase A |
 | **D. Approval** | 9 (T-D.0 .. T-D.8) | Phase A |
 | **E. Documents** | 48 (T-E.0 .. T-E.47) | Phase A |
 | **F. Bootstrap** | 6 (T-F.1 .. T-F.6) | Phases B-E |
-| **Total** | **113 tasks** | |
+| **Total** | **117 tasks** | |
 
 Phases B, C, D, E can run in parallel after Phase A completes. Phase F requires all of B-E.
 
