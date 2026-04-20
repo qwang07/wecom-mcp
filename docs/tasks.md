@@ -288,9 +288,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Blocks**: T-B.1 .. T-B.21
 - **Verify**: `bun run typecheck` passes; existing drive tests pass (may need `import` path updates)
 
-### T-B.1 — [~] Create src/schemas/drive.ts
+### T-B.1 — [x] Create src/schemas/drive.ts
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/schemas/drive.ts`
 - **Spec anchors**: §2.9, §4.3 Key Types
 - **Change**: export `FileTypeSchema` (6 values), `FileCreateTypeSchema` (3 values), `FileStatusSchema`, `FileSortTypeSchema`, `FileAuthScopeSchema` (5 values), `ShareUrlAuthSchema` (5 values including 200), `SpaceSecureSettingSchema`
