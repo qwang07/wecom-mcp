@@ -9,7 +9,7 @@ import {
 describe("WECOM_ERROR_CATALOG", () => {
   test("contains required well-known codes", () => {
     const required = [
-      40014, 42001, 40203, 60011, 60111,
+      -1, 40014, 42001, 40203, 60011, 60111,
       301025, 301026, 301055, 301056, 301057,
       301079, 301086, 301087, 301088, 301112, 301115,
       640016, 620004,
@@ -40,6 +40,14 @@ describe("formatMcpError (enhanced)", () => {
     const result = formatMcpError(err);
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toBe("WeCom API error 999999: mystery");
+  });
+
+  test("enhances -1 (generic unknown) with catalog message", () => {
+    const err = new WeComApiError(-1, "boom");
+    const text = formatMcpError(err).content[0]!.text;
+    expect(text).toContain("(errcode=-1)");
+    expect(text).toContain("Unknown WeCom internal error");
+    expect(text).toContain("Suggestion:");
   });
 
   test("formats generic Error unchanged", () => {

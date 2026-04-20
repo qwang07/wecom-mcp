@@ -102,6 +102,10 @@ export const WECOM_ERROR_CATALOG: Record<number, WeComErrorInfo> = {
   },
 
   // Generic
+  [-1]: {
+    message: "Unknown WeCom internal error",
+    suggestion: "Transient — retry once. If persistent, report the full errmsg to WeCom support",
+  },
   620004: {
     message: "Server internal error",
     suggestion: "Transient — retry. If persistent, escalate",
