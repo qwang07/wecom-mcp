@@ -19,7 +19,7 @@ export interface SpaceApi {
 export function createSpaceApi(client: ApiClient): SpaceApi {
   return {
     create: (params) => client.post("space_create", params),
-    info: (params) => client.post("space_info", params),
+    info: (params) => client.post("new_space_info", params),
     rename: (params) => client.post("space_rename", params),
     dismiss: (params) => client.post("space_dismiss", params),
   };

@@ -1,0 +1,31 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "space_info": {
+    "spaceid": "s-fixture-1",
+    "space_name": "Fixture Space",
+    "auth_list": {
+      "auth_info": [
+        { "type": 1, "userid": "u-admin", "auth": 7 },
+        { "type": 1, "userid": "u-editor", "auth": 2 },
+        { "type": 2, "departmentid": 1, "auth": 1 }
+      ],
+      "quit_userid": ["u-left-1"]
+    },
+    "space_sub_type": 0,
+    "secure_setting": {
+      "enable_watermark": false,
+      "add_member_only_admin": false,
+      "enable_share_url": true,
+      "share_url_no_approve": false,
+      "share_url_no_approve_default_auth": 1,
+      "enable_share_external": true,
+      "enable_share_external_admin": false,
+      "enable_space_add_external_member": true,
+      "enable_space_add_external_member_admin": false,
+      "enable_confidential_mode": false,
+      "default_file_scope": 1,
+      "create_file_only_admin": false
+    }
+  }
+}

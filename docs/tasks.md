@@ -304,9 +304,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename `wecom_space_create` → `drive_space_create`. Add `validateAuthValue(auth, AUTH_ALLOWED_SPACE_CREATE)` per entry. Keep admin auto-injection. Strip top-level `userid` if accidentally passed (surface as rejection via zod).
 - **Verify**: unit tests cover U1-U7 (§5.1) + category A1-A3 (auth subset) + admin-injection path
 
-### T-B.3 — [~] Drive tool: drive_space_info (switch endpoint to new_space_info)
+### T-B.3 — [x] Drive tool: drive_space_info (switch endpoint to new_space_info)
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/api/space.ts`, `src/modules/drive/api/types.ts`, `tests/unit/modules/drive/space_info.test.ts`
 - **Spec anchors**: §4.3 `drive_space_info`
 - **Change**: change endpoint from `space_info` to **`new_space_info`**. Expand `SpaceInfoResponse.space_info` to include `secure_setting: SpaceSecureSetting`. Rename tool.

@@ -51,11 +51,15 @@ export function registerSpaceTools(
   );
 
   server.registerTool(
-    "wecom_space_info",
+    "drive_space_info",
     {
-      description: "Get WeCom Drive space information including members and permissions",
+      description:
+        "Get WeCom Drive space info via the new_space_info endpoint. Returns members, permissions, and the full secure_setting object.",
       inputSchema: {
         spaceid: z.string().describe("Space ID"),
+      },
+      annotations: {
+        readOnlyHint: true,
       },
     },
     wrapToolHandler((args) => api.info(args)),

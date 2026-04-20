@@ -1,5 +1,6 @@
 // WeCom Drive API request/response type definitions
 import type { WeComBaseResponse } from "../../../api/types";
+import type { SpaceSecureSetting } from "../../../schemas/drive";
 export type { WeComBaseResponse };
 
 // --- Space ---
@@ -35,6 +36,8 @@ export interface SpaceInfoResponse extends WeComBaseResponse {
       auth_info: AuthInfo[];
       quit_userid: string[];
     };
+    space_sub_type: 0;
+    secure_setting: SpaceSecureSetting;
   };
 }
 
