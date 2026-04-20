@@ -423,9 +423,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; `auth: z.literal(1)` only; add `deprecatedFieldsWarning(['type', 'departmentid'], ...)`; `userid` required unconditionally per docs
 - **Verify**: unit tests U1-U7 + A1-A3 + deprecated-field warning emitted
 
-### T-B.19 — [ ] Drive tool: drive_file_acl_del
+### T-B.19 — [~] Drive tool: drive_file_acl_del
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
 - **Change**: rename; same deprecation pattern as acl_add; `destructiveHint: true`
 - **Verify**: unit tests U1-U7 + D1
