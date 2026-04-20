@@ -348,9 +348,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; do NOT expose `selected_ticket`
 - **Verify**: unit tests U1-U7
 
-### T-B.9 — [ ] Drive tool: drive_file_create
+### T-B.9 — [~] Drive tool: drive_file_create
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/drive/tools/file-tools.ts`
 - **Spec anchors**: §4.3 `drive_file_create`
 - **Change**: rename; restrict `file_type` to `z.enum([1, 3, 4])` (only folder/doc/sheet — not file=2 / form=5 / slides=6 / smartsheet=10)
