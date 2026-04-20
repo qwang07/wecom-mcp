@@ -334,9 +334,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename. Remove deprecated `userid` param if present. Make sort_type / start / limit REQUIRED (per spec). `limit` max 1000.
 - **Verify**: unit tests U1-U7 + G1-G3 (pagination)
 
-### T-B.7 — [ ] Drive tool: drive_file_info
+### T-B.7 — [~] Drive tool: drive_file_info
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/drive/tools/file-tools.ts`
 - **Change**: rename; strip `create_userid` / `update_userid` fields from response type (removed per new WeCom docs)
 - **Verify**: unit tests U1-U7
