@@ -217,9 +217,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: replace silent truncation with `throw new Error("pagination: has_more=true but next/next_cursor missing")` when `has_more:true` paired with missing `next` (offset) or `next_cursor` (cursor).
 - **Verify**: existing "safety-stop" test (lines 40-48) rewritten to expect `rejects.toThrow`; add symmetric cursor-variant case
 
-### T-A.18 — [~] xorRefinement + exclusiveFieldsRefinement treat null as provided
+### T-A.18 — [x] xorRefinement + exclusiveFieldsRefinement treat null as provided
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/util/validators.ts`, `tests/unit/util/validators.test.ts`, `tests/unit/schemas/common.test.ts`
 - **Spec anchors**: §2.8.3
 - **Change**: adjust both refinements so `null` counts as "field provided" (remove `!== null` permissive check; keep only `!== undefined`).

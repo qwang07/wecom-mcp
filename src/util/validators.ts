@@ -7,12 +7,14 @@ export const AUTH_ALLOWED_FILE_SETTING = [1, 4] as const;
 export const AUTH_ALLOWED_DOC_MEMBER = [1, 2, 7] as const;
 export const AUTH_ALLOWED_DOC_DEPT = [1, 2] as const;
 
+// null counts as "field provided" — only undefined / missing counts as absent.
+// See spec §2.8.3 "Null vs undefined semantics".
 export function xorRefinement(
   keys: string[]
 ): (val: object, ctx: z.RefinementCtx) => void {
   return (val, ctx) => {
     const record = val as Record<string, unknown>;
-    const present = keys.filter((k) => record[k] !== undefined && record[k] !== null);
+    const present = keys.filter((k) => record[k] !== undefined);
     if (present.length !== 1) {
       ctx.addIssue({
         code: "custom",
@@ -56,6 +58,8 @@ export function conditionalEnumRefinement<T extends object>(
   };
 }
 
+// null counts as "field provided" — only undefined / missing counts as absent.
+// See spec §2.8.3 "Null vs undefined semantics".
 export function exclusiveFieldsRefinement(
   forbiddenFields: string[],
   when?: (val: object) => boolean
@@ -64,7 +68,7 @@ export function exclusiveFieldsRefinement(
     if (when && !when(val)) return;
     const record = val as Record<string, unknown>;
     for (const field of forbiddenFields) {
-      if (record[field] !== undefined && record[field] !== null) {
+      if (record[field] !== undefined) {
         ctx.addIssue({
           code: "custom",
           message: `Field '${field}' is not allowed in this request`,

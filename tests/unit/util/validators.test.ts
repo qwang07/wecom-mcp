@@ -31,6 +31,18 @@ describe("xorRefinement", () => {
   test("rejects neither present", () => {
     expect(schema.safeParse({}).success).toBe(false);
   });
+
+  test("treats null as 'provided' — { a:'x', b:null } rejected", () => {
+    const nullableSchema = z
+      .object({
+        a: z.string().nullable().optional(),
+        b: z.string().nullable().optional(),
+      })
+      .superRefine(xorRefinement(["a", "b"]));
+    expect(nullableSchema.safeParse({ a: "x", b: null }).success).toBe(false);
+    expect(nullableSchema.safeParse({ a: null }).success).toBe(true);
+    expect(nullableSchema.safeParse({ a: undefined, b: undefined }).success).toBe(false);
+  });
 });
 
 describe("auth matrices", () => {
@@ -103,6 +115,15 @@ describe("exclusiveFieldsRefinement", () => {
       .superRefine(exclusiveFieldsRefinement(["b"], (v) => (v as { a: number }).a === 1));
     expect(gated.safeParse({ a: 1, b: "x" }).success).toBe(false);
     expect(gated.safeParse({ a: 2, b: "x" }).success).toBe(true);
+  });
+
+  test("treats null as 'provided' — { a:1, b:null } rejected", () => {
+    const nullable = z
+      .object({ a: z.number(), b: z.string().nullable().optional() })
+      .superRefine(exclusiveFieldsRefinement(["b"]));
+    expect(nullable.safeParse({ a: 1, b: null }).success).toBe(false);
+    expect(nullable.safeParse({ a: 1 }).success).toBe(true);
+    expect(nullable.safeParse({ a: 1, b: undefined }).success).toBe(true);
   });
 });
 
