@@ -225,9 +225,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: adjust both refinements so `null` counts as "field provided" (remove `!== null` permissive check; keep only `!== undefined`).
 - **Verify**: new tests — `{ docid: "d", formid: null }` rejected by `XorDocidFormidSchema`; `{ a: 1, b: null }` rejected by a test schema using `exclusiveFieldsRefinement(["b"])`; existing `{}` still rejected by xor
 
-### T-A.19 — [ ] errors.ts add -1 catalog entry
+### T-A.19 — [~] errors.ts add -1 catalog entry
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/errors.ts`, `tests/unit/errors.test.ts`
 - **Spec anchors**: §2.8.7
 - **Change**: add `[-1]: { message: "Unknown WeCom internal error", suggestion: "Transient — retry once. If persistent, report the full errmsg to WeCom support" }` to `WECOM_ERROR_CATALOG`.
