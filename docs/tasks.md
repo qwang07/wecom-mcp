@@ -296,9 +296,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: export `FileTypeSchema` (6 values), `FileCreateTypeSchema` (3 values), `FileStatusSchema`, `FileSortTypeSchema`, `FileAuthScopeSchema` (5 values), `ShareUrlAuthSchema` (5 values including 200), `SpaceSecureSettingSchema`
 - **Verify**: typecheck; parse test with spec-canonical JSON
 
-### T-B.2 — [~] Drive tool: drive_space_create (rename + validation)
+### T-B.2 — [x] Drive tool: drive_space_create (rename + validation)
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/space-tools.ts`, `tests/unit/modules/drive/space_create.test.ts`
 - **Spec anchors**: §4.3 `drive_space_create`
 - **Change**: rename `wecom_space_create` → `drive_space_create`. Add `validateAuthValue(auth, AUTH_ALLOWED_SPACE_CREATE)` per entry. Keep admin auto-injection. Strip top-level `userid` if accidentally passed (surface as rejection via zod).
