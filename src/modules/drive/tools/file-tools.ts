@@ -2,18 +2,44 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { FileApi } from "../api/file";
 import { wrapToolHandler } from "../../../errors";
+import { FileSortTypeSchema } from "../../../schemas/drive";
 
 export function registerFileTools(server: McpServer, api: FileApi): void {
-  server.registerTool("wecom_file_list", {
-    description: "List files in a WeCom Drive space folder. Returns paginated results.",
-    inputSchema: {
-      spaceid: z.string().describe("Space ID"),
-      fatherid: z.string().describe("Parent folder ID (use spaceid for root)"),
-      sort_type: z.number().optional().describe("Sort: 1=name asc, 2=name desc, 3=size asc, 4=size desc, 5=mtime asc, 6=mtime desc"),
-      start: z.number().optional().describe("Pagination offset (default 0)"),
-      limit: z.number().optional().describe("Page size, max 1000"),
+  server.registerTool(
+    "drive_file_list",
+    {
+      description:
+        "List files and subfolders directly under a folder in a WeCom Drive space. Paginated; does NOT recurse.",
+      inputSchema: {
+        spaceid: z.string().describe("Space ID"),
+        fatherid: z.string().describe("Parent folder ID (use spaceid for root)"),
+        sort_type: FileSortTypeSchema.describe(
+          "Sort: 1=name asc, 2=name desc, 3=size asc, 4=size desc, 5=mtime asc, 6=mtime desc",
+        ),
+        start: z
+          .number()
+          .int()
+          .nonnegative()
+          .describe("Pagination offset. First call: 0. Subsequent: use prior response's next_start"),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(1000)
+          .describe("Page size (1..1000)"),
+      },
+      annotations: { readOnlyHint: true },
     },
-  }, wrapToolHandler((args) => api.list(args)));
+    wrapToolHandler((args) =>
+      api.list({
+        spaceid: args.spaceid,
+        fatherid: args.fatherid,
+        sort_type: args.sort_type,
+        start: args.start,
+        limit: args.limit,
+      }),
+    ),
+  );
 
   server.registerTool("wecom_file_info", {
     description: "Get file metadata from WeCom Drive",

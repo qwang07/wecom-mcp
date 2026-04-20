@@ -1,6 +1,6 @@
 // WeCom Drive API request/response type definitions
 import type { WeComBaseResponse } from "../../../api/types";
-import type { SpaceSecureSetting } from "../../../schemas/drive";
+import type { FileSortType, SpaceSecureSetting } from "../../../schemas/drive";
 export type { WeComBaseResponse };
 
 // --- Space ---
@@ -82,9 +82,9 @@ export interface AuthInfo {
 export interface FileListRequest {
   spaceid: string;
   fatherid: string;
-  sort_type?: number; // 1-6: name/size/mtime asc/desc
-  start?: number;
-  limit?: number;
+  sort_type: FileSortType;
+  start: number;
+  limit: number;
 }
 
 export interface FileItem {

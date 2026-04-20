@@ -326,9 +326,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; ensure `destructiveHint: true` annotation
 - **Verify**: unit tests U1-U7 + D1 (destructive annotation)
 
-### T-B.6 — [~] Drive tool: drive_file_list
+### T-B.6 — [x] Drive tool: drive_file_list
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`, `src/modules/drive/api/types.ts`
 - **Spec anchors**: §4.3 `drive_file_list`
 - **Change**: rename. Remove deprecated `userid` param if present. Make sort_type / start / limit REQUIRED (per spec). `limit` max 1000.

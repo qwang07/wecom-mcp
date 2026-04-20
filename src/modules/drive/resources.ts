@@ -39,6 +39,8 @@ export function registerDriveResources(
       const result = await fileApi.list({
         spaceid,
         fatherid,
+        sort_type: 1,
+        start: 0,
         limit: 200,
       });
       return {
