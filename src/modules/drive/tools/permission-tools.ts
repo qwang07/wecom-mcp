@@ -2,12 +2,24 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { PermissionApi } from "../api/permission";
 import { wrapToolHandler } from "../../../errors";
-import { AuthInfoSchema, SpaceAclDelEntrySchema } from "../../../schemas/auth";
+import {
+  AuthInfoSchema,
+  FileAclEntrySchema,
+  SpaceAclDelEntrySchema,
+} from "../../../schemas/auth";
 import { ShareUrlAuthSchema } from "../../../schemas/drive";
 import {
   AUTH_ALLOWED_SPACE_ACL_ADD,
+  deprecatedFieldsWarning,
   validateAuthValue,
 } from "../../../util/validators";
+
+const FILE_ACL_DEPRECATION_HINT =
+  "file-level permissions will transition to userid-only in a future API revision";
+const warnFileAclDeprecatedFields = deprecatedFieldsWarning(
+  ["type", "departmentid"],
+  FILE_ACL_DEPRECATION_HINT,
+);
 
 // Legacy inline schema retained temporarily for tools that T-B.15..22 will migrate.
 const authInfoSchema = z.array(
@@ -138,16 +150,34 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
     wrapToolHandler((args) => api.spaceShare({ spaceid: args.spaceid })),
   );
 
-  server.registerTool("wecom_file_acl_add", {
-    description: "Add permission entries to a WeCom Drive file",
-    inputSchema: {
-      fileid: z.string().describe("File ID"),
-      auth_info: authInfoSchema.describe("Access control entries"),
+  server.registerTool(
+    "drive_file_acl_add",
+    {
+      description:
+        "Add permission entries to a single WeCom Drive file. auth=1 only (read-only tier). userid is required unconditionally per spec. type and departmentid are deprecated — file-level permissions will transition to userid-only in a future API revision.",
+      inputSchema: {
+        fileid: z.string().describe("File ID"),
+        auth_info: z
+          .array(FileAclEntrySchema)
+          .min(1)
+          .describe(
+            "Permission entries (at least one). Each: {type: 1|2 (DEPRECATED), userid (required), departmentid? (DEPRECATED), auth: 1}",
+          ),
+      },
     },
-  }, wrapToolHandler(
-    (args) => api.fileAclAdd(args as Parameters<typeof api.fileAclAdd>[0]),
-    () => "File ACL updated",
-  ));
+    wrapToolHandler(
+      (args) => {
+        for (const entry of args.auth_info) {
+          warnFileAclDeprecatedFields(entry);
+        }
+        return api.fileAclAdd({
+          fileid: args.fileid,
+          auth_info: args.auth_info,
+        });
+      },
+      () => "File ACL updated",
+    ),
+  );
 
   server.registerTool("wecom_file_acl_del", {
     description: "Remove permission entries from a WeCom Drive file",

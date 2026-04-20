@@ -415,9 +415,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; `readOnlyHint: true`; response field is `space_share_url`
 - **Verify**: unit tests U1-U7
 
-### T-B.18 — [~] Drive tool: drive_file_acl_add
+### T-B.18 — [x] Drive tool: drive_file_acl_add
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
 - **Spec anchors**: §4.3 `drive_file_acl_add`
 - **Change**: rename; `auth: z.literal(1)` only; add `deprecatedFieldsWarning(['type', 'departmentid'], ...)`; `userid` required unconditionally per docs
