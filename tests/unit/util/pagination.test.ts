@@ -37,14 +37,15 @@ describe("paginateAll (offset)", () => {
     expect(calls.map((c) => c.offset)).toEqual([0, 2, 4]);
   });
 
-  test("stops when has_more=true but next absent (safety)", async () => {
+  test("throws when has_more=true but next is absent (malformed)", async () => {
     const page: OffsetPage<number> = { items: [1], has_more: true };
     const fetchPage = async () => page;
-    const items = await paginateAll(fetchPage, { offset: 0 }, (prev, next) => ({
-      ...prev,
-      offset: next,
-    }));
-    expect(items).toEqual([1]);
+    await expect(
+      paginateAll(fetchPage, { offset: 0 }, (prev, next) => ({
+        ...prev,
+        offset: next,
+      }))
+    ).rejects.toThrow(/has_more=true/);
   });
 });
 

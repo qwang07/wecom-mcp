@@ -209,9 +209,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: make `withRetry` non-recursive via an explicit one-shot flag; if the retried call also returns 40014/42001, `WeComApiError` propagates without further retry. Add inline comment documenting the contract.
 - **Verify**: new unit test — sequence of `[42001, 42001, 42001]` causes exactly 2 fetch calls and the second 42001 propagates as `WeComApiError`
 
-### T-A.17 — [~] paginateAll / paginateAllCursor throw on malformed has_more
+### T-A.17 — [x] paginateAll throws on malformed has_more
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/util/pagination.ts`, `tests/unit/util/pagination.test.ts`
 - **Spec anchors**: §2.8.1
 - **Change**: replace silent truncation with `throw new Error("pagination: has_more=true but next/next_cursor missing")` when `has_more:true` paired with missing `next` (offset) or `next_cursor` (cursor).

@@ -331,7 +331,7 @@ async function paginateAllCursor<T, P>(
 
 **Usage principle**: the MCP tool handler passes raw paginated responses to the LLM (LLM paginates) by default. `paginateAll` is only used when the caller explicitly requests a full enumeration — avoid silent full scans on large sheets.
 
-**Malformed-response contract**: if `fetchPage` returns `has_more: true` but `next` (offset variant) or `next_cursor` (cursor variant) is absent, the helper throws `Error("pagination: has_more=true but next/next_cursor missing")`. Silent truncation could lose data — server-side contract violations must surface.
+**Malformed-response contract**: `paginateAll` (offset) throws `Error("pagination: has_more=true but next missing")` when `fetchPage` returns `has_more: true` without `next`. Silent truncation could lose data. `paginateAllCursor` has no conflicting signal — absent `next_cursor` is the exhaustion criterion; no malformed case exists.
 
 #### §2.8.2 Batch chunking (`src/util/batch.ts`)
 

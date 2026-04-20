@@ -20,7 +20,10 @@ export async function paginateAll<T, P>(
   while (true) {
     const page = await fetchPage(params);
     out.push(...page.items);
-    if (!page.has_more || page.next === undefined) return out;
+    if (!page.has_more) return out;
+    if (page.next === undefined) {
+      throw new Error("pagination: has_more=true but next missing");
+    }
     params = buildNext(params, page.next);
   }
 }
