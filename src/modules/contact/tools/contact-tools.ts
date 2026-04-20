@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { wrapToolHandler } from "../../../errors";
-import { stripUserListPrivacy } from "../../../util/privacy";
+import { stripUserListPrivacy, stripUserPrivacy } from "../../../util/privacy";
 import type { DepartmentApi } from "../api/department";
 import type { UserApi } from "../api/user";
 
@@ -50,6 +50,26 @@ export function registerContactTools(
         ...raw,
         userlist: stripUserListPrivacy(raw.userlist),
       };
+    }),
+  );
+
+  server.registerTool(
+    "contact_get_user",
+    {
+      description:
+        "Get a single WeCom user's organizational profile via user/get. Privacy-sensitive fields (mobile, email, avatar, gender, position, etc.) are stripped from the response.",
+      inputSchema: {
+        userid: z
+          .string()
+          .min(1)
+          .max(64)
+          .describe("User ID (1–64 bytes, case-insensitive, unique per enterprise)"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler(async (args) => {
+      const raw = await userApi.getUser({ userid: args.userid });
+      return stripUserPrivacy(raw);
     }),
   );
 }

@@ -559,9 +559,9 @@ Captured during Phase B retrospective review (2026-04-21). Not scheduled — rev
 - **Change**: implement via `ApiClient.get('user/list', { department_id })`; apply `stripUserListPrivacy` on response before MCP layer
 - **Verify**: unit tests U1-U7 + P1-P2 (privacy stripping); test feeds mock response with all 13 privacy fields → assert all absent
 
-### T-C.4 — [~] Contact tool: contact_get_user
+### T-C.4 — [x] Contact tool: contact_get_user
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/contact/api/user.ts`, `src/modules/contact/tools/contact-tools.ts`, `tests/unit/modules/contact/get_user.test.ts`
 - **Spec anchors**: §4.1 `contact_get_user`
 - **Change**: implement via `ApiClient.get('user/get', { userid })`; apply `stripUserPrivacy`; `userid: z.string().min(1).max(64)`
