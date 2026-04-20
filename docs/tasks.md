@@ -506,9 +506,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Blocked-by**: T-B.25 (ensure legacy tests are deleted before tightening types, to avoid cascade typecheck failures)
 - **Supersedes**: Phase B retrospective review findings I-2, N-2, N-3
 
-### T-B.28 — [~] Chore: bump CLAUDE.md Drive module status Restructure → Done
+### T-B.28 — [x] Chore: bump CLAUDE.md Drive module status Restructure → Done
 
-- **Status**: in_progress
+- **Status**: completed
 - **Kind**: chore
 - **Files**: `CLAUDE.md`
 - **Change**: line 61 (module table) — change Drive row status `Restructure` → `Done`

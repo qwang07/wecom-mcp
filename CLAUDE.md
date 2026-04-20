@@ -58,7 +58,7 @@ tests/
 |------|----------|-------|------|
 | Contact | `/cgi-bin` | 3 | New |
 | Approval | `/cgi-bin/oa` | 6 | New |
-| Drive | `/cgi-bin/wedrive` | 21 | Restructure |
+| Drive | `/cgi-bin/wedrive` | 21 | Done |
 | Doc | `/cgi-bin/wedoc` | 45 | New |
 
 - 各模块完整工具列表和接口定义见 [specs.md §4](docs/specs.md#§4-module-specifications)
