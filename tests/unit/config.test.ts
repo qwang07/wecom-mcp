@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { loadConfig } from "../src/config";
+import { loadConfig } from "../../src/config";
 
 describe("loadConfig", () => {
   test("returns config when both env vars are set", () => {
