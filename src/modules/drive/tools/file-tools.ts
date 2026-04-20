@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { FileApi } from "../api/file";
 import { wrapToolHandler } from "../../../errors";
-import { FileSortTypeSchema } from "../../../schemas/drive";
+import { FileCreateTypeSchema, FileSortTypeSchema } from "../../../schemas/drive";
 
 export function registerFileTools(server: McpServer, api: FileApi): void {
   server.registerTool(
@@ -67,15 +67,31 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
     wrapToolHandler((args) => api.download({ fileid: args.fileid })),
   );
 
-  server.registerTool("wecom_file_create", {
-    description: "Create a folder or document in WeCom Drive. file_type: 1=folder, 3=doc, 4=sheet, 5=slides",
-    inputSchema: {
-      spaceid: z.string().describe("Space ID"),
-      fatherid: z.string().describe("Parent folder ID"),
-      file_type: z.number().describe("1=folder, 3=doc, 4=sheet, 5=slides"),
-      file_name: z.string().describe("File/folder name"),
+  server.registerTool(
+    "drive_file_create",
+    {
+      description:
+        "Create a folder, document, or spreadsheet in a WeCom Drive space. file_type: 1=folder, 3=doc, 4=sheet. For regular files (file_type=2) use file_upload. Note: files created here cannot be edited via Doc APIs — use doc_create for API-manageable docs.",
+      inputSchema: {
+        spaceid: z.string().describe("Space ID"),
+        fatherid: z.string().describe("Parent folder ID (use spaceid for root)"),
+        file_type: FileCreateTypeSchema.describe("1=folder, 3=doc, 4=sheet"),
+        file_name: z
+          .string()
+          .min(1)
+          .max(255)
+          .describe("File or folder name (≤255 chars; Chinese characters count as 2)"),
+      },
     },
-  }, wrapToolHandler((args) => api.create(args)));
+    wrapToolHandler((args) =>
+      api.create({
+        spaceid: args.spaceid,
+        fatherid: args.fatherid,
+        file_type: args.file_type,
+        file_name: args.file_name,
+      }),
+    ),
+  );
 
   server.registerTool("wecom_file_upload", {
     description: "Upload a file to WeCom Drive (base64 encoded, for small files). For large files use chunked upload.",
