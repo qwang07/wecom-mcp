@@ -557,43 +557,24 @@ function formatMcpError(err: unknown): McpToolResult;
 
 ### §2.9 Shared Schemas (`src/schemas/`)
 
-Reusable zod schemas for types that appear across multiple tools. Organized by subject:
+Reusable zod schemas for types that appear across multiple tools. One file per subject:
 
 ```
 src/schemas/
-  common.ts         — WeComBaseResponseSchema, LangTextSchema, PaginationInputSchema,
-                      XorDocidFormidSchema, UserOrTmpExternalUseridSchema
-  auth.ts           — AuthInfoSchema, SpaceAclEntrySchema, FileAclEntrySchema,
-                      FileAclDelEntrySchema, DocAuthSchema, DocCorpAuthSchema,
-                      DocMemberEntrySchema, DocDeptAuthEntrySchema
-  approval.ts       — ControlTypeSchema (17-value enum),
-                      ControlPropertySchema, LangTextSchema re-export,
-                      17 per-type config schemas (NumberConfig, SelectorConfig, ...),
-                      ControlDefinitionSchema (discriminated union),
-                      TemplateControlDefinitionSchema (read-side, 18 values + extras),
-                      ApplyControlValueSchema (request), ControlInstanceSchema (response),
-                      SpStatusSchema, ProcessConfigSchema, FormSettingSchema
-  drive.ts          — AuthInfoSchema re-export, FileTypeSchema, FileCreateTypeSchema,
-                      FileStatusSchema, FileSortTypeSchema, FileAuthScopeSchema,
-                      ShareUrlAuthSchema, SpaceSecureSettingSchema
-  smartsheet.ts     — FieldTypeSchema (24-value enum),
-                      ViewTypeSchema (5-value), ViewPropertySchema with nested
-                      (FilterSpecSchema, SortSpecSchema, ViewColorConfigSchema, ...),
-                      CellValueKeyTypeSchema, CellValueSchema (discriminated union),
-                      all per-field property schemas (NumberFieldProperty, ...),
-                      ContentRuleTypeSchema, SheetPrivSchema, FieldRangeTypeSchema,
-                      RecordRangeTypeSchema, ContentRecordOperSchema
-  doc.ts            — DocTypeSchema (3-value), DocNodeTypeSchema (9-value),
-                      SectionPropertySchema, ParagraphPropertySchema, RunPropertySchema,
-                      TablePropertySchema, DrawingPropertySchema, all nested enums
-                      (AlignmentType, TextDirection, PageOrientation, LineSpacingRule,
-                       TextVerticalAlign, TableHorizontalAlignmentType, TableLayoutType,
-                       VerticalAlignment, AddonSourceType, RelativeFromHorizontal/Vertical,
-                       WrapText)
-  form.ts           — FormReplyTypeSchema (14-value), QuestionExtendSettingSchema
-                      (discriminated by reply_type), FillOutAuthSchema, RepeatTypeSchema,
-                      ForkFinishTypeSchema, FormStatReqTypeSchema
+  common.ts       — Shared primitives (WeComBaseResponse, LangText, pagination, XOR docid/formid, user/tmp-external-userid)
+  auth.ts         — Permission entries (AuthInfo + per-endpoint ACL variants; Doc auth enums)
+  approval.ts     — Control types (17 write + 18 read), ControlDefinition / TemplateControlDefinition /
+                    ApplyControlValue / ControlInstance unions, SpStatus / ProcessConfig / FormSetting
+  drive.ts        — FileType / FileCreateType / FileStatus / FileSortType / FileAuthScope / ShareUrlAuth /
+                    SpaceSecureSetting
+  smartsheet.ts   — FieldType (24) + per-field property shapes, ViewType + ViewProperty with nested
+                    Filter/Sort/Group/ColorConfig, CellValue union (12 variants), content-permission enums
+  doc.ts          — DocType / DocNodeType + per-type property shapes and passthrough enums (see §4.4)
+  form.ts         — FormReplyType (14), QuestionExtendSetting (discriminated by reply_type),
+                    FillOutAuth / RepeatType / ForkFinishType / FormStatReqType
 ```
+
+Per-file contents are authoritative in §4 (per-tool types); this index is only a navigation aid. Contact has no dedicated file — its types are minimal and co-located with the Contact module.
 
 **Organization rules:**
 - One file per subject (Contact has no dedicated file since its types are minimal; its schemas live in the Contact module's `api/schemas.ts`)
@@ -1139,13 +1120,7 @@ interface AttendanceConfig {
 - `Tips` plain-text + link title total ≤ 800 chars; URL ≤ 600 chars
 - `Tips` supports only ONE link per `sub_text` chain
 
-**Error codes:**
-
-| errcode | Meaning |
-|---------|---------|
-| 301086 | Control parameter error (bad config shape) |
-| 301087 | Enterprise template count exceeds limit |
-| 301088 | App lacks approval permission |
+**Expected errcodes**: 301086, 301087, 301088 — descriptions in §2.8.7.
 
 **Implementation Checklist:**
 - Input validation: zod `ControlDefinitionSchema` (discriminated union on `property.control`, 11 variants, §2.9 approval.ts); `LangTextSchema` for multi-lang fields
@@ -1181,11 +1156,7 @@ interface UpdateTemplateRequest {
 - If the template has a custom print format configured, API modification is blocked (errcode 301115)
 - Third-party apps: not supported
 
-**Error codes** (in addition to create_template codes):
-
-| errcode | Meaning |
-|---------|---------|
-| 301115 | Template has custom print format; cannot be modified via API |
+**Expected errcodes** (in addition to create_template codes): 301115 — descriptions in §2.8.7.
 
 **Implementation Checklist:**
 - Input validation: same as `approval_create_template` PLUS required `template_id: z.string()`
@@ -1310,12 +1281,7 @@ type TemplateControlDefinition =
 - Rate limit: 600 requests/minute
 - Legacy template IDs may look numeric (e.g., `1910324946027731_1688852032423522_...`); new ones are base64-like strings
 
-**Error codes:**
-
-| errcode | Meaning |
-|---------|---------|
-| 301025 | Invalid template_id parameter |
-| 301026 | Generic internal error fetching template |
+**Expected errcodes**: 301025, 301026 — descriptions in §2.8.7.
 
 **Handler strategy**: The MCP tool returns the raw `TemplateDetail` as JSON. The LLM is expected to read the structure before generating `apply_data.contents` for `approval_apply_event`.
 
@@ -1650,13 +1616,7 @@ interface BankAccountValue {
 - Contact department uses `openapi_id`, not `departmentid`
 - `process_list.node_list[].sub_node_list[].media_ids` (plural) vs `sp_record[].details[].media_id` (singular)
 
-**Error codes:**
-
-| errcode | Meaning |
-|---------|---------|
-| 301025 | Invalid request parameter |
-| 301026 | Internal error fetching approval detail |
-| 301055 | No permission to pull approval data |
+**Expected errcodes**: 301025, 301026, 301055 — descriptions in §2.8.7.
 
 **Handler strategy**: The MCP tool returns the raw `GetApprovalDetailResponse` as JSON. LLMs introspect `apply_data.contents[]` to understand filled values, and `sp_record[]` / `process_list` for approval flow.
 
@@ -1902,15 +1862,7 @@ interface ApplyBankAccountValue {
 - Attendance halfday: `new_begin` and `new_end` must be exactly `00:00:00` or `12:00:00` Unix timestamps of a day
 - SliceInfo `day_items[].duration` multiples: halfday overtime=8640s, halfday others=43200s, hour=360s
 
-**Error codes:**
-
-| errcode | Meaning |
-|---------|---------|
-| 301025 | Invalid submission parameters |
-| 301055 | No approval app permission, OR submitter not in visible scope |
-| 301056 | Approval app is disabled |
-| 301057 | Generic internal error during submission |
-| 301079 | Attendance time conflicts with existing approval |
+**Expected errcodes**: 301025, 301055, 301056, 301057, 301079 — descriptions in §2.8.7.
 
 **Handler strategy**: The MCP tool returns `{ sp_no }` on success. The LLM is expected to call `approval_get_template` first to fetch control IDs/keys, then construct `apply_data.contents[]` matching the request-side shape.
 
@@ -2002,14 +1954,7 @@ interface GetApprovalInfoResponse {
 - `size` hard cap 100
 - `record_type` filter only works for instances submitted on or after 2021-05-31
 
-**Error codes:**
-
-| errcode | Meaning |
-|---------|---------|
-| 301025 | Invalid request parameters |
-| 301026 | Internal error during batch query |
-| 301055 | No permission to pull approval data |
-| 301112 | Time range too wide; narrow and retry |
+**Expected errcodes**: 301025, 301026, 301055, 301112 — descriptions in §2.8.7.
 
 **Handler strategy**: The MCP tool returns `GetApprovalInfoResponse` as JSON. The LLM paginates by checking `new_next_cursor` and calling the tool again with the updated cursor. Follow up with `approval_get_detail` to fetch each instance's full data.
 
@@ -3091,6 +3036,8 @@ interface DocNodeProperty {
 
 **Per-type properties** (grouped; all fields optional unless noted):
 
+> Enum values below (`PageOrientation`, `LineSpacingRule`, `AlignmentType`, `TextDirection`, `TextVerticalAlign`, `TableHorizontalAlignmentType`, `TableLayoutType`, `VerticalAlignment`, `AddonSourceType`, `RelativeFromHorizontal`, `RelativeFromVertical`, `WrapText`) are **opaque to the MCP layer** — `doc_get_content` is a read-side passthrough; we do not construct or switch on these values. Parse with lenient unions (see §3.7); full enum value lists live in WeCom's official docs.
+
 ```typescript
 // ── Section ─────────────────────────────────────────────────────────────
 interface SectionProperty {
@@ -3101,13 +3048,10 @@ interface SectionProperty {
 interface PageSize {
   width: number;                      // double, pixels
   height: number;                     // double, pixels
-  orientation?: PageOrientation;
+  orientation?: PageOrientation;      // opaque; WeCom enum, passthrough
 }
 
-type PageOrientation =
-  | "PAGE_ORIENTATION_UNSPECIFIED"
-  | "PAGE_ORIENTATION_PORTRAIT"
-  | "PAGE_ORIENTATION_LANDSCAPE";
+type PageOrientation = string;        // Values: PAGE_ORIENTATION_{UNSPECIFIED|PORTRAIT|LANDSCAPE}
 
 interface PageMargins {
   top: number;
@@ -3137,11 +3081,7 @@ interface Spacing {
   line_rule?: LineSpacingRule;
 }
 
-type LineSpacingRule =
-  | "LINE_SPACING_RULE_UNSPECIFIED"   // WeCom docs mislabel this as PAGE_ORIENTATION_UNSPECIFIED (copy-paste typo); treat as LINE_SPACING_RULE_UNSPECIFIED
-  | "LINE_SPACING_RULE_AUTO"
-  | "LINE_SPACING_RULE_EXACT"
-  | "LINE_SPACING_RULE_AT_LEAST";
+type LineSpacingRule = string;        // Values: LINE_SPACING_RULE_{UNSPECIFIED|AUTO|EXACT|AT_LEAST}
 
 interface Indent {
   left?: number;                      // Pixels
@@ -3154,18 +3094,8 @@ interface Indent {
   first_line_chars?: number;
 }
 
-type AlignmentType =
-  | "ALIGNMENT_TYPE_UNSPECIFIED"
-  | "ALIGNMENT_TYPE_CENTER"
-  | "ALIGNMENT_TYPE_BOTH"             // Justified between margins
-  | "ALIGNMENT_TYPE_DISTRIBUTE"       // Justified with inter-character spacing
-  | "ALIGNMENT_TYPE_LEFT"
-  | "ALIGNMENT_TYPE_RIGHT";
-
-type TextDirection =
-  | "TEXT_DIRECTION_UNSPECIFIED"
-  | "TEXT_DIRECTION_RIGHT_TO_LEFT"
-  | "TEXT_DIRECTION_LEFT_TO_RIGHT";
+type AlignmentType = string;          // Values: ALIGNMENT_TYPE_{UNSPECIFIED|CENTER|BOTH|DISTRIBUTE|LEFT|RIGHT}
+type TextDirection = string;          // Values: TEXT_DIRECTION_{UNSPECIFIED|RIGHT_TO_LEFT|LEFT_TO_RIGHT}
 
 // ── Text run ─────────────────────────────────────────────────────────────
 interface RunProperty {
@@ -3187,11 +3117,7 @@ interface Shading {
   background_color?: string;          // Hex RRGGBB
 }
 
-type TextVerticalAlign =
-  | "RUN_VERTICAL_ALIGN_UNSPECIFIED"
-  | "RUN_VERTICAL_ALIGN_BASELINE"
-  | "RUN_VERTICAL_ALIGN_SUPER_SCRIPT"
-  | "RUN_VERTICAL_ALIGN_SUB_SCRIPT";
+type TextVerticalAlign = string;      // Values: RUN_VERTICAL_ALIGN_{UNSPECIFIED|BASELINE|SUPER_SCRIPT|SUB_SCRIPT}
 
 // ── Table ────────────────────────────────────────────────────────────────
 interface TableProperty {
@@ -3202,23 +3128,11 @@ interface TableProperty {
 
 interface TableWidth {
   width: number;                      // Pixels
-  type?: TableWidthType;              // Shares enum values with TableLayoutType per the docs
+  type?: TableLayoutType;             // Shares enum values with TableLayoutType per the docs
 }
 
-type TableHorizontalAlignmentType =
-  | "TABLE_HORIZONTAL_ALIGNMENT_TYPE_UNSPECIFIED"
-  | "TABLE_HORIZONTAL_ALIGNMENT_TYPE_CENTER"
-  | "TABLE_HORIZONTAL_ALIGNMENT_TYPE_LEFT"
-  | "TABLE_HORIZONTAL_ALIGNMENT_TYPE_START";  // Right-edge per docs
-
-type TableLayoutType =
-  | "TABLE_LAYOUT_TYPE_UNSPECIFIED"
-  | "TABLE_LAYOUT_TYPE_FIXED"
-  | "TABLE_LAYOUT_TYPE_AUTO_FIT";
-
-// WeCom docs define TableWidthType with the same string values as TableLayoutType.
-// Preserved as-is; consumers may treat the two as a single enum.
-type TableWidthType = TableLayoutType;
+type TableHorizontalAlignmentType = string;  // TABLE_HORIZONTAL_ALIGNMENT_TYPE_{UNSPECIFIED|CENTER|LEFT|START}
+type TableLayoutType = string;               // TABLE_LAYOUT_TYPE_{UNSPECIFIED|FIXED|AUTO_FIT}
 
 interface TableRowProperty {
   is_header?: boolean;
@@ -3241,14 +3155,12 @@ interface BorderProperty {
   width?: number;                     // Pixels
 }
 
-type VerticalAlignment =
-  | "VERTICAL_ALIGNMENT_UNSPECIFIED"  // Docs show double underscore "VERTICAL_ALIGNMENT__UNSPECIFIED"; treat as typo
-  | "VERTICAL_ALIGNMENT_TOP"
-  | "VERTICAL_ALIGNMENT_CENTER"
-  | "VERTICAL_ALIGNMENT_BOTH"
-  | "VERTICAL_ALIGNMENT_BOTTOM";
+type VerticalAlignment = string;      // VERTICAL_ALIGNMENT_{UNSPECIFIED|TOP|CENTER|BOTH|BOTTOM}
 
 // ── Drawing ──────────────────────────────────────────────────────────────
+// Nested geometry substructures (RelativeRect, Transform2D, PositiveSize2D, AnchorPicture,
+// PositionHorizontal/Vertical, WrapSquare) are read-side passthrough only. Interfaces
+// kept as rough sketches; field-level validation skipped. See WeCom docs for full shape.
 interface DrawingProperty {
   inline_keyword?: Inline;            // Inline drawing (flows with text)
   anchor?: Anchor;                    // Floating drawing
@@ -3256,49 +3168,9 @@ interface DrawingProperty {
 }
 
 interface Inline {
-  picture?: InlinePicture;
-  addon?: InlineAddon;
+  picture?: { uri?: string; relative_rect?: RelativeRect; shape?: ShapeProperties };
+  addon?: { addon_id: string; addon_source?: AddonSourceType };
 }
-
-interface InlinePicture {
-  uri?: string;
-  relative_rect?: RelativeRect;
-  shape?: ShapeProperties;
-}
-
-interface RelativeRect {
-  // Fractional crop offsets in 0.1% units (75000 = 75%)
-  left?: number;
-  top?: number;
-  right?: number;
-  bottom?: number;
-}
-
-interface ShapeProperties {
-  transform?: Transform2D;
-}
-
-interface Transform2D {
-  extent?: PositiveSize2D;
-  rotation?: number;                  // 1/60000 degrees; positive = clockwise
-}
-
-interface PositiveSize2D {
-  cx: number;                         // Width (pixels)
-  cy: number;                         // Height (pixels)
-}
-
-interface InlineAddon {
-  addon_id: string;
-  addon_source?: AddonSourceType;
-}
-
-type AddonSourceType =
-  | "ADDON_SOURCE_TYPE_UNSPECIFIED"
-  | "ADDON_SOURCE_TYPE_NONE"
-  | "ADDON_SOURCE_TYPE_LATEX"
-  | "ADDON_SOURCE_TYPE_SIGN"
-  | "ADDON_SOURCE_TYPE_SIGN_BAR";
 
 interface Anchor {
   picture?: AnchorPicture;
@@ -3308,57 +3180,24 @@ interface AnchorPicture {
   uri?: string;
   relative_rect?: RelativeRect;
   shape?: ShapeProperties;
-  position_horizontal?: PositionHorizontal;
-  position_vertical?: PositionVertical;
+  position_horizontal?: { pos_offset?: number; relative_from?: RelativeFromHorizontal };
+  position_vertical?: { pos_offset?: number; relative_from?: RelativeFromVertical };
   wrap_none?: boolean;
-  wrap_square?: WrapSquare;
+  wrap_square?: { wrap_text?: WrapText };
   wrap_top_and_bottom?: boolean;
   behind_doc?: boolean;
   allow_overlap?: boolean;
 }
 
-interface PositionHorizontal {
-  pos_offset?: number;
-  relative_from?: RelativeFromHorizontal;
-}
+// Fractional crop offsets in 0.1% units (75000 = 75%)
+interface RelativeRect { left?: number; top?: number; right?: number; bottom?: number }
+interface ShapeProperties { transform?: Transform2D }
+interface Transform2D { extent?: { cx: number; cy: number }; rotation?: number }  // 1/60000 degrees, cw+
 
-type RelativeFromHorizontal =
-  | "RELATIVE_FROM_HORIZONTAL_UNSPECIFIED"
-  | "RELATIVE_FROM_HORIZONTAL_MARGIN"
-  | "RELATIVE_FROM_HORIZONTAL_PAGE"
-  | "RELATIVE_FROM_HORIZONTAL_COLUMN"
-  | "RELATIVE_FROM_HORIZONTAL_CHARACTER"
-  | "RELATIVE_FROM_HORIZONTAL_LEFT_MARGIN"
-  | "RELATIVE_FROM_HORIZONTAL_RIGHT_MARGIN"
-  | "RELATIVE_FROM_HORIZONTAL_INSIDE_MARGIN"
-  | "RELATIVE_FROM_HORIZONTAL_OUTSIDE_MARGIN";
-
-interface PositionVertical {
-  pos_offset?: number;
-  relative_from?: RelativeFromVertical;
-}
-
-type RelativeFromVertical =
-  | "RELATIVE_FROM_VERTICAL_UNSPECIFIED"
-  | "RELATIVE_FROM_VERTICAL_MARGIN"
-  | "RELATIVE_FROM_VERTICAL_PAGE"
-  | "RELATIVE_FROM_VERTICAL_PARAGRAPH"
-  | "RELATIVE_FROM_VERTICAL_LINE"
-  | "RELATIVE_FROM_VERTICAL_TOP_MARGIN"
-  | "RELATIVE_FROM_VERTICAL_BOTTOM_MARGIN"
-  | "RELATIVE_FROM_VERTICAL_INSIDE_MARGIN"
-  | "RELATIVE_FROM_VERTICAL_OUTSIDE_MARGIN";
-
-interface WrapSquare {
-  wrap_text?: WrapText;
-}
-
-type WrapText =
-  | "WRAP_TEXT_BOTH_UNSPECIFIED"
-  | "WRAP_TEXT_BOTH_SIDES"
-  | "WRAP_TEXT_LEFT"
-  | "WRAP_TEXT_RIGHT"
-  | "WRAP_TEXT_LARGEST";
+type AddonSourceType = string;           // ADDON_SOURCE_TYPE_{UNSPECIFIED|NONE|LATEX|SIGN|SIGN_BAR}
+type RelativeFromHorizontal = string;    // RELATIVE_FROM_HORIZONTAL_* (9 values per WeCom docs)
+type RelativeFromVertical = string;      // RELATIVE_FROM_VERTICAL_* (9 values per WeCom docs)
+type WrapText = string;                  // WRAP_TEXT_{BOTH_UNSPECIFIED|BOTH_SIDES|LEFT|RIGHT|LARGEST}
 ```
 
 **Handler strategy**: The MCP tool returns the raw response as JSON. The LLM walks the `document` tree to find target `Text` nodes by their `text` field + `begin`/`end` indices, then constructs `doc_edit_content.requests` referring to those indices. Because indices shift on every edit, call `doc_get_content` again after any edit to refresh them before the next batch.
@@ -4497,11 +4336,10 @@ Field-type ↔ property-key mapping (determines which `property_*` field is requ
 | `FIELD_TYPE_BARCODE` | `property_barcode` (optional) | `BarcodeFieldProperty` |
 
 ```typescript
-// Base field shape
-interface AddField {
-  field_title: string;                // Column title
-  field_type: FieldType;
-  // Exactly ONE property_* field matching field_type — see table above
+// Shared per-type property payload. At most ONE property_* is populated per field,
+// matching its field_type (see mapping table above). Used by both AddField (writes)
+// and Field (reads); on mutation responses Field may omit all property_* fields.
+interface FieldProperties {
   property_number?: NumberFieldProperty;
   property_checkbox?: CheckboxFieldProperty;
   property_date_time?: DateTimeFieldProperty;
@@ -4522,32 +4360,19 @@ interface AddField {
   property_barcode?: BarcodeFieldProperty;
 }
 
-// Field descriptor used in responses. On get_fields it may carry the full
-// property_* configuration (per the WeCom parameter table); on add_fields /
-// update_fields the response typically carries only the basic fields.
-interface Field {
+// Write-side field definition
+interface AddField extends FieldProperties {
+  field_title: string;                // Column title
+  field_type: FieldType;
+}
+
+// Read-side field descriptor. On get_fields the property_* fields may be populated
+// per the WeCom parameter table; on add_fields / update_fields the response typically
+// carries only the basic fields (field_id / field_title / field_type).
+interface Field extends FieldProperties {
   field_id: string;
   field_title: string;
   field_type: FieldType;
-  // Optional property payload — populated by get_fields; usually absent on mutation responses
-  property_number?: NumberFieldProperty;
-  property_checkbox?: CheckboxFieldProperty;
-  property_date_time?: DateTimeFieldProperty;
-  property_attachment?: AttachmentFieldProperty;
-  property_user?: UserFieldProperty;
-  property_url?: UrlFieldProperty;
-  property_select?: SelectFieldProperty;
-  property_single_select?: SingleSelectFieldProperty;
-  property_created_time?: CreatedTimeFieldProperty;
-  property_modified_time?: ModifiedTimeFieldProperty;
-  property_progress?: ProgressFieldProperty;
-  property_reference?: ReferenceFieldProperty;
-  property_location?: LocationFieldProperty;
-  property_currency?: CurrencyFieldProperty;
-  property_ww_group?: WwGroupFieldProperty;
-  property_auto_number?: AutoNumberFieldProperty;
-  property_percentage?: PercentageFieldProperty;
-  property_barcode?: BarcodeFieldProperty;
 }
 
 // ── Per-type property shapes ─────────────────────────────────────────────
@@ -4656,81 +4481,18 @@ interface BarcodeFieldProperty {
 // -1 = show original (no rounding), 0 = integer, 1..4 = decimal places
 type DecimalPlaces = -1 | 0 | 1 | 2 | 3 | 4;
 
-// Date format literals (Excel-style format strings; literal values per WeCom docs)
-type DateFormat =
-  | "yyyy\"年\"m\"月\"d\"日\""        // 2018 年 4 月 20 日
-  | "yyyy-mm-dd"                       // 2018-04-20
-  | "yyyy/m/d"                         // 2018/4/20
-  | "m\"月\"d\"日\""                  // 4 月 20 日
-  | "yyyy\"年\"m\"月\"d\"日\" dddd"   // 2018 年 4 月 20 日 星期五
-  | "yyyy\"年\"m\"月\"d\"日\" hh:mm"  // 2018 年 4 月 20 日 14:00
-  | "yyyy-mm-dd hh:mm"                 // 2018-04-20 14:00
-  | "m/d/yyyy"                         // 4/20/2018
-  | "d/m/yyyy";                        // 20/4/2018
-
-type LinkType =
-  | "LINK_TYPE_PURE_TEXT"              // 文字
-  | "LINK_TYPE_ICON_TEXT";             // 图标文字
-
-type DisplayMode =
-  | "DISPLAY_MODE_LIST"                // 列表样式
-  | "DISPLAY_MODE_GRID";               // 宫格样式
-
-type LocationInputType =
-  | "LOCATION_INPUT_TYPE_MANUAL"       // 手动输入
-  | "LOCATION_INPUT_TYPE_AUTO";        // 自动定位
-
-type NumberType =
-  | "NUMBER_TYPE_INCR"                 // 自增数字
-  | "NUMBER_TYPE_CUSTOM";              // 自定义
-
-type NumberRuleType =
-  | "NUMBER_RULE_TYPE_INCR"            // 自增 ID
-  | "NUMBER_RULE_TYPE_FIXED_CHAR"      // 固定字符
-  | "NUMBER_RULE_TYPE_TIME";           // 创建时间
-
-// CreateTimeFormat values are stored as the `value` of a NumberRule when type=NUMBER_RULE_TYPE_TIME
-type CreateTimeFormat =
-  | "YYYYMMDD"                         // 20240301
-  | "YYYYMM"                           // 202403
-  | "MMDD"                             // 0301
-  | "YYYY"                             // 2024
-  | "MM"                               // 03
-  | "DD";                              // 01
-
-// Select option color palette — 27 numeric color codes
-type OptionStyle =
-  | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
-  | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20
-  | 21 | 22 | 23 | 24 | 25 | 26 | 27;
-
-// Currency symbol enum — 25 values
-type CurrencyType =
-  | "CURRENCY_TYPE_CNY"                // 人民币
-  | "CURRENCY_TYPE_USD"                // 美元
-  | "CURRENCY_TYPE_EUR"                // 欧元
-  | "CURRENCY_TYPE_GBP"                // 英镑
-  | "CURRENCY_TYPE_JPY"                // 日元
-  | "CURRENCY_TYPE_KRW"                // 韩元
-  | "CURRENCY_TYPE_HKD"                // 港元
-  | "CURRENCY_TYPE_MOP"                // 澳门元
-  | "CURRENCY_TYPE_TWD"                // 新台币
-  | "CURRENCY_TYPE_AED"                // 阿联酋迪拉姆
-  | "CURRENCY_TYPE_AUD"                // 澳大利亚元
-  | "CURRENCY_TYPE_BRL"                // 巴西雷亚尔
-  | "CURRENCY_TYPE_CAD"                // 加拿大元
-  | "CURRENCY_TYPE_CHF"                // 瑞士法郎
-  | "CURRENCY_TYPE_IDR"                // 印尼卢比
-  | "CURRENCY_TYPE_INR"                // 印度卢比
-  | "CURRENCY_TYPE_MXN"                // 墨西哥比索
-  | "CURRENCY_TYPE_MYR"                // 马来西亚林吉特
-  | "CURRENCY_TYPE_PHP"                // 菲律宾比索
-  | "CURRENCY_TYPE_PLN"                // 波兰兹罗提
-  | "CURRENCY_TYPE_RUB"                // 俄罗斯卢布
-  | "CURRENCY_TYPE_SGD"                // 新加坡元
-  | "CURRENCY_TYPE_THB"                // 泰国铢
-  | "CURRENCY_TYPE_TRY"                // 土耳其里拉
-  | "CURRENCY_TYPE_VND";               // 越南盾
+// The following enums are opaque to the MCP layer — values are server-validated
+// and we do not switch on them client-side. Declared as `string` (or `number` for
+// OptionStyle) with a commented value-summary; full lists in WeCom official docs.
+type DateFormat = string;          // 9 Excel-style format strings (e.g. "yyyy-mm-dd", "yyyy/m/d")
+type LinkType = string;            // LINK_TYPE_{PURE_TEXT|ICON_TEXT}
+type DisplayMode = string;         // DISPLAY_MODE_{LIST|GRID}
+type LocationInputType = string;   // LOCATION_INPUT_TYPE_{MANUAL|AUTO}
+type NumberType = string;          // NUMBER_TYPE_{INCR|CUSTOM}
+type NumberRuleType = string;      // NUMBER_RULE_TYPE_{INCR|FIXED_CHAR|TIME}
+type CreateTimeFormat = string;    // YYYYMMDD | YYYYMM | MMDD | YYYY | MM | DD (as NumberRule.value when rule type=TIME)
+type OptionStyle = number;         // 1..27 color codes (server-assigned palette)
+type CurrencyType = string;        // 25 currency codes: CURRENCY_TYPE_{CNY|USD|EUR|GBP|JPY|KRW|HKD|...}
 ```
 
 ---
@@ -4811,7 +4573,8 @@ interface SmartsheetUpdateFieldsResponse extends WeComBaseResponse {
 // UpdateField — similar to AddField but with required field_id and a few extra empty-property slots.
 // Constraint: at least one of field_title or property_* must be provided per entry,
 // and field_title must differ from the current value when supplied.
-interface UpdateField {
+// Reuses FieldProperties (defined above) plus 3 empty-object slots for types that carry no property.
+interface UpdateField extends FieldProperties {
   field_id: string;                   // Required — identifies the field to update. NOT modifiable.
   field_type: FieldType;              // Required — must match the field's EXISTING type (immutable)
   field_title?: string;               // Optional new title. Cannot equal prior value.
@@ -4821,26 +4584,6 @@ interface UpdateField {
   property_text?: Record<string, never>;
   property_created_user?: Record<string, never>;
   property_modified_user?: Record<string, never>;
-
-  // Regular property fields (same shapes as AddField)
-  property_number?: NumberFieldProperty;
-  property_checkbox?: CheckboxFieldProperty;
-  property_date_time?: DateTimeFieldProperty;
-  property_attachment?: AttachmentFieldProperty;
-  property_user?: UserFieldProperty;
-  property_url?: UrlFieldProperty;
-  property_select?: SelectFieldProperty;
-  property_single_select?: SingleSelectFieldProperty;
-  property_created_time?: CreatedTimeFieldProperty;
-  property_modified_time?: ModifiedTimeFieldProperty;
-  property_progress?: ProgressFieldProperty;
-  property_reference?: ReferenceFieldProperty;   // Docs label as "PropertyReference" — same shape
-  property_location?: LocationFieldProperty;
-  property_currency?: CurrencyFieldProperty;
-  property_ww_group?: WwGroupFieldProperty;
-  property_auto_number?: AutoNumberFieldProperty;
-  property_percentage?: PercentageFieldProperty;
-  property_barcode?: BarcodeFieldProperty;
 }
 ```
 
@@ -6323,99 +6066,6 @@ interface DocUploadImageResponse extends WeComBaseResponse {
 - Response fields: `height`/`width`/`size` typed as `number` despite WeCom doc labeling as `string`
 - Embedding chain: returned `url` → `doc_edit_content.InsertImage.image_id`
 - Annotation: none (write)
-
-#### Key Types
-
-```typescript
-// DocBaseInfo — see detailed definition in the doc_get_info section above.
-// (Removed obsolete creator_userid field; not returned by the real API.)
-
-// Smart Sheet field types
-type SmartSheetFieldType =
-  | "FIELD_TYPE_TEXT"
-  | "FIELD_TYPE_NUMBER"
-  | "FIELD_TYPE_CHECKBOX"
-  | "FIELD_TYPE_DATE"
-  | "FIELD_TYPE_PROGRESS"
-  | "FIELD_TYPE_SINGLE_SELECT"
-  | "FIELD_TYPE_MULTI_SELECT"
-  | "FIELD_TYPE_USER"
-  | "FIELD_TYPE_ATTACHMENT"
-  | "FIELD_TYPE_URL"
-  | "FIELD_TYPE_CREATED_TIME"
-  | "FIELD_TYPE_MODIFIED_TIME"
-  | "FIELD_TYPE_CREATED_USER"
-  | "FIELD_TYPE_MODIFIED_USER"
-  | "FIELD_TYPE_AUTO_NUMBER";
-
-interface SmartSheetField {
-  field_id: string;
-  field_name: string;
-  field_type: SmartSheetFieldType;
-  field_value?: unknown;  // type-specific configuration
-}
-
-interface SmartSheetRecord {
-  record_id: string;
-  values: Record<string, CellValue>;
-}
-
-type CellValue = string | number | boolean | CellValue[] | { type: string; [key: string]: unknown };
-```
-
-#### API Functions
-
-```typescript
-interface DocApi {
-  createDoc(params: CreateDocRequest): Promise<{ docid: string; url: string }>;
-  renameDoc(params: { docid: string; new_name: string }): Promise<WeComBaseResponse>;
-  deleteDoc(params: { docid: string }): Promise<WeComBaseResponse>;
-  getDocBaseInfo(params: { docid: string }): Promise<DocBaseInfo>;
-  docShare(params: { docid: string }): Promise<{ share_url: string }>;
-}
-
-interface ContentApi {
-  modDoc(params: ModDocRequest): Promise<WeComBaseResponse>;
-  modSheet(params: ModSheetRequest): Promise<WeComBaseResponse>;
-}
-
-interface SmartSheetApi {
-  addSheet(params: AddSheetRequest): Promise<{ properties: SheetProperties }>;
-  deleteSheet(params: { docid: string; sheet_id: string }): Promise<WeComBaseResponse>;
-  updateSheet(params: UpdateSheetRequest): Promise<WeComBaseResponse>;
-  getSheet(params: { docid: string; sheet_id: string }): Promise<{ properties: SheetProperties }>;
-  addView(params: AddViewRequest): Promise<{ view_id: string }>;
-  deleteView(params: DeleteViewRequest): Promise<WeComBaseResponse>;
-  updateView(params: UpdateViewRequest): Promise<WeComBaseResponse>;
-  getViews(params: { docid: string; sheet_id: string }): Promise<{ views: ViewInfo[] }>;
-  addFields(params: AddFieldsRequest): Promise<{ fields: SmartSheetField[] }>;
-  deleteFields(params: DeleteFieldsRequest): Promise<WeComBaseResponse>;
-  updateFields(params: UpdateFieldsRequest): Promise<WeComBaseResponse>;
-  getFields(params: { docid: string; sheet_id: string }): Promise<{ fields: SmartSheetField[] }>;
-  addRecords(params: AddRecordsRequest): Promise<{ records: SmartSheetRecord[] }>;
-  deleteRecords(params: DeleteRecordsRequest): Promise<WeComBaseResponse>;
-  updateRecords(params: UpdateRecordsRequest): Promise<WeComBaseResponse>;
-  getRecords(params: GetRecordsRequest): Promise<{ records: SmartSheetRecord[] }>;
-}
-
-interface FormApi {
-  createForm(params: CreateFormRequest): Promise<{ form_id: string }>;
-  getFormInfo(params: { form_id: string }): Promise<FormInfo>;
-  getFormStatistic(params: { form_id: string }): Promise<FormStatistic>;
-  getFormAnswer(params: GetFormAnswerRequest): Promise<{ answers: FormAnswer[] }>;
-}
-
-interface DocPermissionApi {
-  docGetAuth(params: { docid: string }): Promise<DocPermission>;
-  modDocJoinRule(params: ModJoinRuleRequest): Promise<WeComBaseResponse>;
-  modDocMember(params: ModDocMemberRequest): Promise<WeComBaseResponse>;
-  modDocSaftySetting(params: ModSaftySettingRequest): Promise<WeComBaseResponse>;
-}
-
-interface ImageApi {
-  uploadDocImage(params: UploadImageRequest): Promise<{ url: string }>;
-}
-```
 
 ---
 
