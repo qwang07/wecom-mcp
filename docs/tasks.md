@@ -535,9 +535,9 @@ Captured during Phase B retrospective review (2026-04-21). Not scheduled — rev
 - **Change**: create directory structure with empty stubs; wire `createApiClient(tm, { baseUrl: CONTACT_BASE_URL })`
 - **Blocks**: T-C.1 .. T-C.4
 
-### T-C.1 — [~] Contact types + schemas
+### T-C.1 — [x] Contact types + schemas
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/contact/api/types.ts`, `src/schemas/contact.ts` (if desired or co-locate)
 - **Spec anchors**: §4.1 Key Types
 - **Change**: define `Department`, `User` interfaces + matching zod schemas
