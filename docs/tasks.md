@@ -363,9 +363,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; enforce base64 no data-URI prefix client-side; document 10MB limit in description
 - **Verify**: unit tests U1-U7 + base64-format check
 
-### T-B.11 — [~] Drive tool: drive_file_rename
+### T-B.11 — [x] Drive tool: drive_file_rename
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`, `src/modules/drive/api/types.ts`
 - **Spec anchors**: §4.3 `drive_file_rename`
 - **Change**: rename; update `FileRenameResponse` to include `file: Omit<FileItem, "url">` (per current WeCom docs — prior spec said no file object, corrected)

@@ -132,13 +132,24 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
     ),
   );
 
-  server.registerTool("wecom_file_rename", {
-    description: "Rename a file or folder in WeCom Drive",
-    inputSchema: {
-      fileid: z.string().describe("File ID"),
-      new_name: z.string().describe("New file name"),
+  server.registerTool(
+    "drive_file_rename",
+    {
+      description:
+        "Rename a file or folder in a WeCom Drive space. Returns updated file metadata (Omit<FileItem, 'url'>); call drive_file_info afterward if you need the URL for WeDoc types.",
+      inputSchema: {
+        fileid: z.string().describe("File ID"),
+        new_name: z
+          .string()
+          .min(1)
+          .max(255)
+          .describe("New file name (≤255 chars; Chinese characters count as 2)"),
+      },
     },
-  }, wrapToolHandler((args) => api.rename(args)));
+    wrapToolHandler((args) =>
+      api.rename({ fileid: args.fileid, new_name: args.new_name }),
+    ),
+  );
 
   server.registerTool("wecom_file_move", {
     description: "Move files to a different folder in WeCom Drive",

@@ -135,7 +135,9 @@ export interface FileRenameRequest {
   new_name: string;
 }
 
-export interface FileRenameResponse extends WeComBaseResponse {}
+export interface FileRenameResponse extends WeComBaseResponse {
+  file: Omit<FileItem, "url">;
+}
 
 export interface FileMoveRequest {
   fatherid: string; // destination folder
