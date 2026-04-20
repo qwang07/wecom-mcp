@@ -108,4 +108,25 @@ describe("createApiClient", () => {
     await client.post("foo", { a: 1 });
     expect(urls).toHaveLength(2);
   });
+
+  test("second 42001 after retry propagates — no further retry", async () => {
+    const invalidates: number[] = [];
+    const tm: TokenManager = {
+      async getToken() {
+        return "tok";
+      },
+      invalidate() {
+        invalidates.push(Date.now());
+      },
+    };
+    const urls: string[] = [];
+    const client = createApiClient(tm, { baseUrl: "https://x/api" }, async (url) => {
+      urls.push(url);
+      return jsonResponse({ errcode: 42001, errmsg: "token expired" });
+    });
+
+    await expect(client.post("foo", {})).rejects.toThrow(/42001|token expired/);
+    expect(urls).toHaveLength(2);
+    expect(invalidates).toHaveLength(1);
+  });
 });

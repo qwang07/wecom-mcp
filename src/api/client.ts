@@ -59,15 +59,15 @@ export function createApiClient(
     return data as T;
   }
 
+  // One-shot retry: on token-expired, invalidate + retry exactly once. A second
+  // 40014/42001 propagates as WeComApiError — we never recurse. See spec §2.5.
   async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
     try {
       return await fn();
     } catch (err) {
-      if (err instanceof WeComApiError && err.isTokenExpired) {
-        tokenManager.invalidate();
-        return fn();
-      }
-      throw err;
+      if (!(err instanceof WeComApiError) || !err.isTokenExpired) throw err;
+      tokenManager.invalidate();
+      return fn();
     }
   }
 
