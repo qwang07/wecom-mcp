@@ -4,48 +4,70 @@
 >
 > **Scope**: 75 tools across 4 modules (Contact 3 + Approval 6 + Drive 21 + Doc 45), plus foundation utilities, schemas, and tests.
 >
-> **Execution model**: Phases A→F are sequential (later phases depend on earlier). Within a phase, most tasks are parallelizable. The dependency column uses task IDs with prefix `T<phase>.<n>`.
+> **Execution model**: Phases A→F are sequential (later phases depend on earlier). Within a phase, most tasks are parallelizable. Task ID format is `T-<letter>.<digit>` (letter = dependency phase, digit = sequence).
 >
-> **Verification**: every task ends with a concrete pass/fail check. A task is "done" only when its verification passes. Tests are written alongside implementation (TDD per §5.1 Acceptance Criteria Matrix).
+> **Verification**: every task ends with a concrete pass/fail check. A task is "done" only when its verification passes AND external code-reviewer reports no Critical/Important. Tests are written first (TDD per §5.1 Acceptance Criteria Matrix).
 
 ---
 
 ## Standard Task Workflow (applies to every task)
 
-Every task follows this 5-step TDD loop:
+Every task follows this 6-step loop. Aligned with Global CLAUDE.md Phase 4 (dual convergence loop).
 
-**Step 1 — Write tests (RED)**
+**Step 1 — RED: Write tests**
 - Before any implementation code, write the test cases covering the task's `Verify` criteria + applicable §5.1 Acceptance Criteria (U1-U7 universal + category cases)
 - Use fixtures from `tests/fixtures/<module>/` or the `mock-fetch` helper patterns (§5.3)
 - Use `assertMcpSuccess / assertMcpError / assertNoPrivacyFields / assertZodRejection` helpers (§5.5)
 - Run tests — they MUST fail (red). If they pass without any implementation, the tests are wrong.
 
-**Step 2 — Implement (GREEN)**
+**Step 2 — GREEN: Implement**
 - Write the minimum code needed to make tests pass
 - Wire schemas from `src/schemas/`, utilities from `src/util/`
 - Follow §3 naming conventions (kebab-case files, PascalCase types, `<module>_` tool prefix)
 - Every tool handler wrapped in `wrapToolHandler` (§2.6)
+- Run tests after each change; on failure classify (impl bug / test wrong / spec ambiguity) and act accordingly. Use `superpowers:systematic-debugging` for non-trivial bugs.
 
-**Step 3 — Review**
-- Launch `superpowers:code-reviewer` agent with BASE_SHA (pre-task commit) + HEAD_SHA (current) + the spec anchors
-- Address Critical / Important feedback immediately
-- Informational feedback judgment-call
-
-**Step 4 — Test / fix loop**
-- Run `bun run test tests/unit/...` (the task's test file) — must be green
-- Run `bun run typecheck` — no errors
-- If failing, debug root cause (use `superpowers:systematic-debugging` for non-trivial bugs); do NOT silence failures
-- Loop until green; if same issue persists 3 iterations, STOP and surface to user
-
-**Step 5 — Simplify**
-- Run `code-simplifier` agent on the changed files
-- Accept genuine simplifications (dead code removal, redundant abstractions, duplicated logic)
+**Step 3 — SIMPLIFY (incremental)**
+- Run `code-simplifier` agent on the changed files (incremental scope)
+- Accept genuine simplifications (dead code, redundant abstractions, duplicated logic)
 - Reject over-engineering suggestions (premature patterns, speculative generality)
-- Re-run tests after simplification to ensure no regression
+- Any real issue → return to Step 2 (GREEN); re-run tests
 
-**Task complete** = all 5 steps done + `Verify` criterion satisfied + tests pass + no code-reviewer Critical/Important open.
+**Inner loop exit**: tests green AND simplifier reports no real issue. Proceed to Step 4.
+
+**Step 4 — REVIEW**
+- Dispatch `superpowers:code-reviewer` with: specs.md anchor content, BASE_SHA (pre-task commit), HEAD_SHA (current), test file paths, Task Kind (if declared).
+- Reviewer classifies feedback into four levels:
+  - **Critical** — security / data corruption / spec-violation / fake-green tests
+  - **Important** — edge-case miss / resource leak / contract drift / concurrency hazard
+  - **Nit** — naming / style / local readability
+  - **Suggest** — improvement opportunity / refactor proposal
+
+**Step 5 — FIX**
+- Critical + Important: MUST fix; any fix returns to Step 2 (full inner loop re-run, not just this feedback item)
+- Nit: optional, do NOT re-enter inner loop
+- Suggest: record as a new task; do not handle in this iteration
+- After Critical/Important fixes → re-dispatch reviewer (Step 4) until no Critical/Important remain.
+
+**Outer loop exit**: reviewer returns no Critical/Important.
+
+**Step 6 — FINALIZE**
+- Final `code-simplifier` (whole-file/module scope, not incremental)
+- Full test suite green one more time
+- If spec ambiguity was discovered during execution → update `docs/specs.md`
+- If a new convention was established → update `CLAUDE.md`
+- Commit with format: `type(scope): summary (TASKID)`
+
+**Task complete** = all 6 steps done + `Verify` passes + tests green + reviewer clean of Critical/Important.
+
+**Trivial-task exception**: pure utility functions < 30 lines with no external dependencies may skip Step 4 REVIEW. Tool handlers, API functions, and any code touching external services MUST execute all 6 steps.
 
 **Blocked-task handling**: if a task discovers spec ambiguity or missing info, STOP. Do NOT guess. Surface the gap, update `docs/specs.md`, then resume.
+
+**Stop conditions (hard)**:
+- Same test red for 3 consecutive iterations → BLOCKED; may indicate spec or architecture issue
+- Same Critical reported by reviewer for 3 consecutive iterations → BLOCKED; feedback may be misunderstood
+- Oscillation: same file pair modified in 3 consecutive commits (A→B→A) → BLOCKED; design conflict
 
 ---
 
@@ -55,22 +77,41 @@ Each task has a `Status` field using one of three values:
 
 - `pending` — not yet started
 - `in_progress` — actively being worked on (only ONE task per executor at a time)
-- `completed` — all 5 workflow steps done, verify passed
+- `completed` — all 6 workflow steps done, verify passed, reviewer clean
 
 **Updating status**: when starting a task, change `Status: pending` → `Status: in_progress`. When finishing, change to `Status: completed`. Do not skip statuses. Status updates happen inline in this file.
 
 **Progress indicator in task header**: `[ ]` pending, `[~]` in_progress, `[x]` completed.
 
+**Task ID format**: `T-<letter>.<digit>` — letter = dependency phase (A/B/C/...), digit = sequence within phase from 1. Letter carries execution order only, NOT change semantics. Change semantics go in the optional `Kind` field.
+
+**Kind (optional)**: declare `Kind: audit | refactor | bugfix | feature` for tasks where it clarifies the review strategy. For this initial greenfield build, all implementation tasks default to `feature` (may omit Kind). Explicit Kind becomes important in follow-up work.
+
+**Completed-task immutability**:
+- A `completed` task's Status must NEVER revert to `in_progress`
+- Its Kind and Verify field must NEVER be modified
+- If a completed task's output is found deficient, the correct remediation is a **new superseding task** (with `Supersedes: T-X.n` field), NOT reopening the original
+- See Global CLAUDE.md §"完成后发现问题的处置" for the dispatch decision table
+
 ---
 
 ## Legend
 
-- **Subject**: imperative summary ("Add X", "Refactor Y")
+Required fields:
+
 - **Status**: pending / in_progress / completed
-- **Files**: paths to create / modify
 - **Spec anchors**: §-references that define the contract
-- **Blocks / Blocked-by**: dependency IDs
 - **Verify**: concrete check that proves completion
+
+Optional fields:
+
+- **Subject** (in heading): imperative summary ("Add X", "Refactor Y")
+- **Kind**: audit / refactor / bugfix / feature
+- **Files**: paths to create / modify
+- **Change**: what the task does
+- **Blocks**: task IDs this task blocks downstream
+- **Blocked-by**: task IDs this task depends on; Ralph uses to filter pickable pending tasks
+- **Supersedes**: task ID this task replaces/completes (used when a completed task is found deficient — see Completed-task immutability above)
 
 ---
 
@@ -924,13 +965,13 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 
 | Phase | Tasks | Prerequisite |
 |-------|-------|--------------|
-| **A. Foundation** | 15 (T-A.1 .. T-A.15) | none |
+| **A. Foundation** | 19 (T-A.1 .. T-A.19) | none |
 | **B. Drive migration** | 25 (T-B.0 .. T-B.24) | Phase A |
 | **C. Contact** | 6 (T-C.0 .. T-C.5) | Phase A |
 | **D. Approval** | 9 (T-D.0 .. T-D.8) | Phase A |
 | **E. Documents** | 48 (T-E.0 .. T-E.47) | Phase A |
 | **F. Bootstrap** | 6 (T-F.1 .. T-F.6) | Phases B-E |
-| **Total** | **109 tasks** | |
+| **Total** | **113 tasks** | |
 
 Phases B, C, D, E can run in parallel after Phase A completes. Phase F requires all of B-E.
 
@@ -938,9 +979,10 @@ Phases B, C, D, E can run in parallel after Phase A completes. Phase F requires 
 
 ## Execution Notes
 
-1. **TDD-first**: every tool task writes unit tests FIRST (RED), implements (GREEN), then refactors (per global CLAUDE.md §Phase 4 loop)
+1. **TDD-first**: every tool task writes unit tests FIRST (RED), implements (GREEN), simplifies, then reviews (per Standard Task Workflow above, aligned with Global CLAUDE.md Phase 4)
 2. **Fixture capture**: for each tool, the first integration test run captures the live response into `tests/fixtures/<module>/<tool>.success.json` and commits it. Unit tests replay via `mock-fetch` Pattern 2
 3. **Naming consistency**: every tool name uses module prefix `<module>_*`; every file uses kebab-case; every type uses PascalCase (§3.2)
-4. **Acceptance gate per task**: the task's "Verify" step MUST pass before moving on. Do not batch completions across tasks
-5. **Task reporting**: when executing, update the task status in this file (or companion tracking tool) from pending → in_progress → completed
+4. **Acceptance gate per task**: the task's "Verify" step + reviewer clean MUST pass before moving on. Do not batch completions across tasks
+5. **Task reporting**: when executing, update the task status in this file from pending → in_progress → completed. Completed tasks are immutable (see Status Tracking above)
 6. **Blocked tasks**: if a task discovers a missing spec, STOP — surface the gap, update spec, then resume
+7. **Ralph loop eligibility**: tasks requiring ≥ 5 homogeneous implementations with locked spec may be batched via ralph-loop (see Global CLAUDE.md). Drive migration (T-B.2 .. T-B.22) and the 45 Doc tools (T-E.2 .. T-E.46) are prime candidates after scaffolding tasks complete
