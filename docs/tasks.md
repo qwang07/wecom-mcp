@@ -430,9 +430,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; same deprecation pattern as acl_add; `destructiveHint: true`
 - **Verify**: unit tests U1-U7 + D1
 
-### T-B.20 — [~] Drive tool: drive_file_setting
+### T-B.20 — [x] Drive tool: drive_file_setting
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
 - **Spec anchors**: §4.3 `drive_file_setting`
 - **Change**: rename; `auth_scope: z.enum([1,2,3,4,5])`; `auth: z.enum([1,4]).optional()`; document that `auth=7` is NOT accepted here (only in space-level)

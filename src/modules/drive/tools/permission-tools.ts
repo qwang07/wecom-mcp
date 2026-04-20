@@ -8,7 +8,7 @@ import {
   FileAclEntrySchema,
   SpaceAclDelEntrySchema,
 } from "../../../schemas/auth";
-import { ShareUrlAuthSchema } from "../../../schemas/drive";
+import { FileAuthScopeSchema, ShareUrlAuthSchema } from "../../../schemas/drive";
 import {
   AUTH_ALLOWED_SPACE_ACL_ADD,
   deprecatedFieldsWarning,
@@ -212,17 +212,34 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
     annotations: { readOnlyHint: true },
   }, wrapToolHandler((args) => api.filePermission(args)));
 
-  server.registerTool("wecom_file_setting", {
-    description: "Configure sharing settings for a WeCom Drive file",
-    inputSchema: {
-      fileid: z.string().describe("File ID"),
-      auth_scope: z.number().describe("Sharing scope"),
-      auth: z.number().optional().describe("Permission level"),
+  server.registerTool(
+    "drive_file_setting",
+    {
+      description:
+        "Set a WeCom Drive file's share-scope and permission tier. auth_scope ∈ {1..5}: 1=specific people, 2=corp-internal, 3=corp-external, 4=corp-internal-approval, 5=corp-external-approval. auth ∈ {1, 4} only (1=view+download, 4=preview — Pro-only, regular files only). admin-level auth=7 is NOT accepted here — that's space-level via drive_space_acl_add.",
+      inputSchema: {
+        fileid: z.string().describe("File ID"),
+        auth_scope: FileAuthScopeSchema.describe(
+          "Sharing scope: 1=specific, 2=corp-internal, 3=corp-external, 4=corp-internal-approval, 5=corp-external-approval",
+        ),
+        auth: z
+          .union([z.literal(1), z.literal(4)])
+          .optional()
+          .describe(
+            "Permission tier (optional; omit to keep prior value). 1=view+download, 4=preview (Pro, regular files only). auth=7 is NOT valid here.",
+          ),
+      },
     },
-  }, wrapToolHandler(
-    (args) => api.fileSetting(args as Parameters<typeof api.fileSetting>[0]),
-    () => "File sharing settings updated",
-  ));
+    wrapToolHandler(
+      (args) =>
+        api.fileSetting({
+          fileid: args.fileid,
+          auth_scope: args.auth_scope,
+          auth: args.auth,
+        }),
+      () => "File sharing settings updated",
+    ),
+  );
 
   server.registerTool("wecom_file_share", {
     description: "Get a share URL for a WeCom Drive file",
