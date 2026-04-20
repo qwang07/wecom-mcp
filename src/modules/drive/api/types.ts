@@ -60,10 +60,11 @@ export interface SpaceAclDelRequest {
 export interface SpaceSettingRequest {
   spaceid: string;
   enable_watermark?: boolean;
-  add_member_only_admin?: boolean;
-  enable_share_url?: boolean;
+  enable_confidential_mode?: boolean;
   share_url_no_approve?: boolean;
-  share_url_no_approve_default_auth?: number;
+  share_url_no_approve_default_auth?: 1 | 2 | 4 | 5 | 200;
+  default_file_scope?: 1 | 2;
+  ban_share_external?: boolean;
 }
 
 export interface SpaceShareRequest {
