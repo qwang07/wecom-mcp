@@ -201,6 +201,38 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: export `createTestTokenManager`, per-module `createXxxClient`, `callTool` helper, `TEST_CONSTANTS` from `.env`. Add `.env.example` entries for all 6 test env vars
 - **Verify**: a smoke integration test imports from setup and calls `createTestTokenManager()` without error
 
+### T-A.16 — [ ] Explicit one-shot token retry in ApiClient
+
+- **Status**: pending
+- **Files**: `src/api/client.ts`, `tests/unit/api/client.test.ts`
+- **Spec anchors**: §2.5
+- **Change**: make `withRetry` non-recursive via an explicit one-shot flag; if the retried call also returns 40014/42001, `WeComApiError` propagates without further retry. Add inline comment documenting the contract.
+- **Verify**: new unit test — sequence of `[42001, 42001, 42001]` causes exactly 2 fetch calls and the second 42001 propagates as `WeComApiError`
+
+### T-A.17 — [ ] paginateAll / paginateAllCursor throw on malformed has_more
+
+- **Status**: pending
+- **Files**: `src/util/pagination.ts`, `tests/unit/util/pagination.test.ts`
+- **Spec anchors**: §2.8.1
+- **Change**: replace silent truncation with `throw new Error("pagination: has_more=true but next/next_cursor missing")` when `has_more:true` paired with missing `next` (offset) or `next_cursor` (cursor).
+- **Verify**: existing "safety-stop" test (lines 40-48) rewritten to expect `rejects.toThrow`; add symmetric cursor-variant case
+
+### T-A.18 — [ ] xorRefinement + exclusiveFieldsRefinement treat null as provided
+
+- **Status**: pending
+- **Files**: `src/util/validators.ts`, `tests/unit/util/validators.test.ts`, `tests/unit/schemas/common.test.ts`
+- **Spec anchors**: §2.8.3
+- **Change**: adjust both refinements so `null` counts as "field provided" (remove `!== null` permissive check; keep only `!== undefined`).
+- **Verify**: new tests — `{ docid: "d", formid: null }` rejected by `XorDocidFormidSchema`; `{ a: 1, b: null }` rejected by a test schema using `exclusiveFieldsRefinement(["b"])`; existing `{}` still rejected by xor
+
+### T-A.19 — [ ] errors.ts add -1 catalog entry
+
+- **Status**: pending
+- **Files**: `src/errors.ts`, `tests/unit/errors.test.ts`
+- **Spec anchors**: §2.8.7
+- **Change**: add `[-1]: { message: "Unknown WeCom internal error", suggestion: "Transient — retry once. If persistent, report the full errmsg to WeCom support" }` to `WECOM_ERROR_CATALOG`.
+- **Verify**: new unit test — `formatMcpError(new WeComApiError(-1, "boom"))` text contains `(errcode=-1)` and `"Unknown WeCom internal error"`
+
 ---
 
 ## Phase B — Drive Migration (21 tools; depends on Phase A)
