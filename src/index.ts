@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { loadConfig } from "./config";
 import { createTokenManager } from "./auth/token-manager";
+import { registerContact } from "./modules/contact/register";
 import { registerDrive } from "./modules/drive/register";
 
 const config = loadConfig();
@@ -13,6 +14,7 @@ const server = new McpServer({
   version: "0.2.0",
 });
 
+registerContact(server, tokenManager);
 registerDrive(server, tokenManager, config.adminUserid);
 
 const transport = new StdioServerTransport();

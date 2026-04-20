@@ -528,9 +528,9 @@ Captured during Phase B retrospective review (2026-04-21). Not scheduled — rev
 
 ## Phase C — Contact Module (3 tools; depends on Phase A)
 
-### T-C.0 — [~] Scaffold src/modules/contact/
+### T-C.0 — [x] Scaffold src/modules/contact/
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/contact/api/{types,department,user}.ts`, `src/modules/contact/tools/contact-tools.ts`, `src/modules/contact/register.ts`
 - **Change**: create directory structure with empty stubs; wire `createApiClient(tm, { baseUrl: CONTACT_BASE_URL })`
 - **Blocks**: T-C.1 .. T-C.4
