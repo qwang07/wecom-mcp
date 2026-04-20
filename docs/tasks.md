@@ -280,9 +280,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 
 Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modular (`src/modules/drive/`) and update to match spec.
 
-### T-B.0 — [ ] Scaffold src/modules/drive/ and move existing files
+### T-B.0 — [~] Scaffold src/modules/drive/ and move existing files
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/drive/api/{types,space,file,permission}.ts`, `src/modules/drive/tools/{space-tools,file-tools,permission-tools}.ts`, `src/modules/drive/{resources,prompts,register}.ts`
 - **Change**: `git mv` existing `src/api/{space,file,permission,types}.ts` → `src/modules/drive/api/`; same for tools; same for resources and prompts. Create `register.ts` that wires everything via `createApiClient(tm, { baseUrl: DRIVE_BASE_URL })`. Update `src/index.ts` to call `registerDrive(server, tokenManager)`.
 - **Blocks**: T-B.1 .. T-B.21
