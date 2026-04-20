@@ -445,9 +445,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; `readOnlyHint: true`; response field `share_url` (no space_ prefix)
 - **Verify**: unit tests U1-U7
 
-### T-B.22 — [~] Drive tool: drive_file_permission
+### T-B.22 — [x] Drive tool: drive_file_permission
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`, `src/modules/drive/api/types.ts`
 - **Spec anchors**: §4.3 `drive_file_permission`
 - **Change**: rename from `wecom_file_permission`; update response type `FilePermissionResponse` to match current WeCom shape: `share_range` (corp_internal_auth as `number`), `secure_setting`, `inherit_father_auth`, `file_member_list?`, `member_list?`, `co_auth_list?`, `watermark`

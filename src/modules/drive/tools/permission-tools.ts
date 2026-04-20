@@ -204,13 +204,18 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
     ),
   );
 
-  server.registerTool("wecom_file_permission", {
-    description: "Get current permission/ACL information for a WeCom Drive file",
-    inputSchema: {
-      fileid: z.string().describe("File ID"),
+  server.registerTool(
+    "drive_file_permission",
+    {
+      description:
+        "Get full permission state of a WeCom Drive file or folder: share_range, secure_setting, inherit_father_auth, watermark, plus member_list (for folders) or file_member_list (for files), and optional co_auth_list (department shares). share_range auth values are opaque integers — not restricted to 1/4/255.",
+      inputSchema: {
+        fileid: z.string().describe("File or folder ID"),
+      },
+      annotations: { readOnlyHint: true },
     },
-    annotations: { readOnlyHint: true },
-  }, wrapToolHandler((args) => api.filePermission(args)));
+    wrapToolHandler((args) => api.filePermission({ fileid: args.fileid })),
+  );
 
   server.registerTool(
     "drive_file_setting",

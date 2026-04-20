@@ -239,22 +239,47 @@ export interface FilePermissionRequest {
   fileid: string;
 }
 
+export interface FilePermissionAclEntry {
+  type: 1 | 2;
+  userid: string;
+  departmentid?: number;
+  auth: 1;
+}
+
+export interface FileShareRange {
+  enable_corp_internal: boolean;
+  corp_internal_auth: number;
+  enable_corp_external: boolean;
+  corp_external_auth: number;
+  corp_internal_approve_only_by_admin?: boolean;
+  corp_external_approve_only_by_admin?: boolean;
+}
+
+export interface FileSecureSetting {
+  enable_readonly_copy: boolean;
+  modify_only_by_admin: boolean;
+  enable_readonly_comment: boolean;
+  ban_share_external: boolean;
+}
+
+export interface FileWatermark {
+  text: string;
+  margin_type: 1 | 2;
+  show_visitor_name: boolean;
+  force_by_admin: boolean;
+  show_text: boolean;
+  force_by_space_admin: boolean;
+}
+
 export interface FilePermissionResponse extends WeComBaseResponse {
-  share_range: {
-    enable_corp_internal: boolean;
-    corp_internal_auth: number;
-    enable_corp_external: boolean;
-    corp_external_auth: number;
-    corp_internal_approve_only_by_admin: boolean;
-    corp_external_approve_only_by_admin: boolean;
-  };
-  secure_setting: {
-    enable_readonly_copy: boolean;
-    modify_only_by_admin: boolean;
-    enable_readonly_comment: boolean;
-    ban_share_external: boolean;
-  };
+  share_range: FileShareRange;
+  secure_setting: FileSecureSetting;
   inherit_father_auth: {
+    auth_list: FilePermissionAclEntry[];
     inherit: boolean;
   };
+  file_member_list?: FilePermissionAclEntry[];
+  member_list?: FilePermissionAclEntry[];
+  co_auth_list?: FilePermissionAclEntry[];
+  watermark: FileWatermark;
 }
