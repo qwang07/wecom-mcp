@@ -54,15 +54,18 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
     wrapToolHandler((args) => api.info(args)),
   );
 
-  server.registerTool("wecom_file_download", {
-    description: "Get a temporary download URL for a WeCom Drive file. URL includes cookies valid for 2 hours.",
-    inputSchema: {
-      fileid: z.string().describe("File ID to download"),
+  server.registerTool(
+    "drive_file_download",
+    {
+      description:
+        "Get a temporary download URL for a WeCom Drive regular file (file_type=2). URL + cookie valid for 2 hours. WeDoc types (3/4/5/6) are not downloadable — use file_info/file_list url field instead.",
+      inputSchema: {
+        fileid: z.string().describe("Regular-file fileid only. WeDoc types are rejected by WeCom."),
+      },
+      annotations: { readOnlyHint: true },
     },
-    annotations: {
-      readOnlyHint: true,
-    },
-  }, wrapToolHandler((args) => api.download(args)));
+    wrapToolHandler((args) => api.download({ fileid: args.fileid })),
+  );
 
   server.registerTool("wecom_file_create", {
     description: "Create a folder or document in WeCom Drive. file_type: 1=folder, 3=doc, 4=sheet, 5=slides",

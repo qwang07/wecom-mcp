@@ -341,9 +341,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; strip `create_userid` / `update_userid` fields from response type (removed per new WeCom docs)
 - **Verify**: unit tests U1-U7
 
-### T-B.8 — [~] Drive tool: drive_file_download
+### T-B.8 — [x] Drive tool: drive_file_download
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`
 - **Change**: rename; do NOT expose `selected_ticket`
 - **Verify**: unit tests U1-U7
