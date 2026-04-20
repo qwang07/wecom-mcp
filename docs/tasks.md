@@ -378,9 +378,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; fileid array input
 - **Verify**: unit tests U1-U7
 
-### T-B.13 — [ ] Drive tool: drive_file_delete
+### T-B.13 — [~] Drive tool: drive_file_delete
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/drive/tools/file-tools.ts`
 - **Change**: rename; `destructiveHint: true`
 - **Verify**: unit tests U1-U7 + D1
