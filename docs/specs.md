@@ -240,7 +240,7 @@ Behavior:
 - POST: URL = `${baseUrl}/${endpoint}?access_token=${token}`, body = JSON, `Content-Type: application/json`
 - GET: URL = `${baseUrl}/${endpoint}?access_token=${token}&<params as query string>`, no body
 - Parses response, checks `errcode !== 0` → throws `WeComApiError`
-- On token expired (40014/42001): calls `tokenManager.invalidate()`, retries once
+- On token expired (40014/42001): calls `tokenManager.invalidate()`, then retries the request EXACTLY once (one-shot, not recursive). If the retry also returns 40014/42001, `WeComApiError` propagates to the caller without further retry.
 - `fetchFn` parameter enables DI for testing
 - Query string for GET built via `buildQueryString` utility (§2.8.5)
 
@@ -331,6 +331,8 @@ async function paginateAllCursor<T, P>(
 
 **Usage principle**: the MCP tool handler passes raw paginated responses to the LLM (LLM paginates) by default. `paginateAll` is only used when the caller explicitly requests a full enumeration — avoid silent full scans on large sheets.
 
+**Malformed-response contract**: if `fetchPage` returns `has_more: true` but `next` (offset variant) or `next_cursor` (cursor variant) is absent, the helper throws `Error("pagination: has_more=true but next/next_cursor missing")`. Silent truncation could lose data — server-side contract violations must surface.
+
 #### §2.8.2 Batch chunking (`src/util/batch.ts`)
 
 Splits oversized inputs to match per-endpoint batch limits.
@@ -415,6 +417,8 @@ function deprecatedFieldsWarning(
   replacementHint: string,
 ): (val: object) => void;
 ```
+
+**Null vs undefined semantics:** `xorRefinement` and `exclusiveFieldsRefinement` treat `null` the SAME as a non-null value — both count as "field provided" and trigger the refinement. Use `undefined` (or omit the field entirely) to mean "field absent". Rationale: a client sending `{ docid: "d", formid: null }` is expressing intent to set formid; silently ignoring null would let clients bypass XOR constraints.
 
 **Usage in tool schemas:** zod tool input schemas apply `xorRefinement`, `validateAuthValue`, `conditionalEnumRefinement`, `exclusiveFieldsRefinement` at parse time so mismatched inputs fail before hitting WeCom.
 
@@ -536,8 +540,8 @@ const WECOM_ERROR_CATALOG: Record<number, WeComErrorInfo> = {
             suggestion: "enable_watermark is a Professional-edition feature; skip this setting for Standard accounts" },
 
   // ── Generic ────────────────────────────────────────────────────────────
-  "-1": { message: "Unknown WeCom internal error",
-          suggestion: "Transient — retry once. If persistent, report the full errmsg to WeCom support" } as any,
+  [-1]: { message: "Unknown WeCom internal error",
+          suggestion: "Transient — retry once. If persistent, report the full errmsg to WeCom support" },
   620004: { message: "Server internal error",
             suggestion: "Transient — retry. If persistent, escalate" },
 };
