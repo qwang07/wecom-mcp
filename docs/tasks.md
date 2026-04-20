@@ -543,9 +543,9 @@ Captured during Phase B retrospective review (2026-04-21). Not scheduled — rev
 - **Change**: define `Department`, `User` interfaces + matching zod schemas
 - **Verify**: typecheck
 
-### T-C.2 — [~] Contact tool: contact_list_departments
+### T-C.2 — [x] Contact tool: contact_list_departments
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/contact/api/department.ts`, `src/modules/contact/tools/contact-tools.ts`, `tests/unit/modules/contact/list_departments.test.ts`
 - **Spec anchors**: §4.1 `contact_list_departments`
 - **Change**: implement via `ApiClient.get('department/list', { id })`; `id` optional; `readOnlyHint: true`

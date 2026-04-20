@@ -1,0 +1,30 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "department": [
+    {
+      "id": 1,
+      "name": "企业",
+      "name_en": "Enterprise",
+      "department_leader": ["u-ceo"],
+      "parentid": 0,
+      "order": 0
+    },
+    {
+      "id": 2,
+      "name": "研发部",
+      "name_en": "R&D",
+      "department_leader": ["u-cto"],
+      "parentid": 1,
+      "order": 100
+    },
+    {
+      "id": 3,
+      "name": "市场部",
+      "name_en": "Marketing",
+      "department_leader": [],
+      "parentid": 1,
+      "order": 200
+    }
+  ]
+}
