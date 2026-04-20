@@ -210,9 +210,15 @@ export interface FileAclAddRequest {
   auth_info: AuthInfo[];
 }
 
+export interface FileAclDelEntry {
+  type: 1 | 2;
+  userid: string;
+  departmentid?: number;
+}
+
 export interface FileAclDelRequest {
   fileid: string;
-  auth_info: AuthInfo[];
+  auth_info: FileAclDelEntry[];
 }
 
 export interface FileSettingRequest {
