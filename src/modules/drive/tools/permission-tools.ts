@@ -125,13 +125,18 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
     ),
   );
 
-  server.registerTool("wecom_space_share", {
-    description: "Get a share/invitation URL for a WeCom Drive space",
-    inputSchema: {
-      spaceid: z.string().describe("Space ID"),
+  server.registerTool(
+    "drive_space_share",
+    {
+      description:
+        "Get the invitation/share URL for a WeCom Drive space. Requires enable_share_url=true in the space's secure_setting (configured in admin UI, not via API). Response field: space_share_url.",
+      inputSchema: {
+        spaceid: z.string().describe("Space ID"),
+      },
+      annotations: { readOnlyHint: true },
     },
-    annotations: { readOnlyHint: true },
-  }, wrapToolHandler((args) => api.spaceShare(args)));
+    wrapToolHandler((args) => api.spaceShare({ spaceid: args.spaceid })),
+  );
 
   server.registerTool("wecom_file_acl_add", {
     description: "Add permission entries to a WeCom Drive file",

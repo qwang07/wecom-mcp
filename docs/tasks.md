@@ -408,9 +408,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; PATCH semantics (all fields optional except spaceid); `share_url_no_approve_default_auth: z.enum([1,2,4,5,200])`
 - **Verify**: unit tests U1-U7 + C1-C2
 
-### T-B.17 — [~] Drive tool: drive_space_share
+### T-B.17 — [x] Drive tool: drive_space_share
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
 - **Change**: rename; `readOnlyHint: true`; response field is `space_share_url`
 - **Verify**: unit tests U1-U7
