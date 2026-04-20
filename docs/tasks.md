@@ -478,9 +478,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Verify**: `ls tests/` shows only `unit/ integration/ fixtures/`; `bun run test` / `bun run test:integration` / `bun run test:all` pass; `bun run typecheck` clean; no remaining `wecom_*` tool-name literals in repo (`grep -rn "wecom_" src/ tests/` returns only acceptable matches)
 - **Supersedes**: tests that existed before T-B.0 (Phase B retrospective review finding C-1)
 
-### T-B.26 — [~] Refactor: extract shared drive test helpers
+### T-B.26 — [x] Refactor: extract shared drive test helpers
 
-- **Status**: in_progress
+- **Status**: completed
 - **Kind**: refactor
 - **Files**: new `tests/unit/support/drive-test-helpers.ts`; rewrite 22 files under `tests/unit/modules/drive/*.test.ts`
 - **Spec anchors**: §5.5 (Reusable test helpers)

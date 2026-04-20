@@ -1,57 +1,25 @@
 import { describe, test, expect } from "bun:test";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerFileTools } from "../../../../src/modules/drive/tools/file-tools";
-import { WeComApiError, type McpToolResult } from "../../../../src/errors";
+import { WeComApiError } from "../../../../src/errors";
 import type { FileApi } from "../../../../src/modules/drive/api/file";
 import type {
   FileListRequest,
   FileListResponse,
 } from "../../../../src/modules/drive/api/types";
 import { assertMcpError, assertMcpSuccess } from "../../support/assertions";
+import {
+  getRegisteredTool,
+  makeServer,
+  stubFileApi,
+  type ToolView,
+} from "../../support/drive-test-helpers";
 
-type ListFn = (params: FileListRequest) => Promise<FileListResponse>;
-
-function stubApi(list: ListFn): FileApi {
-  const notMocked = async () => {
-    throw new Error("FileApi method not mocked");
-  };
-  return {
-    list,
-    info: notMocked as unknown as FileApi["info"],
-    download: notMocked as unknown as FileApi["download"],
-    create: notMocked as unknown as FileApi["create"],
-    rename: notMocked as unknown as FileApi["rename"],
-    move: notMocked as unknown as FileApi["move"],
-    delete: notMocked as unknown as FileApi["delete"],
-    upload: notMocked as unknown as FileApi["upload"],
-    uploadInit: notMocked as unknown as FileApi["uploadInit"],
-    uploadPart: notMocked as unknown as FileApi["uploadPart"],
-  };
-}
-
-type RegisteredTool = {
-  handler: (args: unknown, extra: unknown) => Promise<McpToolResult>;
-  inputSchema: { safeParse: (data: unknown) => { success: boolean } };
-  annotations?: { readOnlyHint?: boolean };
-};
-
-function registerAndGet(api: FileApi): {
-  inputSchema: RegisteredTool["inputSchema"];
-  annotations: RegisteredTool["annotations"];
-  call: (args: unknown) => Promise<McpToolResult>;
-} {
-  const server = new McpServer({ name: "test", version: "0.1.0" });
+function registerAndGet(api: FileApi): ToolView {
+  const server = makeServer();
   registerFileTools(server, api);
-  const tools = (server as unknown as { _registeredTools: Record<string, RegisteredTool> })
-    ._registeredTools;
-  const tool = tools["drive_file_list"];
-  if (!tool) throw new Error("drive_file_list not registered");
-  return {
-    inputSchema: tool.inputSchema,
-    annotations: tool.annotations,
-    call: (args) => tool.handler(args, {}),
-  };
+  return getRegisteredTool(server, "drive_file_list");
 }
+const stubApi = (list: FileApi["list"]) => stubFileApi({ list });
 
 const page1: FileListResponse = {
   errcode: 0,

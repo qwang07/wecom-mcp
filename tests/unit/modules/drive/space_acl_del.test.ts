@@ -1,56 +1,26 @@
 import { describe, test, expect } from "bun:test";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerPermissionTools } from "../../../../src/modules/drive/tools/permission-tools";
-import { WeComApiError, type McpToolResult } from "../../../../src/errors";
+import { WeComApiError } from "../../../../src/errors";
 import type { PermissionApi } from "../../../../src/modules/drive/api/permission";
 import type {
   SpaceAclDelRequest,
   WeComBaseResponse,
 } from "../../../../src/modules/drive/api/types";
 import { assertMcpError, assertMcpSuccess } from "../../support/assertions";
+import {
+  getRegisteredTool,
+  makeServer,
+  stubPermissionApi,
+  type ToolView,
+} from "../../support/drive-test-helpers";
 
-type Fn = (params: SpaceAclDelRequest) => Promise<WeComBaseResponse>;
-
-function stubApi(spaceAclDel: Fn): PermissionApi {
-  const notMocked = async () => {
-    throw new Error("PermissionApi method not mocked");
-  };
-  return {
-    spaceAclDel,
-    spaceAclAdd: notMocked as unknown as PermissionApi["spaceAclAdd"],
-    spaceSetting: notMocked as unknown as PermissionApi["spaceSetting"],
-    spaceShare: notMocked as unknown as PermissionApi["spaceShare"],
-    fileAclAdd: notMocked as unknown as PermissionApi["fileAclAdd"],
-    fileAclDel: notMocked as unknown as PermissionApi["fileAclDel"],
-    fileSetting: notMocked as unknown as PermissionApi["fileSetting"],
-    fileShare: notMocked as unknown as PermissionApi["fileShare"],
-    filePermission: notMocked as unknown as PermissionApi["filePermission"],
-  };
-}
-
-type RegisteredTool = {
-  handler: (args: unknown, extra: unknown) => Promise<McpToolResult>;
-  inputSchema: { safeParse: (data: unknown) => { success: boolean } };
-  annotations?: { destructiveHint?: boolean };
-};
-
-function registerAndGet(api: PermissionApi): {
-  inputSchema: RegisteredTool["inputSchema"];
-  annotations: RegisteredTool["annotations"];
-  call: (args: unknown) => Promise<McpToolResult>;
-} {
-  const server = new McpServer({ name: "test", version: "0.1.0" });
+function registerAndGet(api: PermissionApi): ToolView {
+  const server = makeServer();
   registerPermissionTools(server, api);
-  const tools = (server as unknown as { _registeredTools: Record<string, RegisteredTool> })
-    ._registeredTools;
-  const tool = tools["drive_space_acl_del"];
-  if (!tool) throw new Error("drive_space_acl_del not registered");
-  return {
-    inputSchema: tool.inputSchema,
-    annotations: tool.annotations,
-    call: (args) => tool.handler(args, {}),
-  };
+  return getRegisteredTool(server, "drive_space_acl_del");
 }
+const stubApi = (spaceAclDel: PermissionApi["spaceAclDel"]) =>
+  stubPermissionApi({ spaceAclDel });
 
 const ok: WeComBaseResponse = { errcode: 0, errmsg: "ok" };
 

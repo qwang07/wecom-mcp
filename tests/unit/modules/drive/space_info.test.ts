@@ -1,57 +1,28 @@
 import { describe, test, expect } from "bun:test";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerSpaceTools } from "../../../../src/modules/drive/tools/space-tools";
 import { createSpaceApi } from "../../../../src/modules/drive/api/space";
 import { createApiClient } from "../../../../src/api/client";
-import { WeComApiError, type McpToolResult } from "../../../../src/errors";
+import { WeComApiError } from "../../../../src/errors";
 import type { SpaceApi } from "../../../../src/modules/drive/api/space";
-import type {
-  SpaceInfoRequest,
-  SpaceInfoResponse,
-} from "../../../../src/modules/drive/api/types";
+import type { SpaceInfoResponse, SpaceInfoRequest} from "../../../../src/modules/drive/api/types";
 import type { TokenManager } from "../../../../src/auth/token-manager";
 import { assertMcpError, assertMcpSuccess } from "../../support/assertions";
+import {
+  getRegisteredTool,
+  makeServer,
+  stubSpaceApi,
+  type ToolView,
+} from "../../support/drive-test-helpers";
 import fixture from "../../../fixtures/drive/space_info.success.json";
 
 const canonicalResponse = fixture as SpaceInfoResponse;
 
-type InfoFn = (params: SpaceInfoRequest) => Promise<SpaceInfoResponse>;
-
-function stubApi(info: InfoFn): SpaceApi {
-  const notMocked = async () => {
-    throw new Error("SpaceApi method not mocked");
-  };
-  return {
-    info,
-    create: notMocked as unknown as SpaceApi["create"],
-    rename: notMocked as unknown as SpaceApi["rename"],
-    dismiss: notMocked as unknown as SpaceApi["dismiss"],
-  };
-}
-
-type RegisteredTool = {
-  handler: (args: unknown, extra: unknown) => Promise<McpToolResult>;
-  inputSchema: { safeParse: (data: unknown) => { success: boolean } };
-  annotations?: { readOnlyHint?: boolean };
-};
-
-function registerAndGet(api: SpaceApi): {
-  inputSchema: RegisteredTool["inputSchema"];
-  annotations: RegisteredTool["annotations"];
-  call: (args: unknown) => Promise<McpToolResult>;
-} {
-  const server = new McpServer({ name: "test", version: "0.1.0" });
+function registerAndGet(api: SpaceApi): ToolView {
+  const server = makeServer();
   registerSpaceTools(server, api, undefined);
-  const tools = (server as unknown as { _registeredTools: Record<string, RegisteredTool> })
-    ._registeredTools;
-  const tool = tools["drive_space_info"];
-  if (!tool) throw new Error("drive_space_info not registered");
-  return {
-    inputSchema: tool.inputSchema,
-    annotations: tool.annotations,
-    call: (args: unknown) => tool.handler(args, {}),
-  };
+  return getRegisteredTool(server, "drive_space_info");
 }
+const stubApi = (info: SpaceApi["info"]) => stubSpaceApi({ info });
 
 describe("drive_space_info — U1 success shape", () => {
   test("valid input returns spec-canonical fixture via MCP", async () => {

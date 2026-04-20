@@ -1,48 +1,25 @@
 import { describe, test, expect } from "bun:test";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerSpaceTools } from "../../../../src/modules/drive/tools/space-tools";
-import { WeComApiError, type McpToolResult } from "../../../../src/errors";
+import { WeComApiError } from "../../../../src/errors";
 import type { SpaceApi } from "../../../../src/modules/drive/api/space";
 import type {
   SpaceCreateRequest,
   SpaceCreateResponse,
 } from "../../../../src/modules/drive/api/types";
 import { assertMcpError, assertMcpSuccess } from "../../support/assertions";
+import {
+  getRegisteredTool,
+  makeServer,
+  stubSpaceApi,
+  type ToolView,
+} from "../../support/drive-test-helpers";
 
-type CreateFn = (params: SpaceCreateRequest) => Promise<SpaceCreateResponse>;
-
-function stubApi(create: CreateFn): SpaceApi {
-  const notMocked = async () => {
-    throw new Error("SpaceApi method not mocked for this test");
-  };
-  return {
-    create,
-    info: notMocked as unknown as SpaceApi["info"],
-    rename: notMocked as unknown as SpaceApi["rename"],
-    dismiss: notMocked as unknown as SpaceApi["dismiss"],
-  };
-}
-
-type RegisteredTool = {
-  handler: (args: unknown, extra: unknown) => Promise<McpToolResult>;
-  inputSchema: { safeParse: (data: unknown) => { success: boolean } };
-};
-
-function registerAndGet(
-  api: SpaceApi,
-  adminUserid?: string,
-): { inputSchema: RegisteredTool["inputSchema"]; call: (args: unknown) => Promise<McpToolResult> } {
-  const server = new McpServer({ name: "test", version: "0.1.0" });
+function registerAndGet(api: SpaceApi, adminUserid?: string): ToolView {
+  const server = makeServer();
   registerSpaceTools(server, api, adminUserid);
-  const tools = (server as unknown as { _registeredTools: Record<string, RegisteredTool> })
-    ._registeredTools;
-  const tool = tools["drive_space_create"];
-  if (!tool) throw new Error("drive_space_create not registered");
-  return {
-    inputSchema: tool.inputSchema,
-    call: (args: unknown) => tool.handler(args, {}),
-  };
+  return getRegisteredTool(server, "drive_space_create");
 }
+const stubApi = (create: SpaceApi["create"]) => stubSpaceApi({ create });
 
 const ok: SpaceCreateResponse = { errcode: 0, errmsg: "ok", spaceid: "S1" };
 

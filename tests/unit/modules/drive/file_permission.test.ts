@@ -1,58 +1,25 @@
 import { describe, test, expect } from "bun:test";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerPermissionTools } from "../../../../src/modules/drive/tools/permission-tools";
-import { WeComApiError, type McpToolResult } from "../../../../src/errors";
+import { WeComApiError } from "../../../../src/errors";
 import type { PermissionApi } from "../../../../src/modules/drive/api/permission";
-import type {
-  FilePermissionRequest,
-  FilePermissionResponse,
-} from "../../../../src/modules/drive/api/types";
+import type { FilePermissionResponse } from "../../../../src/modules/drive/api/types";
 import { assertMcpError, assertMcpSuccess } from "../../support/assertions";
 import fileFixture from "../../../fixtures/drive/file_permission_file.success.json";
 import folderFixture from "../../../fixtures/drive/file_permission_folder.success.json";
+import {
+  getRegisteredTool,
+  makeServer,
+  stubPermissionApi,
+  type ToolView,
+} from "../../support/drive-test-helpers";
 
-type Fn = (params: FilePermissionRequest) => Promise<FilePermissionResponse>;
-
-function stubApi(filePermission: Fn): PermissionApi {
-  const notMocked = async () => {
-    throw new Error("PermissionApi method not mocked");
-  };
-  return {
-    filePermission,
-    spaceAclAdd: notMocked as unknown as PermissionApi["spaceAclAdd"],
-    spaceAclDel: notMocked as unknown as PermissionApi["spaceAclDel"],
-    spaceSetting: notMocked as unknown as PermissionApi["spaceSetting"],
-    spaceShare: notMocked as unknown as PermissionApi["spaceShare"],
-    fileAclAdd: notMocked as unknown as PermissionApi["fileAclAdd"],
-    fileAclDel: notMocked as unknown as PermissionApi["fileAclDel"],
-    fileSetting: notMocked as unknown as PermissionApi["fileSetting"],
-    fileShare: notMocked as unknown as PermissionApi["fileShare"],
-  };
-}
-
-type RegisteredTool = {
-  handler: (args: unknown, extra: unknown) => Promise<McpToolResult>;
-  inputSchema: { safeParse: (data: unknown) => { success: boolean } };
-  annotations?: { readOnlyHint?: boolean };
-};
-
-function registerAndGet(api: PermissionApi): {
-  inputSchema: RegisteredTool["inputSchema"];
-  annotations: RegisteredTool["annotations"];
-  call: (args: unknown) => Promise<McpToolResult>;
-} {
-  const server = new McpServer({ name: "test", version: "0.1.0" });
+function registerAndGet(api: PermissionApi): ToolView {
+  const server = makeServer();
   registerPermissionTools(server, api);
-  const tools = (server as unknown as { _registeredTools: Record<string, RegisteredTool> })
-    ._registeredTools;
-  const tool = tools["drive_file_permission"];
-  if (!tool) throw new Error("drive_file_permission not registered");
-  return {
-    inputSchema: tool.inputSchema,
-    annotations: tool.annotations,
-    call: (args) => tool.handler(args, {}),
-  };
+  return getRegisteredTool(server, "drive_file_permission");
 }
+const stubApi = (filePermission: PermissionApi["filePermission"]) =>
+  stubPermissionApi({ filePermission });
 
 const fileResponse = fileFixture as FilePermissionResponse;
 const folderResponse = folderFixture as FilePermissionResponse;

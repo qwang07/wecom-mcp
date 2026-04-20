@@ -1,51 +1,22 @@
 import { describe, test, expect } from "bun:test";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerSpaceTools } from "../../../../src/modules/drive/tools/space-tools";
-import { WeComApiError, type McpToolResult } from "../../../../src/errors";
+import { WeComApiError } from "../../../../src/errors";
 import type { SpaceApi } from "../../../../src/modules/drive/api/space";
-import type {
-  SpaceDismissRequest,
-  WeComBaseResponse,
-} from "../../../../src/modules/drive/api/types";
+import type { WeComBaseResponse, SpaceDismissRequest} from "../../../../src/modules/drive/api/types";
 import { assertMcpError, assertMcpSuccess } from "../../support/assertions";
+import {
+  getRegisteredTool,
+  makeServer,
+  stubSpaceApi,
+  type ToolView,
+} from "../../support/drive-test-helpers";
 
-type DismissFn = (params: SpaceDismissRequest) => Promise<WeComBaseResponse>;
-
-function stubApi(dismiss: DismissFn): SpaceApi {
-  const notMocked = async () => {
-    throw new Error("SpaceApi method not mocked");
-  };
-  return {
-    dismiss,
-    create: notMocked as unknown as SpaceApi["create"],
-    info: notMocked as unknown as SpaceApi["info"],
-    rename: notMocked as unknown as SpaceApi["rename"],
-  };
-}
-
-type RegisteredTool = {
-  handler: (args: unknown, extra: unknown) => Promise<McpToolResult>;
-  inputSchema: { safeParse: (data: unknown) => { success: boolean } };
-  annotations?: { destructiveHint?: boolean };
-};
-
-function registerAndGet(api: SpaceApi): {
-  inputSchema: RegisteredTool["inputSchema"];
-  annotations: RegisteredTool["annotations"];
-  call: (args: unknown) => Promise<McpToolResult>;
-} {
-  const server = new McpServer({ name: "test", version: "0.1.0" });
+function registerAndGet(api: SpaceApi): ToolView {
+  const server = makeServer();
   registerSpaceTools(server, api, undefined);
-  const tools = (server as unknown as { _registeredTools: Record<string, RegisteredTool> })
-    ._registeredTools;
-  const tool = tools["drive_space_dismiss"];
-  if (!tool) throw new Error("drive_space_dismiss not registered");
-  return {
-    inputSchema: tool.inputSchema,
-    annotations: tool.annotations,
-    call: (args) => tool.handler(args, {}),
-  };
+  return getRegisteredTool(server, "drive_space_dismiss");
 }
+const stubApi = (dismiss: SpaceApi["dismiss"]) => stubSpaceApi({ dismiss });
 
 const ok: WeComBaseResponse = { errcode: 0, errmsg: "ok" };
 
