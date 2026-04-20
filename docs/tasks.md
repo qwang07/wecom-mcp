@@ -438,9 +438,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; `auth_scope: z.enum([1,2,3,4,5])`; `auth: z.enum([1,4]).optional()`; document that `auth=7` is NOT accepted here (only in space-level)
 - **Verify**: unit tests U1-U7 + A1-A3; rejection of `auth=7`
 
-### T-B.21 — [ ] Drive tool: drive_file_share
+### T-B.21 — [~] Drive tool: drive_file_share
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
 - **Change**: rename; `readOnlyHint: true`; response field `share_url` (no space_ prefix)
 - **Verify**: unit tests U1-U7
