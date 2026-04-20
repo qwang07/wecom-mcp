@@ -400,9 +400,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; `SpaceAclDelEntry` (no auth); `destructiveHint: true`
 - **Verify**: unit tests U1-U7 + X1-X4 + D1
 
-### T-B.16 — [ ] Drive tool: drive_space_setting
+### T-B.16 — [~] Drive tool: drive_space_setting
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
 - **Spec anchors**: §4.3 `drive_space_setting`
 - **Change**: rename; PATCH semantics (all fields optional except spaceid); `share_url_no_approve_default_auth: z.enum([1,2,4,5,200])`
