@@ -151,14 +151,35 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
     ),
   );
 
-  server.registerTool("wecom_file_move", {
-    description: "Move files to a different folder in WeCom Drive",
-    inputSchema: {
-      fatherid: z.string().describe("Destination folder ID"),
-      fileid: z.array(z.string()).describe("Array of file IDs to move"),
-      replace: z.boolean().optional().describe("Replace existing files with same name"),
+  server.registerTool(
+    "drive_file_move",
+    {
+      description:
+        "Move one or more files/folders to a new parent folder in a WeCom Drive space. Batch-capable.",
+      inputSchema: {
+        fatherid: z
+          .string()
+          .describe("Destination folder fileid (use spaceid for root)"),
+        fileid: z
+          .array(z.string().min(1))
+          .min(1)
+          .describe("File or folder IDs to move (at least one)"),
+        replace: z
+          .boolean()
+          .optional()
+          .describe(
+            "true = overwrite name collisions; false (default) = auto-rename as \"xxx(1).ext\"",
+          ),
+      },
     },
-  }, wrapToolHandler((args) => api.move(args)));
+    wrapToolHandler((args) =>
+      api.move({
+        fatherid: args.fatherid,
+        fileid: args.fileid,
+        replace: args.replace,
+      }),
+    ),
+  );
 
   server.registerTool("wecom_file_delete", {
     description: "Delete files from WeCom Drive (irreversible)",

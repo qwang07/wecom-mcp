@@ -371,9 +371,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; update `FileRenameResponse` to include `file: Omit<FileItem, "url">` (per current WeCom docs — prior spec said no file object, corrected)
 - **Verify**: unit tests U1-U7; fixture captured
 
-### T-B.12 — [~] Drive tool: drive_file_move
+### T-B.12 — [x] Drive tool: drive_file_move
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`
 - **Change**: rename; fileid array input
 - **Verify**: unit tests U1-U7
