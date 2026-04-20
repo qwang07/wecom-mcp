@@ -453,9 +453,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename from `wecom_file_permission`; update response type `FilePermissionResponse` to match current WeCom shape: `share_range` (corp_internal_auth as `number`), `secure_setting`, `inherit_father_auth`, `file_member_list?`, `member_list?`, `co_auth_list?`, `watermark`
 - **Verify**: unit tests U1-U7; fixture captured from live for both folder and file cases
 
-### T-B.23 — [ ] Drive resources & prompts migration
+### T-B.23 — [~] Drive resources & prompts migration
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/drive/resources.ts`, `src/modules/drive/prompts.ts`
 - **Change**: migrate existing 3 resources (wecom-drive:// URIs) + 3 prompts to module-local files; register via drive `register.ts`; sweep all stale `wecom_*` tool references in resources.ts / prompts.ts to their `drive_*` renames.
 - **Verify**: MCP server starts; resources / prompts listed correctly; **zero `wecom_*` literals remain in `src/modules/drive/resources.ts` or `src/modules/drive/prompts.ts`** (grep check); no references to deprecated `userid` param in prompt text.
