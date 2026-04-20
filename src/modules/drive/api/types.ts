@@ -97,8 +97,6 @@ export interface FileItem {
   mtime: number;
   file_type: number;
   file_status: number;
-  create_userid: string;
-  update_userid: string;
   sha: string;
   md5: string;
   url?: string;

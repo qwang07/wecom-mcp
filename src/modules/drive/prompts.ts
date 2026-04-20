@@ -43,7 +43,7 @@ Please provide a clear, actionable plan.`,
           text: `Help me share the WeCom Drive file "${args.fileid}".
 
 Steps:
-1. Use wecom_file_info to get file details (userid: "${args.userid}", fileid: "${args.fileid}")
+1. Use drive_file_info to get file details (fileid: "${args.fileid}")
 2. Use wecom_file_permission to check current permissions
 3. Ask me who to share with and what permission level
 4. Use wecom_file_acl_add to grant access

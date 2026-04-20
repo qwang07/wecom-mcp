@@ -41,12 +41,18 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
     ),
   );
 
-  server.registerTool("wecom_file_info", {
-    description: "Get file metadata from WeCom Drive",
-    inputSchema: {
-      fileid: z.string().describe("File ID"),
+  server.registerTool(
+    "drive_file_info",
+    {
+      description:
+        "Get metadata for a single file or folder in a WeCom Drive space. Returns FileItem; url is present for WeDoc types (3/4/5/6).",
+      inputSchema: {
+        fileid: z.string().describe("File ID"),
+      },
+      annotations: { readOnlyHint: true },
     },
-  }, wrapToolHandler((args) => api.info(args)));
+    wrapToolHandler((args) => api.info(args)),
+  );
 
   server.registerTool("wecom_file_download", {
     description: "Get a temporary download URL for a WeCom Drive file. URL includes cookies valid for 2 hours.",
