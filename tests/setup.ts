@@ -2,9 +2,9 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { loadConfig } from "../src/config";
 import { createTokenManager } from "../src/auth/token-manager";
 import { createApiClient, DRIVE_BASE_URL } from "../src/api/client";
-import { createSpaceApi } from "../src/api/space";
-import { createFileApi } from "../src/api/file";
-import { createPermissionApi } from "../src/api/permission";
+import { createSpaceApi } from "../src/modules/drive/api/space";
+import { createFileApi } from "../src/modules/drive/api/file";
+import { createPermissionApi } from "../src/modules/drive/api/permission";
 
 const config = loadConfig();
 export const ADMIN_USERID = process.env.WECOM_ADMIN_USERID!;

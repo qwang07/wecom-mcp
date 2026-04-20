@@ -1,6 +1,6 @@
 import { describe, test, expect } from "bun:test";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { registerSpaceTools } from "../../src/tools/space-tools";
+import { registerSpaceTools } from "../../src/modules/drive/tools/space-tools";
 import { spaceApi, callTool, ADMIN_USERID } from "../setup";
 
 describe("space tools (real API)", () => {

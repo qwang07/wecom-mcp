@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { registerFileTools } from "../../src/tools/file-tools";
+import { registerFileTools } from "../../src/modules/drive/tools/file-tools";
 import { spaceApi, fileApi, callTool, ADMIN_USERID } from "../setup";
 
 describe("file tools (real API)", () => {

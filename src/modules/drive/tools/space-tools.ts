@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { SpaceApi } from "../api/space";
-import { wrapToolHandler } from "../errors";
+import { wrapToolHandler } from "../../../errors";
 
 const spaceAuthInfoSchema = z.array(z.object({
   type: z.number().describe("1=member, 2=department"),

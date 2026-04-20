@@ -1,7 +1,7 @@
 import { ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { FileApi } from "../api/file";
-import type { SpaceApi } from "../api/space";
+import type { FileApi } from "./api/file";
+import type { SpaceApi } from "./api/space";
 
 export function registerDriveResources(
   server: McpServer,

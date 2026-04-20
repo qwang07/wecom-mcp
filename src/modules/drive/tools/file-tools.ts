@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { FileApi } from "../api/file";
-import { wrapToolHandler } from "../errors";
+import { wrapToolHandler } from "../../../errors";
 
 export function registerFileTools(server: McpServer, api: FileApi): void {
   server.registerTool("wecom_file_list", {

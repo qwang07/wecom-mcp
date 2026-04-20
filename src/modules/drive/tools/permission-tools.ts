@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { PermissionApi } from "../api/permission";
-import { wrapToolHandler } from "../errors";
+import { wrapToolHandler } from "../../../errors";
 
 const authInfoSchema = z.array(z.object({
   type: z.number().describe("1=member, 2=department"),
