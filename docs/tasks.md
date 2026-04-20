@@ -468,9 +468,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: create space → perform file / permission operations → dismiss space in afterAll. Cover at minimum one happy-path per tool.
 - **Verify**: `bun run test:integration tests/integration/modules/drive/` all green against live WeCom
 
-### T-B.25 — [ ] Audit: delete legacy pre-restructure test directories
+### T-B.25 — [~] Audit: delete legacy pre-restructure test directories
 
-- **Status**: pending
+- **Status**: in_progress
 - **Kind**: audit
 - **Files**: delete `tests/tools/`, `tests/api/`, `tests/auth/`, `tests/setup.ts`, `tests/config.test.ts`, `tests/errors.test.ts`
 - **Spec anchors**: §5.2 (test layout — `tests/unit/`, `tests/integration/`, `tests/fixtures/` only)
