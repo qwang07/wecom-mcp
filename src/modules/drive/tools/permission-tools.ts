@@ -241,11 +241,16 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
     ),
   );
 
-  server.registerTool("wecom_file_share", {
-    description: "Get a share URL for a WeCom Drive file",
-    inputSchema: {
-      fileid: z.string().describe("File ID"),
+  server.registerTool(
+    "drive_file_share",
+    {
+      description:
+        "Get a shareable URL for a WeCom Drive file. Access is governed by the file's auth_scope (configured via drive_file_setting). Response field: share_url (singular, no space_ prefix).",
+      inputSchema: {
+        fileid: z.string().describe("File ID"),
+      },
+      annotations: { readOnlyHint: true },
     },
-    annotations: { readOnlyHint: true },
-  }, wrapToolHandler((args) => api.fileShare(args)));
+    wrapToolHandler((args) => api.fileShare({ fileid: args.fileid })),
+  );
 }
