@@ -201,9 +201,9 @@ Foundational utilities, schemas, error catalog, test infrastructure. Must comple
 - **Change**: export `createTestTokenManager`, per-module `createXxxClient`, `callTool` helper, `TEST_CONSTANTS` from `.env`. Add `.env.example` entries for all 6 test env vars
 - **Verify**: a smoke integration test imports from setup and calls `createTestTokenManager()` without error
 
-### T-A.16 — [ ] Explicit one-shot token retry in ApiClient
+### T-A.16 — [~] Explicit one-shot token retry in ApiClient
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/api/client.ts`, `tests/unit/api/client.test.ts`
 - **Spec anchors**: §2.5
 - **Change**: make `withRetry` non-recursive via an explicit one-shot flag; if the retried call also returns 40014/42001, `WeComApiError` propagates without further retry. Add inline comment documenting the contract.
