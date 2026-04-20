@@ -2042,9 +2042,9 @@ interface TemplateApi {
 
 | Name | Arguments | Description |
 |------|-----------|-------------|
-| `organize-space` | `spaceid`, `userid` | Generate plan to organize files in a space |
-| `share-file` | `fileid`, `userid` | Step-by-step file sharing guide |
-| `audit-permissions` | `spaceid`, `userid` | Permission audit report for a space |
+| `organize-space` | `spaceid` | Generate plan to organize files in a space |
+| `share-file` | `fileid` | Step-by-step file sharing guide |
+| `audit-permissions` | `spaceid` | Permission audit report for a space |
 
 #### Shared Types (Space/File/Permission)
 
@@ -2228,7 +2228,7 @@ interface FileItem {
   file_status: FileStatus;
   sha: string;
   md5: string;
-  url?: string;                       // Access link — returned ONLY for WeDoc types (3/4/5)
+  url?: string;                       // Access link — returned ONLY for WeDoc types (3/4/5/6)
 }
 ```
 
