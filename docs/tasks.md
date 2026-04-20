@@ -312,9 +312,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: change endpoint from `space_info` to **`new_space_info`**. Expand `SpaceInfoResponse.space_info` to include `secure_setting: SpaceSecureSetting`. Rename tool.
 - **Verify**: unit tests covering U1-U7; fixture `tests/fixtures/drive/space_info.success.json` captured from live
 
-### T-B.4 — [~] Drive tool: drive_space_rename
+### T-B.4 — [x] Drive tool: drive_space_rename
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/space-tools.ts`
 - **Change**: rename tool; no semantic change
 - **Verify**: unit tests U1-U7

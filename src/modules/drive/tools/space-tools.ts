@@ -66,12 +66,12 @@ export function registerSpaceTools(
   );
 
   server.registerTool(
-    "wecom_space_rename",
+    "drive_space_rename",
     {
       description: "Rename a WeCom Drive space",
       inputSchema: {
         spaceid: z.string().describe("Space ID"),
-        space_name: z.string().describe("New space name"),
+        space_name: z.string().min(1).describe("New space name"),
       },
     },
     wrapToolHandler(
