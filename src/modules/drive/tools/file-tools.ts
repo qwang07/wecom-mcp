@@ -4,6 +4,9 @@ import type { FileApi } from "../api/file";
 import { wrapToolHandler } from "../../../errors";
 import { FileCreateTypeSchema, FileSortTypeSchema } from "../../../schemas/drive";
 
+// 10 MiB raw => ceil(10*1024*1024 / 3) * 4 = 13,981,016 base64 chars.
+const MAX_BASE64_UPLOAD_LEN = 13_981_016;
+
 export function registerFileTools(server: McpServer, api: FileApi): void {
   server.registerTool(
     "drive_file_list",
@@ -93,15 +96,41 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
     ),
   );
 
-  server.registerTool("wecom_file_upload", {
-    description: "Upload a file to WeCom Drive (base64 encoded, for small files). For large files use chunked upload.",
-    inputSchema: {
-      spaceid: z.string().describe("Space ID"),
-      fatherid: z.string().describe("Parent folder ID"),
-      file_name: z.string().describe("File name"),
-      file_base64_content: z.string().describe("Base64-encoded file content"),
+  server.registerTool(
+    "drive_file_upload",
+    {
+      description:
+        "Upload a single file (≤10 MB) to a WeCom Drive space as raw base64. Chunked upload (>10 MB) is intentionally not exposed. NOTE: file_base64_content must be raw base64 WITHOUT data:... URI prefix.",
+      inputSchema: {
+        spaceid: z.string().describe("Space ID"),
+        fatherid: z.string().describe("Parent folder ID (use spaceid for root)"),
+        file_name: z
+          .string()
+          .min(1)
+          .max(255)
+          .describe("File name (≤255 chars; Chinese characters count as 2)"),
+        file_base64_content: z
+          .string()
+          .min(1)
+          .refine((s) => !s.startsWith("data:"), {
+            message:
+              "file_base64_content must be raw base64 (strip the data:...;base64, URI prefix)",
+          })
+          .refine((s) => s.length <= MAX_BASE64_UPLOAD_LEN, {
+            message: "file_base64_content exceeds the 10 MB raw-bytes upload limit",
+          })
+          .describe("Raw base64 (no data:... prefix), ≤10 MB raw bytes"),
+      },
     },
-  }, wrapToolHandler((args) => api.upload(args)));
+    wrapToolHandler((args) =>
+      api.upload({
+        spaceid: args.spaceid,
+        fatherid: args.fatherid,
+        file_name: args.file_name,
+        file_base64_content: args.file_base64_content,
+      }),
+    ),
+  );
 
   server.registerTool("wecom_file_rename", {
     description: "Rename a file or folder in WeCom Drive",

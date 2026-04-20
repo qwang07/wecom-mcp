@@ -356,9 +356,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; restrict `file_type` to `z.enum([1, 3, 4])` (only folder/doc/sheet — not file=2 / form=5 / slides=6 / smartsheet=10)
 - **Verify**: unit tests U1-U7 + rejection of file_type=2/5/6
 
-### T-B.10 — [~] Drive tool: drive_file_upload
+### T-B.10 — [x] Drive tool: drive_file_upload
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`
 - **Change**: rename; enforce base64 no data-URI prefix client-side; document 10MB limit in description
 - **Verify**: unit tests U1-U7 + base64-format check
