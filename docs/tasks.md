@@ -551,9 +551,9 @@ Captured during Phase B retrospective review (2026-04-21). Not scheduled — rev
 - **Change**: implement via `ApiClient.get('department/list', { id })`; `id` optional; `readOnlyHint: true`
 - **Verify**: unit tests U1-U7; fixture `tests/fixtures/contact/list_departments.success.json` captured
 
-### T-C.3 — [ ] Contact tool: contact_list_users
+### T-C.3 — [~] Contact tool: contact_list_users
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/contact/api/user.ts`, `src/modules/contact/tools/contact-tools.ts`, `tests/unit/modules/contact/list_users.test.ts`
 - **Spec anchors**: §4.1 `contact_list_users`
 - **Change**: implement via `ApiClient.get('user/list', { department_id })`; apply `stripUserListPrivacy` on response before MCP layer
