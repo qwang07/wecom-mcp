@@ -181,16 +181,22 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
     ),
   );
 
-  server.registerTool("wecom_file_delete", {
-    description: "Delete files from WeCom Drive (irreversible)",
-    inputSchema: {
-      fileid: z.array(z.string()).describe("Array of file IDs to delete"),
+  server.registerTool(
+    "drive_file_delete",
+    {
+      description:
+        "Delete one or more files/folders from a WeCom Drive space. Irreversible. Folder deletion cascades into contents.",
+      inputSchema: {
+        fileid: z
+          .array(z.string().min(1))
+          .min(1)
+          .describe("File or folder IDs to delete (at least one)"),
+      },
+      annotations: { destructiveHint: true },
     },
-    annotations: {
-      destructiveHint: true,
-    },
-  }, wrapToolHandler(
-    (args) => api.delete(args),
-    (_result, args) => `Deleted ${args.fileid.length} file(s) successfully`,
-  ));
+    wrapToolHandler(
+      (args) => api.delete({ fileid: args.fileid }),
+      (_result, args) => `Deleted ${args.fileid.length} file(s) successfully`,
+    ),
+  );
 }
