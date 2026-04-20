@@ -1,6 +1,13 @@
 // WeCom Drive API request/response type definitions
 import type { WeComBaseResponse } from "../../../api/types";
-import type { FileSortType, SpaceSecureSetting } from "../../../schemas/drive";
+import type {
+  FileAuthScope,
+  FileCreateType,
+  FileSortType,
+  FileStatus,
+  FileType,
+  SpaceSecureSetting,
+} from "../../../schemas/drive";
 export type { WeComBaseResponse };
 
 // --- Space ---
@@ -102,8 +109,8 @@ export interface FileItem {
   file_size: number;
   ctime: number;
   mtime: number;
-  file_type: number;
-  file_status: number;
+  file_type: FileType;
+  file_status: FileStatus;
   sha: string;
   md5: string;
   url?: string;
@@ -128,7 +135,7 @@ export interface FileInfoResponse extends WeComBaseResponse {
 export interface FileCreateRequest {
   spaceid: string;
   fatherid: string;
-  file_type: number; // 1=folder, 3=doc, etc.
+  file_type: FileCreateType; // 1=folder, 3=doc, 4=sheet (file_upload for type=2)
   file_name: string;
 }
 
@@ -154,7 +161,7 @@ export interface FileMoveRequest {
 
 export interface FileMoveResponse extends WeComBaseResponse {
   file_list: {
-    item: FileItem[];
+    item: Array<Omit<FileItem, "url">>; // move response omits url even for WeDoc types
   };
 }
 
@@ -223,8 +230,8 @@ export interface FileAclDelRequest {
 
 export interface FileSettingRequest {
   fileid: string;
-  auth_scope: number;
-  auth?: number;
+  auth_scope: FileAuthScope;
+  auth?: 1 | 4;
 }
 
 export interface FileShareRequest {

@@ -491,9 +491,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Verify**: 423/423 drive tests remain green; helper file < 150 lines; diff shows ≥200 line net reduction across the 22 drive test files; typecheck clean
 - **Supersedes**: Phase B retrospective review finding N-4
 
-### T-B.27 — [~] Refactor: narrow FileItem / FileMove / FileCreate / FileSetting types
+### T-B.27 — [x] Refactor: narrow FileItem / FileMove / FileCreate / FileSetting types
 
-- **Status**: in_progress
+- **Status**: completed
 - **Kind**: refactor
 - **Files**: `src/modules/drive/api/types.ts`
 - **Spec anchors**: §4.3 `drive_file_move` (line 2427), §4.3 FileItem definitions, §4.3 `drive_file_create` / `drive_file_setting`
