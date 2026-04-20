@@ -46,9 +46,15 @@ export interface SpaceAclAddRequest {
   auth_info: AuthInfo[];
 }
 
+export interface SpaceAclDelEntry {
+  type: 1 | 2;
+  userid?: string;
+  departmentid?: number;
+}
+
 export interface SpaceAclDelRequest {
   spaceid: string;
-  auth_info: AuthInfo[];
+  auth_info: SpaceAclDelEntry[];
 }
 
 export interface SpaceSettingRequest {

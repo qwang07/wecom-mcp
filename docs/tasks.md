@@ -393,9 +393,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename; `validateAuthValue(auth, AUTH_ALLOWED_SPACE_ACL_ADD)` — auth in {1, 7} (NOT 4); per-entry `xorRefinement(['userid', 'departmentid'])`; reject auth=7 for department entries
 - **Verify**: unit tests U1-U7 + A1-A3 + X1-X4
 
-### T-B.15 — [~] Drive tool: drive_space_acl_del
+### T-B.15 — [x] Drive tool: drive_space_acl_del
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
 - **Change**: rename; `SpaceAclDelEntry` (no auth); `destructiveHint: true`
 - **Verify**: unit tests U1-U7 + X1-X4 + D1

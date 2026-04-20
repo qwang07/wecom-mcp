@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { PermissionApi } from "../api/permission";
 import { wrapToolHandler } from "../../../errors";
-import { AuthInfoSchema } from "../../../schemas/auth";
+import { AuthInfoSchema, SpaceAclDelEntrySchema } from "../../../schemas/auth";
 import {
   AUTH_ALLOWED_SPACE_ACL_ADD,
   validateAuthValue,
@@ -50,17 +50,35 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
     ),
   );
 
-  server.registerTool("wecom_space_acl_del", {
-    description: "Remove members or departments from a WeCom Drive space",
-    inputSchema: {
-      spaceid: z.string().describe("Space ID"),
-      auth_info: authInfoSchema.describe("Access control entries to remove"),
+  server.registerTool(
+    "drive_space_acl_del",
+    {
+      description:
+        "Remove one or more members/departments from a WeCom Drive space's permission list. Removal is total — no auth-level change. Irreversible: re-add via drive_space_acl_add to restore.",
+      inputSchema: {
+        spaceid: z.string().describe("Space ID"),
+        auth_info: z
+          .array(SpaceAclDelEntrySchema)
+          .min(1)
+          .describe(
+            "Entries to remove (at least one). Each: {type: 1|2, userid or departmentid (XOR)}. No `auth` field — removal is total.",
+          ),
+      },
+      annotations: { destructiveHint: true },
     },
-    annotations: { destructiveHint: true },
-  }, wrapToolHandler(
-    (args) => api.spaceAclDel(args as Parameters<typeof api.spaceAclDel>[0]),
-    () => "Space ACL entries removed",
-  ));
+    wrapToolHandler(
+      (args) =>
+        api.spaceAclDel({
+          spaceid: args.spaceid,
+          auth_info: args.auth_info.map((entry) => ({
+            type: entry.type,
+            userid: entry.userid,
+            departmentid: entry.departmentid,
+          })),
+        }),
+      () => "Space ACL entries removed",
+    ),
+  );
 
   server.registerTool("wecom_space_setting", {
     description: "Configure WeCom Drive space security settings (watermark, sharing, member management)",
