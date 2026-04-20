@@ -81,9 +81,10 @@ export function registerSpaceTools(
   );
 
   server.registerTool(
-    "wecom_space_dismiss",
+    "drive_space_dismiss",
     {
-      description: "Delete/dismiss a WeCom Drive space (irreversible)",
+      description:
+        "Delete/dismiss a WeCom Drive space. Irreversible — all files and membership data are removed.",
       inputSchema: {
         spaceid: z.string().describe("Space ID to dismiss"),
       },

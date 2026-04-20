@@ -319,9 +319,9 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: rename tool; no semantic change
 - **Verify**: unit tests U1-U7
 
-### T-B.5 — [~] Drive tool: drive_space_dismiss
+### T-B.5 — [x] Drive tool: drive_space_dismiss
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/drive/tools/space-tools.ts`
 - **Change**: rename; ensure `destructiveHint: true` annotation
 - **Verify**: unit tests U1-U7 + D1 (destructive annotation)
