@@ -517,12 +517,17 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 
 ---
 
-## Deferred / Backlog (post-Phase-B review)
+## Deferred / Backlog (post-review findings)
 
-Captured during Phase B retrospective review (2026-04-21). Not scheduled — revisit at appropriate phase.
+Captured during retrospective reviews. Not scheduled — revisit at appropriate phase.
 
+**Phase B (2026-04-21):**
 - **drive_space_acl_add admin-cap preflight** (spec §4.3 line 2495) — add preflight via `drive_space_info` to count existing admins ≤3 before submitting. Currently relies on WeCom errcode 50080 surface. Revisit Phase C or on user request.
 - **Chunked upload decision** — `src/modules/drive/api/file.ts` exports `uploadInit`/`uploadPart` and `src/modules/drive/api/types.ts` defines request/response types, but no MCP tool exposes them (`drive_file_upload` description: "Chunked upload intentionally not exposed"). Decide: delete dead API surface, OR keep as future-hook with explicit comment. Revisit Phase F when considering API coverage.
+
+**Phase C (2026-04-21):**
+- **Tighten `ContactGetUserResponse` type** — currently `WeComBaseResponse & User` where `UserSchema` is passthrough; runtime strips privacy fields but type still advertises them. Consider `WeComBaseResponse & Omit<User, UserPrivacyField>` (imports from `src/util/privacy.ts`). Low-impact since MCP layer consumes as JSON; caller-readability improvement. File: `src/modules/contact/api/types.ts:67`.
+- **Extract per-tool `registerAndGet` / `stubApi` helpers** — 3 contact test files open-code the same closure pattern (same issue Phase B faced at 22-file scale via T-B.26). At 3 files not yet critical; re-evaluate when Approval adds a 2nd set of copies.
 
 ---
 

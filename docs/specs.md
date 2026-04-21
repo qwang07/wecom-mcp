@@ -13,9 +13,9 @@ Four modules, ~75 tools total, single server process:
 
 | Module | Tools | Status |
 |--------|-------|--------|
-| Contact | 3 | New |
+| Contact | 3 | Done |
 | Approval | 6 | New |
-| Drive | 21 | Restructure from existing |
+| Drive | 21 | Done |
 | Documents | 45 | New |
 
 ### Design Philosophy
@@ -746,7 +746,7 @@ A tool with **no checklist deviations** simply notes "Standard pattern" — shor
 ### §4.1 Contact Module
 
 **Base URL**: `https://qyapi.weixin.qq.com/cgi-bin`
-**Status**: New
+**Status**: Done (T-C.5 integration pending live creds)
 **Scope policy**: This module exposes only basic organizational fields (userid, name, department, leadership, status). Privacy-sensitive and HR fields (mobile, email, avatar, gender, position, telephone, address, qr_code, extattr, external_profile, etc.) are intentionally NOT exposed, even when the underlying WeCom API returns them. The MCP tool handler strips these fields from responses.
 
 #### Tools (3, all `readOnlyHint: true`)
@@ -1989,7 +1989,7 @@ interface TemplateApi {
 ### §4.3 Drive Module
 
 **Base URL**: `https://qyapi.weixin.qq.com/cgi-bin/wedrive`
-**Status**: Restructure from existing (21 tools renamed from `wecom_*` to `drive_*`)
+**Status**: Done (21 tools renamed from `wecom_*` to `drive_*`; T-B.24 integration pending live creds)
 **Deprecation note**: The `userid` parameter has been deprecated by WeCom across all Drive endpoints. Identity is inferred from the access token. Do NOT include `userid` in any Drive API calls or tool schemas.
 
 #### Tools (21)
