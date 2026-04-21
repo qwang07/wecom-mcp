@@ -5,6 +5,7 @@ import { loadConfig } from "./config";
 import { createTokenManager } from "./auth/token-manager";
 import { registerApproval } from "./modules/approval/register";
 import { registerContact } from "./modules/contact/register";
+import { registerDoc } from "./modules/doc/register";
 import { registerDrive } from "./modules/drive/register";
 
 const config = loadConfig();
@@ -17,6 +18,7 @@ const server = new McpServer({
 
 registerApproval(server, tokenManager);
 registerContact(server, tokenManager);
+registerDoc(server, tokenManager);
 registerDrive(server, tokenManager, config.adminUserid);
 
 const transport = new StdioServerTransport();
