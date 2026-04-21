@@ -629,9 +629,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: implement; `ApplyControlValue` discriminated union (15 variants); forbid Tips/Formula/PunchCorrection in `apply_data.contents`; halfday time alignment via `alignToHalfDay`; `summary_list` 1-3 rows, each ≤ 20 chars; `process` required when `use_template_approver=0`
 - **Verify**: unit tests U1-U7 + F1-F2 (preflight) + T1-T2 (time alignment)
 
-### T-D.6 — [ ] Approval tool: approval_get_detail
+### T-D.6 — [~] Approval tool: approval_get_detail
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/approval/api/approval.ts`, `src/modules/approval/tools/approval-tools.ts`
 - **Spec anchors**: §4.2 `approval_get_detail`
 - **Change**: implement; response `ControlInstance` union (18 variants including PunchCorrection + Formula); parse `applyer` vs `batch_applyer` (mutually exclusive); `sp_record[]` + `process_list.node_list[]`
