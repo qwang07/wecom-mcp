@@ -975,3 +975,215 @@ export const RecordTypeSchema = z.union([
   z.literal(9),
 ]);
 export type RecordType = z.infer<typeof RecordTypeSchema>;
+
+// ============================================================================
+// CreateTemplate / UpdateTemplate input validation (shared constraints)
+// ============================================================================
+
+const TEMPLATE_NAME_TEXT_MAX = 40;
+const CONTROL_TITLE_TEXT_MAX = 40;
+const CONTROL_PLACEHOLDER_TEXT_MAX = 80;
+const CONTROL_ID_REGEX = /^[A-Za-z][A-Za-z0-9]*-[A-Za-z0-9_]+$/;
+
+function validateLangTextMaxLen(
+  arr: Array<{ text: string }>,
+  max: number,
+  ctx: z.RefinementCtx,
+  pathPrefix: (string | number)[],
+): void {
+  arr.forEach((lt, i) => {
+    if (lt.text.length > max) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `text exceeds ${max} chars (got ${lt.text.length})`,
+        path: [...pathPrefix, i, "text"],
+      });
+    }
+  });
+}
+
+// Structural shape used by post-parse refinements. Loose on purpose: after the
+// underlying union schema accepts the value, `property.*` fields are known
+// non-undefined; passthrough() widens z.infer to `unknown` on known keys so
+// refinements reach into the value via this narrower local alias.
+interface ControlShape {
+  readonly property: {
+    control: ControlType;
+    id: string;
+    title: Array<{ text: string; lang: string }>;
+    placeholder?: Array<{ text: string; lang: string }>;
+  };
+  readonly config?: unknown;
+}
+
+function walkControls(
+  controls: readonly ControlShape[],
+  visit: (c: ControlShape, path: (string | number)[]) => void,
+  pathPrefix: (string | number)[] = [],
+): void {
+  controls.forEach((c, i) => {
+    const path = [...pathPrefix, i];
+    visit(c, path);
+    if (c.property.control === "Table") {
+      const children = (c.config as { table?: { children?: unknown } } | undefined)?.table
+        ?.children;
+      if (Array.isArray(children)) {
+        walkControls(children as readonly ControlShape[], visit, [
+          ...path,
+          "config",
+          "table",
+          "children",
+        ]);
+      }
+    }
+  });
+}
+
+function refineControlDefinitions(
+  controls: readonly ControlShape[],
+  ctx: z.RefinementCtx,
+  rootPath: (string | number)[],
+): void {
+  // Per-control: title/placeholder length, id format
+  walkControls(controls, (c, path) => {
+    const p = c.property;
+    validateLangTextMaxLen(p.title, CONTROL_TITLE_TEXT_MAX, ctx, [...path, "property", "title"]);
+    if (Array.isArray(p.placeholder)) {
+      validateLangTextMaxLen(
+        p.placeholder,
+        CONTROL_PLACEHOLDER_TEXT_MAX,
+        ctx,
+        [...path, "property", "placeholder"],
+      );
+    }
+    if (!CONTROL_ID_REGEX.test(p.id)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `control id must match <ControlType>-<suffix> (got "${p.id}")`,
+        path: [...path, "property", "id"],
+      });
+    }
+  });
+
+  // Cross-control constraints on top-level list only (Table.children rules separately)
+  const ids = new Set<string>();
+  const titles = new Map<string, Set<string>>(); // lang -> set of texts
+  let attendanceFamilyCount = 0;
+
+  controls.forEach((c, i) => {
+    const id = c.property.id;
+    if (ids.has(id)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `duplicate control id "${id}"`,
+        path: [...rootPath, i, "property", "id"],
+      });
+    }
+    ids.add(id);
+
+    c.property.title.forEach((lt) => {
+      const lang = lt.lang;
+      let bag = titles.get(lang);
+      if (!bag) {
+        bag = new Set();
+        titles.set(lang, bag);
+      }
+      if (bag.has(lt.text)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `duplicate control title "${lt.text}" (lang=${lang})`,
+          path: [...rootPath, i, "property", "title"],
+        });
+      }
+      bag.add(lt.text);
+    });
+
+    const ctype = c.property.control;
+    if (ctype === "Vacation" || ctype === "Attendance") {
+      attendanceFamilyCount += 1;
+    }
+  });
+
+  if (attendanceFamilyCount > 1) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message:
+        "only ONE attendance-family control (Vacation OR Attendance) per template",
+      path: [...rootPath],
+    });
+  }
+
+  // Table.children cannot contain Table / Vacation / Attendance (recursive)
+  function checkTableChildren(list: readonly ControlShape[], path: (string | number)[]): void {
+    list.forEach((child, ci) => {
+      const ct = child.property.control;
+      if (ct === "Table" || ct === "Vacation" || ct === "Attendance") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Table.children cannot contain ${ct}`,
+          path: [...path, ci, "property", "control"],
+        });
+      }
+      // Defensive: if the LLM smuggles a Table under a Table, recurse into grand-children too.
+      if (ct === "Table") {
+        const grand = (child.config as { table?: { children?: unknown } } | undefined)?.table
+          ?.children;
+        if (Array.isArray(grand)) {
+          checkTableChildren(grand as readonly ControlShape[], [
+            ...path,
+            ci,
+            "config",
+            "table",
+            "children",
+          ]);
+        }
+      }
+    });
+  }
+  controls.forEach((c, i) => {
+    if (c.property.control !== "Table") return;
+    const children = (c.config as { table?: { children?: unknown } } | undefined)?.table?.children;
+    if (!Array.isArray(children)) return;
+    checkTableChildren(children as readonly ControlShape[], [
+      ...rootPath,
+      i,
+      "config",
+      "table",
+      "children",
+    ]);
+  });
+}
+
+// Field-level zod schemas for tool inputSchema (ZodRawShape).
+// Refines applied at the field scope so they're enforced by
+// McpServer.registerTool's per-field validation pipeline.
+
+export const TemplateNameFieldSchema = z
+  .array(LangTextSchema)
+  .min(1)
+  .superRefine((arr, ctx) => {
+    validateLangTextMaxLen(arr, TEMPLATE_NAME_TEXT_MAX, ctx, []);
+  });
+
+export const TemplateContentFieldSchema = z
+  .object({
+    controls: z.array(ControlDefinitionSchema).min(1),
+  })
+  .superRefine((val, ctx) => {
+    refineControlDefinitions(val.controls as readonly ControlShape[], ctx, ["controls"]);
+  });
+
+// Composite whole-request schemas — useful for unit tests that exercise the
+// full refine surface without going through the MCP tool layer.
+export const CreateTemplateRequestSchema = z.object({
+  template_name: TemplateNameFieldSchema,
+  template_content: TemplateContentFieldSchema,
+});
+export type CreateTemplateRequestInput = z.infer<typeof CreateTemplateRequestSchema>;
+
+export const UpdateTemplateRequestSchema = z.object({
+  template_id: z.string().min(1),
+  template_name: TemplateNameFieldSchema,
+  template_content: TemplateContentFieldSchema,
+});
+export type UpdateTemplateRequestInput = z.infer<typeof UpdateTemplateRequestSchema>;

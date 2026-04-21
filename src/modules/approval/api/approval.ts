@@ -1,10 +1,29 @@
 import type { ApiClient } from "../../../api/client";
+import type {
+  ApplyEventRequest,
+  ApplyEventResponse,
+  GetApprovalDetailRequest,
+  GetApprovalDetailResponse,
+  GetApprovalInfoRequest,
+  GetApprovalInfoResponse,
+} from "./types";
 
 export interface ApprovalApi {
-  // Populated by T-D.5 / T-D.6 / T-D.7.
-  readonly _client: ApiClient;
+  applyEvent(params: ApplyEventRequest): Promise<ApplyEventResponse>;
+  getApprovalDetail(
+    params: GetApprovalDetailRequest,
+  ): Promise<GetApprovalDetailResponse>;
+  getApprovalInfo(
+    params: GetApprovalInfoRequest,
+  ): Promise<GetApprovalInfoResponse>;
 }
 
 export function createApprovalApi(client: ApiClient): ApprovalApi {
-  return { _client: client };
+  return {
+    applyEvent: (params) => client.post<ApplyEventResponse>("applyevent", params),
+    getApprovalDetail: (params) =>
+      client.post<GetApprovalDetailResponse>("getapprovaldetail", params),
+    getApprovalInfo: (params) =>
+      client.post<GetApprovalInfoResponse>("getapprovalinfo", params),
+  };
 }
