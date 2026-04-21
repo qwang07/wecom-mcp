@@ -590,9 +590,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: directory structure + register.ts wiring `APPROVAL_BASE_URL`
 - **Blocks**: T-D.1 .. T-D.7
 
-### T-D.1 — [~] Approval types + schemas
+### T-D.1 — [x] Approval types + schemas
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/approval/api/types.ts`, `src/schemas/approval.ts`
 - **Spec anchors**: §4.2 Shared Types, Key Types
 - **Change**: define `LangText`, `ControlType` (17 writable + 2 read-only = 18 including Formula; +PunchCorrection for instances = 19), all 11 `ControlDefinition` variants + 13 `TemplateControlDefinition` variants, `ApplyControlValue` discriminated union (15 variants), `ControlInstance` read-side union (18 variants), `SpStatus`, `SliceInfo` + `ApplySliceInfo`, `ProcessConfig`, `ProcessNode`, `SpRecord`, `ApprovalDetail`, full request/response shapes
