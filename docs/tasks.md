@@ -734,9 +734,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: batch ≤ 30; atomic (all-or-nothing); 8 operation types via `z.union`; version drift ≤ 100; inline validators for Range/Table/color/InsertImage
 - **Verify**: U1-U7 + B1 (at limit 30) + B2 (>30 rejected — NOT chunked since atomicity required); preflight test
 
-### T-E.9 — [ ] doc_get_sheet_properties
+### T-E.9 — [~] doc_get_sheet_properties
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: `readOnlyHint: true`; preflight for `doc_edit_sheet`
 - **Verify**: U1-U7
 
