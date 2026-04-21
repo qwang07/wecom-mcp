@@ -598,9 +598,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: define `LangText`, `ControlType` (17 writable + 2 read-only = 18 including Formula; +PunchCorrection for instances = 19), all 11 `ControlDefinition` variants + 13 `TemplateControlDefinition` variants, `ApplyControlValue` discriminated union (15 variants), `ControlInstance` read-side union (18 variants), `SpStatus`, `SliceInfo` + `ApplySliceInfo`, `ProcessConfig`, `ProcessNode`, `SpRecord`, `ApprovalDetail`, full request/response shapes
 - **Verify**: typecheck; representative parse tests for each discriminated union
 
-### T-D.2 — [ ] Approval tool: approval_create_template
+### T-D.2 — [~] Approval tool: approval_create_template
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/approval/api/template.ts`, `src/modules/approval/tools/template-tools.ts`, `tests/unit/modules/approval/create_template.test.ts`
 - **Spec anchors**: §4.2 `approval_create_template`
 - **Change**: implement; 11 control-config variants validated by zod discriminated union; enforce constraints (name ≤ 40 chars, control id format, Vacation/Attendance mutual exclusion within template, Table.children restrictions)
