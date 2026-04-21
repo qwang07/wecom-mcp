@@ -613,9 +613,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: reuse `ControlDefinition` from create; require `template_id`; surface 301115 correctly
 - **Verify**: unit tests U1-U7
 
-### T-D.4 — [ ] Approval tool: approval_get_template
+### T-D.4 — [~] Approval tool: approval_get_template
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/approval/api/template.ts`, `src/modules/approval/tools/template-tools.ts`
 - **Spec anchors**: §4.2 `approval_get_template`
 - **Change**: implement; response uses `TemplateControlDefinition` (read-side with extras like `op_relations`, `vacation_list`, `stat_field`, `exp_type`, Formula); `readOnlyHint: true`
