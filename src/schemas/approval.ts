@@ -1328,6 +1328,11 @@ export const ListInstancesRequestSchema = z
     }
   });
 export type ListInstancesRequestInput = z.infer<typeof ListInstancesRequestSchema>;
+// Note: the composite schema above is NOT consumed by the MCP tool path (which
+// uses ZodRawShape + handler-level cross-field check per approval-tools.ts).
+// Reserved for direct non-MCP consumers (bulk tooling, CLI). If no consumer
+// materializes by end-of-Phase-E, consider removal or align with apply_event's
+// similar pattern (ApplyEventRequestSchema).
 
 export const ApplyEventRequestSchema = z
   .object({

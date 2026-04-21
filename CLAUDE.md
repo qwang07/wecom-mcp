@@ -57,7 +57,7 @@ tests/
 | 模块 | Base URL | Tools | 状态 |
 |------|----------|-------|------|
 | Contact | `/cgi-bin` | 3 | Done |
-| Approval | `/cgi-bin/oa` | 6 | New |
+| Approval | `/cgi-bin/oa` | 6 | Done |
 | Drive | `/cgi-bin/wedrive` | 21 | Done |
 | Doc | `/cgi-bin/wedoc` | 45 | New |
 

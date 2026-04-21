@@ -14,7 +14,7 @@ Four modules, ~75 tools total, single server process:
 | Module | Tools | Status |
 |--------|-------|--------|
 | Contact | 3 | Done |
-| Approval | 6 | New |
+| Approval | 6 | Done |
 | Drive | 21 | Done |
 | Documents | 45 | New |
 
@@ -912,7 +912,7 @@ interface ContactGetUserResponse extends WeComBaseResponse {
 ### §4.2 Approval Module
 
 **Base URL**: `https://qyapi.weixin.qq.com/cgi-bin/oa`
-**Status**: New
+**Status**: Done (T-D.8 integration pending live creds + TEST_APPROVAL_TEMPLATE_ID)
 
 **Module-wide notes:**
 - Rate limit: 600 requests/minute per endpoint (enforced by WeCom)

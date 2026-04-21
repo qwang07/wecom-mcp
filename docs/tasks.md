@@ -527,7 +527,19 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 **Phase C (2026-04-21):**
 - **Tighten `ContactGetUserResponse` type** — currently `WeComBaseResponse & User` where `UserSchema` is passthrough; runtime strips privacy fields but type still advertises them. Consider `WeComBaseResponse & Omit<User, UserPrivacyField>` (imports from `src/util/privacy.ts`). Low-impact since MCP layer consumes as JSON; caller-readability improvement. File: `src/modules/contact/api/types.ts:67`.
-- **Extract per-tool `registerAndGet` / `stubApi` helpers** — 3 contact test files open-code the same closure pattern (same issue Phase B faced at 22-file scale via T-B.26). At 3 files not yet critical; re-evaluate when Approval adds a 2nd set of copies.
+- **Extract per-tool `registerAndGet` / `stubApi` helpers** — 3 contact test files open-code the same closure pattern (same issue Phase B faced at 22-file scale via T-B.26). Re-visit: Phase D did NOT re-copy `registerAndGet` (6 approval test files use shared `getRegisteredTool` from drive-test-helpers), so the threshold isn't crossed yet. Still relevant if Doc module (Phase E, 45 tools) replicates the pattern.
+
+**Phase D (2026-04-21):**
+- **Server-deferred WeCom constraints** (consciously not enforced at input layer; rely on WeCom's 301057/301086 catalogued errors):
+  - `ApplyFileValue.files` global 6-cap across all File controls per approval (per-control `.max(6)` remains)
+  - Overtime (`Attendance.type=5`) time span <=7 days
+  - `SliceInfo.day_items[].duration` multiples (halfday-overtime=8640s, halfday-other=43200s, hour=360s)
+  - Tips plain+link <=800 chars / URL <=600 chars / one-link-per-sub_text
+  - Vacation/Attendance `require:0` / `un_print:1` restriction (spec §4.2 line 1117)
+- **Collapse module test-helpers** — `tests/unit/support/{contact,approval}-test-helpers.ts` each add only 2 stub factories (`stubXxxApi`). A generic `stubApi<T>(overrides: Partial<T>): T` in drive-test-helpers could subsume both, letting the per-module files be deleted. ~60 lines removable.
+- **`ListInstancesRequestSchema` + `ApplyEventRequestSchema` composite schemas unused** — MCP path uses field schemas. Decide: keep as reserved API for future CLI/bulk tooling, or delete. Inline comment added in src/schemas/approval.ts as reminder.
+- **`UnixSecondsStringSchema` leading-zero permissiveness** — `/^\d+$/` accepts `"0"` / `"000000000"`. Defensive tightening to `/^[1-9]\d*$/` if ever needed; handler's `end>start` sanity check catches degenerate values today.
+- **Handler bare `Error` throws vs structured error** — cross-field rejections in `approval_apply_event` + `approval_list_instances` use `new Error(...)` which surfaces via `formatMcpError` without an errcode. Consider a lightweight `ValidationError` sibling of `WeComApiError` to carry codes like `client-side-span-exceeded`.
 
 ---
 
