@@ -740,9 +740,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `readOnlyHint: true`; preflight for `doc_edit_sheet`
 - **Verify**: U1-U7
 
-### T-E.10 — [ ] doc_get_sheet_range_data
+### T-E.10 — [~] doc_get_sheet_range_data
 
-- **Status**: pending
+- **Status**: in_progress
 - **Spec anchors**: §4.4 `doc_get_sheet_range_data`
 - **Change**: A1 notation validation (regex); range limits documented; `GridData` response type; `CellValue` (text/link) with forward-compat
 - **Verify**: U1-U7 + A1-format tests + E1-E2
