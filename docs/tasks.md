@@ -727,9 +727,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: large nested response — `DocNode` tree (9 types); lenient enum for forward compat
 - **Verify**: U1-U7 + E1-E2
 
-### T-E.8 — [~] doc_edit_content
+### T-E.8 — [x] doc_edit_content
 
-- **Status**: in_progress
+- **Status**: completed
 - **Spec anchors**: §4.4 `doc_edit_content`, index-shift algorithm
 - **Change**: batch ≤ 30; atomic (all-or-nothing); 8 operation types via `z.union`; version drift ≤ 100; inline validators for Range/Table/color/InsertImage
 - **Verify**: U1-U7 + B1 (at limit 30) + B2 (>30 rejected — NOT chunked since atomicity required); preflight test

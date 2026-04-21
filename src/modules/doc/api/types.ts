@@ -1,5 +1,5 @@
 import type { WeComBaseResponse } from "../../../api/types";
-import type { DocNodeType, DocType } from "../../../schemas/doc";
+import type { DocNodeType, DocType, UpdateRequest } from "../../../schemas/doc";
 export type { WeComBaseResponse };
 
 // ============================================================================
@@ -102,5 +102,17 @@ export interface DocGetContentResponse extends WeComBaseResponse {
   document: DocNode;
 }
 
-// Per-tool request/response shapes for T-E.8..T-E.46 will be added as each
+// ============================================================================
+// doc_edit_content (T-E.8) — atomic batch of up to 30 operations
+// ============================================================================
+
+export interface DocEditContentRequest {
+  docid: string;
+  version?: number;
+  requests: UpdateRequest[];
+}
+
+export type DocEditContentResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.9..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
