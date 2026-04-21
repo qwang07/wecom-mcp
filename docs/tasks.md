@@ -747,9 +747,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: A1 notation validation (regex); range limits documented; `GridData` response type; `CellValue` (text/link) with forward-compat
 - **Verify**: U1-U7 + A1-format tests + E1-E2
 
-### T-E.11 — [ ] doc_edit_sheet
+### T-E.11 — [~] doc_edit_sheet
 
-- **Status**: pending
+- **Status**: in_progress
 - **Spec anchors**: §4.4 `doc_edit_sheet`, partial-failure recovery
 - **Change**: batch ≤ 5; NON-atomic (parse partial responses); 4 operation variants (`add_sheet_request` / `delete_sheet_request` / `update_range_request` / `delete_dimension_request`); handler surfaces `responses[]` even on error
 - **Verify**: U1-U7 + B1 + B2 (reject >5, no chunking due to partial-failure semantics); partial-failure simulation test
