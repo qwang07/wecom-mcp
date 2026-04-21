@@ -1,0 +1,57 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "template_detail": {
+    "template_names": [
+      { "text": "请假申请", "lang": "zh_CN" },
+      { "text": "Leave Request", "lang": "en" }
+    ],
+    "template_content": {
+      "controls": [
+        {
+          "property": {
+            "control": "Text",
+            "id": "Text-01",
+            "title": [{ "text": "姓名", "lang": "zh_CN" }],
+            "placeholder": [{ "text": "请输入姓名", "lang": "zh_CN" }],
+            "require": 1,
+            "un_print": 0
+          },
+          "config": {}
+        },
+        {
+          "property": {
+            "control": "Selector",
+            "id": "Selector-01",
+            "title": [{ "text": "请假类型", "lang": "zh_CN" }]
+          },
+          "config": {
+            "selector": {
+              "type": "single",
+              "exp_type": 0,
+              "options": [
+                { "key": "annual", "value": [{ "text": "年假", "lang": "zh_CN" }] },
+                { "key": "sick", "value": [{ "text": "病假", "lang": "zh_CN" }] }
+              ]
+            }
+          }
+        },
+        {
+          "property": {
+            "control": "Vacation",
+            "id": "Vacation-01",
+            "title": [{ "text": "请假", "lang": "zh_CN" }]
+          },
+          "config": {
+            "vacation_list": {
+              "item": [
+                { "id": 1, "name": [{ "text": "年假", "lang": "zh_CN" }] },
+                { "id": 2, "name": [{ "text": "病假", "lang": "zh_CN" }] }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

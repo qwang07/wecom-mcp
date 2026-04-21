@@ -31,6 +31,19 @@ export function registerTemplateTools(server: McpServer, templateApi: TemplateAp
   );
 
   server.registerTool(
+    "approval_get_template",
+    {
+      description:
+        "Get the full definition of a WeCom approval template — controls, options, admin-configured extras (op_relations / vacation_list / stat_field / exp_type, Formula). This is the primary discovery tool: call it before approval_apply_event to learn control IDs, option keys, vacation_list IDs. Read-side control definitions differ from write-side: Selector option values are LangText[] (arrays); Vacation controls carry vacation_list; Attendance allows type=1; Formula variant is read-only. Response is passed through raw so new WeCom server-side fields and future control variants flow through without being dropped.",
+      inputSchema: {
+        template_id: z.string().min(1).describe("Template ID to fetch"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) => templateApi.getTemplateDetail({ template_id: args.template_id })),
+  );
+
+  server.registerTool(
     "approval_update_template",
     {
       description:
