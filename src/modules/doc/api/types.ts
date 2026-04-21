@@ -62,5 +62,19 @@ export interface DocGetInfoResponse extends WeComBaseResponse {
   doc_base_info: DocBaseInfo;
 }
 
-// Per-tool request/response shapes for T-E.6..T-E.46 will be added as each
+// ============================================================================
+// doc_share (T-E.6) — XOR(docid, formid); returns share_url (singular, matches
+// drive_file_share; contrasts drive_space_share's space_share_url)
+// ============================================================================
+
+export interface DocShareRequest {
+  docid?: string;
+  formid?: string;
+}
+
+export interface DocShareResponse extends WeComBaseResponse {
+  share_url: string;
+}
+
+// Per-tool request/response shapes for T-E.7..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

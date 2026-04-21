@@ -16,6 +16,7 @@ export function stubDocumentApi(overrides: Partial<DocumentApi>): DocumentApi {
     renameDoc: unmocked as DocumentApi["renameDoc"],
     deleteDoc: unmocked as DocumentApi["deleteDoc"],
     getDocInfo: unmocked as DocumentApi["getDocInfo"],
+    shareDoc: unmocked as DocumentApi["shareDoc"],
     ...overrides,
   };
 }

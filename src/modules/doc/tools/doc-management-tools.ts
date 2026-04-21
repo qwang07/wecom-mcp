@@ -128,4 +128,33 @@ export function registerDocManagementTools(
     },
     wrapToolHandler((args) => documentApi.getDocInfo({ docid: args.docid })),
   );
+
+  server.registerTool(
+    "doc_share",
+    {
+      description:
+        "Get a shareable URL for a WeCom document / spreadsheet / smartsheet (docid) OR collection form (formid). Exactly ONE of docid or formid must be provided. Only accessible for entities created by the calling app. Response field is `share_url` (singular — matches drive_file_share; contrasts drive_space_share which uses `space_share_url`).",
+      inputSchema: {
+        docid: z
+          .string()
+          .optional()
+          .describe("Document/spreadsheet/smartsheet ID. XOR with formid."),
+        formid: z.string().optional().describe("Collection form ID. XOR with docid."),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler(async (args) => {
+      const hasDoc = args.docid !== undefined;
+      const hasForm = args.formid !== undefined;
+      if (hasDoc === hasForm) {
+        throw new Error(
+          `Exactly one of docid or formid must be provided (got docid=${hasDoc}, formid=${hasForm})`,
+        );
+      }
+      return documentApi.shareDoc({
+        ...(args.docid !== undefined && { docid: args.docid }),
+        ...(args.formid !== undefined && { formid: args.formid }),
+      });
+    }),
+  );
 }

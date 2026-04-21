@@ -712,9 +712,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `docid` ONLY (NO formid) — use `exclusiveFieldsRefinement(['formid'])`; `readOnlyHint: true`
 - **Verify**: U1-U7 + rejection of formid
 
-### T-E.6 — [~] doc_share
+### T-E.6 — [x] doc_share
 
-- **Status**: in_progress
+- **Status**: completed
 - **Change**: `xorRefinement(['docid', 'formid'])`; `readOnlyHint: true`
 - **Verify**: U1-U7 + X1-X4
 
