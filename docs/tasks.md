@@ -699,9 +699,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `xorRefinement(['docid', 'formid'])`
 - **Verify**: U1-U7 + X1-X4
 
-### T-E.4 — [ ] doc_delete
+### T-E.4 — [~] doc_delete
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: `xorRefinement(['docid', 'formid'])`; `destructiveHint: true`
 - **Verify**: U1-U7 + X1-X4 + D1
 
