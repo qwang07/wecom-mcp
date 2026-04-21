@@ -1,0 +1,281 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "info": {
+    "sp_no": "202511010001",
+    "sp_name": "请假申请",
+    "sp_status": 2,
+    "template_id": "tpl_abc",
+    "apply_time": 1730476800,
+    "applyer": { "userid": "u-alice", "partyid": "1" },
+    "sp_record": [
+      {
+        "sp_status": 2,
+        "approverattr": 1,
+        "details": [
+          {
+            "approver": { "userid": "u-boss" },
+            "speech": "同意",
+            "sp_status": 2,
+            "sptime": 1730480400,
+            "media_id": []
+          }
+        ]
+      }
+    ],
+    "notifyer": [{ "userid": "u-hr" }],
+    "apply_data": {
+      "contents": [
+        {
+          "control": "Text",
+          "id": "Text-01",
+          "title": [{ "text": "姓名", "lang": "zh_CN" }],
+          "value": { "text": "Alice" }
+        },
+        {
+          "control": "Textarea",
+          "id": "Textarea-01",
+          "title": [{ "text": "事由", "lang": "zh_CN" }],
+          "value": { "text": "家中有事\n申请休假" }
+        },
+        {
+          "control": "Number",
+          "id": "Number-01",
+          "title": [{ "text": "数量", "lang": "zh_CN" }],
+          "value": { "new_number": "3" }
+        },
+        {
+          "control": "Money",
+          "id": "Money-01",
+          "title": [{ "text": "金额", "lang": "zh_CN" }],
+          "value": { "new_money": "1000.00" }
+        },
+        {
+          "control": "Date",
+          "id": "Date-01",
+          "title": [{ "text": "日期", "lang": "zh_CN" }],
+          "value": { "type": "day", "s_timestamp": "1730476800" }
+        },
+        {
+          "control": "Selector",
+          "id": "Selector-01",
+          "title": [{ "text": "请假类型", "lang": "zh_CN" }],
+          "value": {
+            "selector": {
+              "type": "single",
+              "options": [
+                { "key": "annual", "value": [{ "text": "年假", "lang": "zh_CN" }] }
+              ]
+            }
+          }
+        },
+        {
+          "control": "Contact",
+          "id": "Contact-01",
+          "title": [{ "text": "联系人", "lang": "zh_CN" }],
+          "value": { "members": [{ "userid": "u-bob", "name": "Bob" }] }
+        },
+        {
+          "control": "Contact",
+          "id": "Contact-02",
+          "title": [{ "text": "部门", "lang": "zh_CN" }],
+          "value": { "departments": [{ "openapi_id": "1", "name": "研发部" }] }
+        },
+        {
+          "control": "Tips",
+          "id": "Tips-01",
+          "title": [{ "text": "说明", "lang": "zh_CN" }],
+          "value": {
+            "new_tips": {
+              "tips_content": [
+                {
+                  "text": {
+                    "sub_text": [
+                      { "type": 1, "content": { "plain_text": { "content": "请如实填写" } } }
+                    ]
+                  },
+                  "lang": "zh_CN"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "control": "File",
+          "id": "File-01",
+          "title": [{ "text": "附件", "lang": "zh_CN" }],
+          "value": { "files": [{ "file_id": "media-1" }] }
+        },
+        {
+          "control": "Table",
+          "id": "Table-01",
+          "title": [{ "text": "明细", "lang": "zh_CN" }],
+          "value": {
+            "children": [
+              {
+                "list": [
+                  {
+                    "control": "Text",
+                    "id": "Text-02",
+                    "title": [{ "text": "项目", "lang": "zh_CN" }],
+                    "value": { "text": "差旅" }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "control": "Vacation",
+          "id": "Vacation-01",
+          "title": [{ "text": "请假", "lang": "zh_CN" }],
+          "value": {
+            "vacation": {
+              "selector": {
+                "type": "single",
+                "options": [
+                  { "key": "1", "value": [{ "text": "年假", "lang": "zh_CN" }] }
+                ]
+              },
+              "attendance": {
+                "date_range": {
+                  "type": "halfday",
+                  "new_begin": 1730476800,
+                  "new_end": 1730520000,
+                  "new_duration": 43200
+                },
+                "type": 1
+              }
+            }
+          }
+        },
+        {
+          "control": "Attendance",
+          "id": "Attendance-01",
+          "title": [{ "text": "出差", "lang": "zh_CN" }],
+          "value": {
+            "attendance": {
+              "date_range": {
+                "type": "halfday",
+                "new_begin": 1730476800,
+                "new_end": 1730520000,
+                "new_duration": 43200
+              },
+              "type": 3
+            }
+          }
+        },
+        {
+          "control": "PunchCorrection",
+          "id": "PC-01",
+          "title": [{ "text": "补卡", "lang": "zh_CN" }],
+          "value": {
+            "punch_correction": {
+              "state": "上班-未打卡",
+              "time": 1730509200,
+              "version": 1,
+              "daymonthyear": 1730476800
+            }
+          }
+        },
+        {
+          "control": "DateRange",
+          "id": "DateRange-01",
+          "title": [{ "text": "时段", "lang": "zh_CN" }],
+          "value": {
+            "date_range": {
+              "type": "hour",
+              "new_begin": 1730476800,
+              "new_end": 1730480400,
+              "new_duration": 3600
+            }
+          }
+        },
+        {
+          "control": "Location",
+          "id": "Location-01",
+          "title": [{ "text": "位置", "lang": "zh_CN" }],
+          "value": {
+            "location": {
+              "latitude": "39.908730",
+              "longitude": "116.397487",
+              "title": "天安门",
+              "address": "北京市东城区",
+              "time": 1730476800
+            }
+          }
+        },
+        {
+          "control": "RelatedApproval",
+          "id": "RelatedApproval-01",
+          "title": [{ "text": "关联审批", "lang": "zh_CN" }],
+          "value": {
+            "related_approval": [
+              {
+                "template_names": [{ "text": "请假申请", "lang": "zh_CN" }],
+                "sp_status": 2,
+                "name": "Alice",
+                "create_time": 1730476800,
+                "sp_no": "202510300001"
+              }
+            ]
+          }
+        },
+        {
+          "control": "Formula",
+          "id": "Formula-01",
+          "title": [{ "text": "合计", "lang": "zh_CN" }],
+          "value": { "formula": { "value": "1000.00" } }
+        },
+        {
+          "control": "BankAccount",
+          "id": "BankAccount-01",
+          "title": [{ "text": "银行账户", "lang": "zh_CN" }],
+          "value": {
+            "bank_account": {
+              "account_type": 2,
+              "account_name": "Alice",
+              "account_number": "6222021234567890123",
+              "remark": "",
+              "bank": {
+                "bank_alias": "工商银行",
+                "bank_alias_code": "ICBC",
+                "province": "北京",
+                "province_code": 11,
+                "city": "北京",
+                "city_code": 110100,
+                "bank_branch_name": "东城支行",
+                "bank_branch_id": "102100099996"
+              }
+            }
+          }
+        },
+        {
+          "control": "PhoneNumber",
+          "id": "PhoneNumber-01",
+          "title": [{ "text": "电话", "lang": "zh_CN" }],
+          "value": { "text": "13800000000" }
+        }
+      ]
+    },
+    "comments": [],
+    "process_list": {
+      "node_list": [
+        {
+          "node_type": 1,
+          "sp_status": 2,
+          "apv_rel": 2,
+          "sub_node_list": [
+            {
+              "userid": "u-boss",
+              "speech": "同意",
+              "sp_yj": 2,
+              "sptime": 1730480400,
+              "media_ids": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

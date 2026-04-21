@@ -57,4 +57,17 @@ export function registerApprovalTools(server: McpServer, approvalApi: ApprovalAp
       });
     }),
   );
+
+  server.registerTool(
+    "approval_get_detail",
+    {
+      description:
+        "Get the complete state of a WeCom approval instance by sp_no — applicant (applyer OR batch_applyer, mutually exclusive), sp_status, sp_record[] (legacy per-node history), process_list.node_list[] (new-style workflow tracking with handlers), apply_data.contents (filled form values covering all 18 ControlInstance variants including read-only PunchCorrection/Formula), notifyer, comments. Response is passed through raw so unknown control types and future server-added fields flow through.",
+      inputSchema: {
+        sp_no: z.string().min(1).describe("Approval instance number (from approval_apply_event)"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) => approvalApi.getApprovalDetail({ sp_no: args.sp_no })),
+  );
 }
