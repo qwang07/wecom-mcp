@@ -1,10 +1,12 @@
 import type { ApiClient } from "../../../api/client";
+import type { DocCreateRequest, DocCreateResponse } from "./types";
 
 export interface DocumentApi {
-  // Populated by T-E.2..6: create / rename / delete / get_info / share.
-  readonly _client: ApiClient;
+  createDoc(params: DocCreateRequest): Promise<DocCreateResponse>;
 }
 
 export function createDocumentApi(client: ApiClient): DocumentApi {
-  return { _client: client };
+  return {
+    createDoc: (params) => client.post<DocCreateResponse>("create_doc", params),
+  };
 }

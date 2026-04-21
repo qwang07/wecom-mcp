@@ -1,0 +1,49 @@
+import type { ContentApi } from "../../../src/modules/doc/api/content";
+import type { DocPermissionApi } from "../../../src/modules/doc/api/permission";
+import type { DocumentApi } from "../../../src/modules/doc/api/document";
+import type { FormApi } from "../../../src/modules/doc/api/form";
+import type { ImageApi } from "../../../src/modules/doc/api/image";
+import type { SmartsheetApi } from "../../../src/modules/doc/api/smartsheet";
+
+const notMocked = async (): Promise<never> => {
+  throw new Error("Doc API method not mocked for this test");
+};
+const unmocked = notMocked as unknown;
+
+export function stubDocumentApi(overrides: Partial<DocumentApi>): DocumentApi {
+  return {
+    createDoc: unmocked as DocumentApi["createDoc"],
+    ...overrides,
+  };
+}
+
+export function stubContentApi(overrides: Partial<ContentApi> = {}): ContentApi {
+  // ContentApi currently only carries a forward-declared `_client` placeholder;
+  // as T-E.7..11 tools land they'll add methods to this interface and the stub
+  // will accept overrides for them.
+  return { _client: {} as never, ...overrides };
+}
+
+export function stubSmartsheetApi(overrides: Partial<SmartsheetApi> = {}): SmartsheetApi {
+  return { _client: {} as never, ...overrides };
+}
+
+export function stubFormApi(overrides: Partial<FormApi> = {}): FormApi {
+  return { _client: {} as never, ...overrides };
+}
+
+export function stubDocPermissionApi(
+  overrides: Partial<DocPermissionApi> = {},
+): DocPermissionApi {
+  return { _client: {} as never, ...overrides };
+}
+
+export function stubImageApi(overrides: Partial<ImageApi> = {}): ImageApi {
+  return { _client: {} as never, ...overrides };
+}
+
+export {
+  getRegisteredTool,
+  makeServer,
+  type ToolView,
+} from "./drive-test-helpers";

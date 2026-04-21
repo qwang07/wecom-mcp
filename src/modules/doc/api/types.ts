@@ -1,7 +1,23 @@
 import type { WeComBaseResponse } from "../../../api/types";
+import type { DocType } from "../../../schemas/doc";
 export type { WeComBaseResponse };
 
-// Populated by T-E.1 with Doc / Smartsheet / Form shared types per specs.md §4.4:
-// DocType / DocNodeType, node-property enums, FieldType (24), ViewType (5),
-// CellValue union (12 variants), FormReplyType (14), QuestionExtendSetting
-// union (11 variants), plus per-tool request/response shapes.
+// ============================================================================
+// doc_create (T-E.2)
+// ============================================================================
+
+export interface DocCreateRequest {
+  spaceid?: string;
+  fatherid?: string;
+  doc_type: DocType;
+  doc_name: string;
+  admin_users?: string[];
+}
+
+export interface DocCreateResponse extends WeComBaseResponse {
+  url: string;
+  docid: string;
+}
+
+// Per-tool request/response shapes for T-E.3..T-E.46 will be added as each
+// tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
