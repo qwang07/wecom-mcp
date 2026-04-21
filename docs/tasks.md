@@ -720,9 +720,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 ### Content Editing (5 tools): T-E.7 .. T-E.11
 
-### T-E.7 — [~] doc_get_content
+### T-E.7 — [x] doc_get_content
 
-- **Status**: in_progress
+- **Status**: completed
 - **Spec anchors**: §4.4 `doc_get_content`
 - **Change**: large nested response — `DocNode` tree (9 types); lenient enum for forward compat
 - **Verify**: U1-U7 + E1-E2

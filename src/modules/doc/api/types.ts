@@ -1,5 +1,5 @@
 import type { WeComBaseResponse } from "../../../api/types";
-import type { DocType } from "../../../schemas/doc";
+import type { DocNodeType, DocType } from "../../../schemas/doc";
 export type { WeComBaseResponse };
 
 // ============================================================================
@@ -76,5 +76,31 @@ export interface DocShareResponse extends WeComBaseResponse {
   share_url: string;
 }
 
-// Per-tool request/response shapes for T-E.7..T-E.46 will be added as each
+// ============================================================================
+// doc_get_content (T-E.7) — preflight for doc_edit_content; returns version + tree
+// ============================================================================
+
+export interface DocGetContentRequest {
+  docid: string;
+}
+
+// Doc content tree node — recursive. Property shape is a oneof determined by
+// `type` and is opaque to MCP (spec §4.4 line 3039); passthrough preserves
+// all node-property subtrees (SectionProperty/ParagraphProperty/RunProperty
+// /TableProperty/TableRowProperty/TableCellProperty/DrawingProperty).
+export interface DocNode {
+  begin: number;
+  end: number;
+  type: DocNodeType;
+  property?: Record<string, unknown>;
+  children?: DocNode[];
+  text?: string;
+}
+
+export interface DocGetContentResponse extends WeComBaseResponse {
+  version: number;
+  document: DocNode;
+}
+
+// Per-tool request/response shapes for T-E.8..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

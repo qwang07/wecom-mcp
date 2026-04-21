@@ -1,0 +1,68 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "version": 42,
+  "document": {
+    "begin": 0,
+    "end": 100,
+    "type": "Document",
+    "children": [
+      {
+        "begin": 0,
+        "end": 100,
+        "type": "MainStory",
+        "children": [
+          {
+            "begin": 0,
+            "end": 20,
+            "type": "Paragraph",
+            "property": {
+              "paragraph_property": { "alignment_type": "ALIGNMENT_TYPE_CENTER" }
+            },
+            "children": [
+              {
+                "begin": 0,
+                "end": 20,
+                "type": "Text",
+                "text": "Hello World\n",
+                "property": { "run_property": { "bold": true } }
+              }
+            ]
+          },
+          {
+            "begin": 20,
+            "end": 100,
+            "type": "Table",
+            "property": { "table_property": {} },
+            "children": [
+              {
+                "begin": 20,
+                "end": 60,
+                "type": "TableRow",
+                "property": { "table_row_property": {} },
+                "children": [
+                  {
+                    "begin": 20,
+                    "end": 40,
+                    "type": "TableCell",
+                    "property": { "table_cell_property": {} },
+                    "children": [
+                      {
+                        "begin": 20,
+                        "end": 40,
+                        "type": "Paragraph",
+                        "children": [
+                          { "begin": 20, "end": 40, "type": "Text", "text": "cell-1" }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -22,10 +22,10 @@ export function stubDocumentApi(overrides: Partial<DocumentApi>): DocumentApi {
 }
 
 export function stubContentApi(overrides: Partial<ContentApi> = {}): ContentApi {
-  // ContentApi currently only carries a forward-declared `_client` placeholder;
-  // as T-E.7..11 tools land they'll add methods to this interface and the stub
-  // will accept overrides for them.
-  return { _client: {} as never, ...overrides };
+  return {
+    getContent: unmocked as ContentApi["getContent"],
+    ...overrides,
+  };
 }
 
 export function stubSmartsheetApi(overrides: Partial<SmartsheetApi> = {}): SmartsheetApi {
