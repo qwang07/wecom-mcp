@@ -1,0 +1,8 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "properties": [
+    { "sheet_id": "s_main", "title": "Sheet1", "row_count": 100, "column_count": 26 },
+    { "sheet_id": "s_data", "title": "数据", "row_count": 500, "column_count": 10 }
+  ]
+}

@@ -114,5 +114,24 @@ export interface DocEditContentRequest {
 
 export type DocEditContentResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.9..T-E.46 will be added as each
+// ============================================================================
+// doc_get_sheet_properties (T-E.9) — preflight for doc_edit_sheet
+// ============================================================================
+
+export interface DocGetSheetPropertiesRequest {
+  docid: string;
+}
+
+export interface SheetProperties {
+  sheet_id: string;
+  title: string;
+  row_count: number;
+  column_count: number;
+}
+
+export interface DocGetSheetPropertiesResponse extends WeComBaseResponse {
+  properties: SheetProperties[];
+}
+
+// Per-tool request/response shapes for T-E.10..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

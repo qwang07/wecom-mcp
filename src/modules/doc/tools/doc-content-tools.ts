@@ -46,4 +46,17 @@ export function registerDocContentTools(server: McpServer, contentApi: ContentAp
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_get_sheet_properties",
+    {
+      description:
+        "List the sheet tabs in a WeCom spreadsheet (doc_type=4) with each tab's sheet_id, title, row_count, and column_count. Typical preflight before doc_edit_sheet — resolves human-readable sheet names to sheet_id values used by all subsequent sheet operations.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Spreadsheet ID (doc_type=4)"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) => contentApi.getSheetProperties({ docid: args.docid })),
+  );
 }
