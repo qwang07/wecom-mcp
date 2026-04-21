@@ -606,9 +606,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: implement; 11 control-config variants validated by zod discriminated union; enforce constraints (name ≤ 40 chars, control id format, Vacation/Attendance mutual exclusion within template, Table.children restrictions)
 - **Verify**: unit tests U1-U7; tests for each constraint; fixture captured
 
-### T-D.3 — [~] Approval tool: approval_update_template
+### T-D.3 — [x] Approval tool: approval_update_template
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/approval/api/template.ts`, `src/modules/approval/tools/template-tools.ts`
 - **Change**: reuse `ControlDefinition` from create; require `template_id`; surface 301115 correctly
 - **Verify**: unit tests U1-U7

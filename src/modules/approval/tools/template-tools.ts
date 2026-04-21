@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { wrapToolHandler } from "../../../errors";
 import {
@@ -23,6 +24,33 @@ export function registerTemplateTools(server: McpServer, templateApi: TemplateAp
     },
     wrapToolHandler((args) =>
       templateApi.createTemplate({
+        template_name: args.template_name,
+        template_content: args.template_content,
+      }),
+    ),
+  );
+
+  server.registerTool(
+    "approval_update_template",
+    {
+      description:
+        "Update an existing WeCom approval template's name and/or controls. Only templates created by the calling app can be updated. All constraints from approval_create_template apply identically. Fails with errcode 301115 when the template has a custom-print-format configured (API modification blocked). Fails with 301055 when attempting cross-app access.",
+      inputSchema: {
+        template_id: z
+          .string()
+          .min(1)
+          .describe("ID of the template to update (must be one created by this app)"),
+        template_name: TemplateNameFieldSchema.describe(
+          "Multilingual template name (each text <=40 chars; at least 1 LangText required)",
+        ),
+        template_content: TemplateContentFieldSchema.describe(
+          "Controls list (ordered, non-empty)",
+        ),
+      },
+    },
+    wrapToolHandler((args) =>
+      templateApi.updateTemplate({
+        template_id: args.template_id,
         template_name: args.template_name,
         template_content: args.template_content,
       }),
