@@ -48,4 +48,42 @@ export function registerDocManagementTools(
       });
     }),
   );
+
+  server.registerTool(
+    "doc_rename",
+    {
+      description:
+        "Rename a WeCom document / spreadsheet / smartsheet (docid) OR a collection form (formid). Exactly ONE of docid or formid must be provided. Can only rename entities created by the calling app (self-built app's own creations); cross-app renames fail. ID taxonomy reminder: docid (wedoc APIs for doc/sheet/smartsheet) is distinct from formid (wedoc collection-form APIs) and from Drive's fileid.",
+      inputSchema: {
+        docid: z
+          .string()
+          .optional()
+          .describe(
+            "Document/spreadsheet/smartsheet ID (doc_type 3/4/10). XOR with formid.",
+          ),
+        formid: z
+          .string()
+          .optional()
+          .describe("Collection form ID. XOR with docid."),
+        new_name: z
+          .string()
+          .min(1)
+          .describe("New name (<=255 chars; server truncates excess)"),
+      },
+    },
+    wrapToolHandler(async (args) => {
+      const hasDoc = args.docid !== undefined;
+      const hasForm = args.formid !== undefined;
+      if (hasDoc === hasForm) {
+        throw new Error(
+          `Exactly one of docid or formid must be provided (got docid=${hasDoc}, formid=${hasForm})`,
+        );
+      }
+      return documentApi.renameDoc({
+        new_name: args.new_name,
+        ...(args.docid !== undefined && { docid: args.docid }),
+        ...(args.formid !== undefined && { formid: args.formid }),
+      });
+    }),
+  );
 }

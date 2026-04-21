@@ -692,9 +692,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `doc_type: z.enum([3,4,10])`; spaceid/fatherid paired refinement; `doc_name` ≤ 255 chars
 - **Verify**: U1-U7 + paired-field refinement tests
 
-### T-E.3 — [~] doc_rename
+### T-E.3 — [x] doc_rename
 
-- **Status**: in_progress
+- **Status**: completed
 - **Spec anchors**: §4.4 `doc_rename`
 - **Change**: `xorRefinement(['docid', 'formid'])`
 - **Verify**: U1-U7 + X1-X4

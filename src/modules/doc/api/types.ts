@@ -19,5 +19,17 @@ export interface DocCreateResponse extends WeComBaseResponse {
   docid: string;
 }
 
-// Per-tool request/response shapes for T-E.3..T-E.46 will be added as each
+// ============================================================================
+// doc_rename (T-E.3)
+// ============================================================================
+
+export interface DocRenameRequest {
+  docid?: string;
+  formid?: string;
+  new_name: string;
+}
+
+export type DocRenameResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.4..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
