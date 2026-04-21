@@ -6,6 +6,8 @@ import type {
   DocGetContentResponse,
   DocGetSheetPropertiesRequest,
   DocGetSheetPropertiesResponse,
+  DocGetSheetRangeDataRequest,
+  DocGetSheetRangeDataResponse,
 } from "./types";
 
 export interface ContentApi {
@@ -14,7 +16,10 @@ export interface ContentApi {
   getSheetProperties(
     params: DocGetSheetPropertiesRequest,
   ): Promise<DocGetSheetPropertiesResponse>;
-  // T-E.10..11 sheet range data + edit_sheet will add more methods here.
+  getSheetRangeData(
+    params: DocGetSheetRangeDataRequest,
+  ): Promise<DocGetSheetRangeDataResponse>;
+  // T-E.11 edit_sheet will add more methods here.
 }
 
 export function createContentApi(client: ApiClient): ContentApi {
@@ -25,5 +30,7 @@ export function createContentApi(client: ApiClient): ContentApi {
       client.post<DocEditContentResponse>("document/batch_update", params),
     getSheetProperties: (params) =>
       client.post<DocGetSheetPropertiesResponse>("spreadsheet/get_sheet_properties", params),
+    getSheetRangeData: (params) =>
+      client.post<DocGetSheetRangeDataResponse>("spreadsheet/get_sheet_range_data", params),
   };
 }

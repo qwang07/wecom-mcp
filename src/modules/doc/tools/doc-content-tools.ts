@@ -59,4 +59,29 @@ export function registerDocContentTools(server: McpServer, contentApi: ContentAp
     },
     wrapToolHandler((args) => contentApi.getSheetProperties({ docid: args.docid })),
   );
+
+  server.registerTool(
+    "doc_get_sheet_range_data",
+    {
+      description:
+        "Read cell values + formatting from a range in a WeCom spreadsheet (doc_type=4). `range` uses A1 notation: single cells (A1) or rectangular ranges (A1:B5). Returns GridData with row-major rows[].values[] — each CellData has cell_value (currently oneof text|link) + optional cell_format.text_format (font/size/bold/italic/strikethrough/underline/color). Server-side range limits: rows<=1000, cols<=200, cells<=10000. Note: GridData.start_row/start_column are 0-based while A1 notation is 1-based.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Spreadsheet ID (doc_type=4)"),
+        sheet_id: z.string().min(1).describe("Sheet tab ID (from doc_get_sheet_properties)"),
+        range: z
+          .string()
+          .min(1)
+          .regex(/^[A-Z]+\d+(:[A-Z]+\d+)?$/, "must be A1 notation, e.g. A1 or A1:B5 (uppercase letters + digits)")
+          .describe("A1 notation range, e.g. A1 / A1:B5 / C3:C10"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) =>
+      contentApi.getSheetRangeData({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        range: args.range,
+      }),
+    ),
+  );
 }

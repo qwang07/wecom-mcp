@@ -26,6 +26,7 @@ export function stubContentApi(overrides: Partial<ContentApi> = {}): ContentApi 
     getContent: unmocked as ContentApi["getContent"],
     editContent: unmocked as ContentApi["editContent"],
     getSheetProperties: unmocked as ContentApi["getSheetProperties"],
+    getSheetRangeData: unmocked as ContentApi["getSheetRangeData"],
     ...overrides,
   };
 }

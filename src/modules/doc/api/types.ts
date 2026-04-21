@@ -133,5 +133,65 @@ export interface DocGetSheetPropertiesResponse extends WeComBaseResponse {
   properties: SheetProperties[];
 }
 
-// Per-tool request/response shapes for T-E.10..T-E.46 will be added as each
+// ============================================================================
+// doc_get_sheet_range_data (T-E.10) — GridData shape is shared with T-E.11
+// doc_edit_sheet's UpdateRangeRequest on the write path.
+// ============================================================================
+
+export interface DocGetSheetRangeDataRequest {
+  docid: string;
+  sheet_id: string;
+  range: string;
+}
+
+export interface Color {
+  red: number;
+  green: number;
+  blue: number;
+  alpha: number;
+}
+
+export interface TextFormat {
+  font?: string;
+  font_size?: number;
+  bold?: boolean;
+  italic?: boolean;
+  strikethrough?: boolean;
+  underline?: boolean;
+  color?: Color;
+}
+
+export interface CellFormat {
+  text_format?: TextFormat;
+}
+
+export interface SheetLink {
+  url: string;
+  text: string;
+}
+
+// CellValue oneof (text | link) — spec notes "暂时只支持" so future variants
+// may appear; consumers should expect additive evolution.
+export type SheetCellValue = { text: string } | { link: SheetLink };
+
+export interface CellData {
+  cell_value?: SheetCellValue;
+  cell_format?: CellFormat;
+}
+
+export interface RowData {
+  values: CellData[];
+}
+
+export interface GridData {
+  start_row: number;
+  start_column: number;
+  rows: RowData[];
+}
+
+export interface DocGetSheetRangeDataResponse extends WeComBaseResponse {
+  data: { result: GridData };
+}
+
+// Per-tool request/response shapes for T-E.11..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
