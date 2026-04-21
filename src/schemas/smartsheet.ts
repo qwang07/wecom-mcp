@@ -1,0 +1,218 @@
+import { z } from "zod";
+
+// ============================================================================
+// SmartSheet — FieldType (25 values, specs.md §4.4 line 4188)
+// Note: tasks.md T-E.1 brief says "24-value" but the authoritative spec lists 25.
+// ============================================================================
+
+export const FieldTypeSchema = z.enum([
+  "FIELD_TYPE_TEXT",
+  "FIELD_TYPE_NUMBER",
+  "FIELD_TYPE_CHECKBOX",
+  "FIELD_TYPE_DATE_TIME",
+  "FIELD_TYPE_IMAGE",
+  "FIELD_TYPE_ATTACHMENT",
+  "FIELD_TYPE_USER",
+  "FIELD_TYPE_URL",
+  "FIELD_TYPE_SELECT",
+  "FIELD_TYPE_SINGLE_SELECT",
+  "FIELD_TYPE_CREATED_USER",
+  "FIELD_TYPE_MODIFIED_USER",
+  "FIELD_TYPE_CREATED_TIME",
+  "FIELD_TYPE_MODIFIED_TIME",
+  "FIELD_TYPE_PROGRESS",
+  "FIELD_TYPE_PHONE_NUMBER",
+  "FIELD_TYPE_EMAIL",
+  "FIELD_TYPE_REFERENCE",
+  "FIELD_TYPE_LOCATION",
+  "FIELD_TYPE_FORMULA",
+  "FIELD_TYPE_CURRENCY",
+  "FIELD_TYPE_WWGROUP",
+  "FIELD_TYPE_AUTONUMBER",
+  "FIELD_TYPE_PERCENTAGE",
+  "FIELD_TYPE_BARCODE",
+]);
+export type FieldType = z.infer<typeof FieldTypeSchema>;
+
+// ============================================================================
+// ViewType (5 values, specs.md §4.4 line 4013)
+// ============================================================================
+
+export const ViewTypeSchema = z.enum([
+  "VIEW_TYPE_GRID",
+  "VIEW_TYPE_KANBAN",
+  "VIEW_TYPE_GALLERY",
+  "VIEW_TYPE_GANTT",
+  "VIEW_TYPE_CALENDAR",
+]);
+export type ViewType = z.infer<typeof ViewTypeSchema>;
+
+// ============================================================================
+// CellValue sub-types (specs.md §4.4 lines 3766-3849)
+// ============================================================================
+
+export const CellTextValueSchema = z.object({
+  type: z.enum(["text", "url"]),
+  text: z.string(),
+  link: z.string().optional(),
+});
+export type CellTextValue = z.infer<typeof CellTextValueSchema>;
+
+export const CellImageValueSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  image_url: z.string(),
+  width: z.number().int(),
+  height: z.number().int(),
+});
+export type CellImageValue = z.infer<typeof CellImageValueSchema>;
+
+// Attachment file_type — 9 canonical strings per specs.md §4.4 line 3794.
+export const CellAttachmentFileTypeSchema = z.enum([
+  "Folder",
+  "Wedrive",
+  "30",
+  "50",
+  "51",
+  "52",
+  "54",
+  "55",
+  "70",
+]);
+export type CellAttachmentFileType = z.infer<typeof CellAttachmentFileTypeSchema>;
+
+export const CellAttachmentValueSchema = z
+  .object({
+    name: z.string(),
+    size: z.number().int(),
+    file_ext: z.string(),
+    file_id: z.string(),
+    file_url: z.string(),
+    file_type: CellAttachmentFileTypeSchema,
+    doc_type: z.enum(["1", "2"]),
+  })
+  .passthrough();
+export type CellAttachmentValue = z.infer<typeof CellAttachmentValueSchema>;
+
+// CellUserIdType: 0..6, see specs.md §4.4 line 3814
+export const CellUserIdTypeSchema = z.union([
+  z.literal(0),
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4),
+  z.literal(5),
+  z.literal(6),
+]);
+export type CellUserIdType = z.infer<typeof CellUserIdTypeSchema>;
+
+export const CellUserValueSchema = z
+  .object({
+    user_id: z.string().optional(),
+    tmp_external_userid: z.string().optional(),
+    agentid: z.number().optional(),
+    id_type: CellUserIdTypeSchema.optional(),
+  })
+  .passthrough();
+export type CellUserValue = z.infer<typeof CellUserValueSchema>;
+
+export const CellUrlValueSchema = z.object({
+  type: z.literal("url"),
+  text: z.string(),
+  link: z.string(),
+});
+export type CellUrlValue = z.infer<typeof CellUrlValueSchema>;
+
+export const CellOptionSchema = z.object({
+  id: z.string().optional(),
+  style: z.number().int().min(1).max(27).optional(),
+  text: z.string().optional(),
+});
+export type CellOption = z.infer<typeof CellOptionSchema>;
+
+export const CellLocationValueSchema = z.object({
+  source_type: z.literal(1),
+  id: z.string(),
+  latitude: z.string(),
+  longitude: z.string(),
+  title: z.string(),
+});
+export type CellLocationValue = z.infer<typeof CellLocationValueSchema>;
+
+export const CellAutoNumberValueSchema = z.object({
+  seq: z.string(),
+  text: z.string(),
+});
+export type CellAutoNumberValue = z.infer<typeof CellAutoNumberValueSchema>;
+
+// ============================================================================
+// CellValue discriminated union (12 variants, specs.md §4.4 line 3752)
+// Discriminator: FieldType (variant selected by the owning field's type).
+// Per spec each variant is "naked" without a wrapper — zod can match by shape.
+// ============================================================================
+
+export const CellValueSchema = z.union([
+  z.array(CellTextValueSchema), // FIELD_TYPE_TEXT
+  z.array(CellImageValueSchema), // FIELD_TYPE_IMAGE
+  z.array(CellAttachmentValueSchema), // FIELD_TYPE_ATTACHMENT
+  z.array(CellUserValueSchema), // FIELD_TYPE_USER
+  z.array(CellUrlValueSchema), // FIELD_TYPE_URL
+  z.array(CellOptionSchema), // FIELD_TYPE_SELECT / SINGLE_SELECT
+  z.array(CellLocationValueSchema), // FIELD_TYPE_LOCATION (length <= 1)
+  z.array(CellAutoNumberValueSchema), // FIELD_TYPE_AUTONUMBER (read-only)
+  z.array(z.string()), // FIELD_TYPE_REFERENCE (read-only record IDs)
+  z.number(), // FIELD_TYPE_NUMBER / PROGRESS / CURRENCY / PERCENTAGE
+  z.boolean(), // FIELD_TYPE_CHECKBOX
+  z.string(), // FIELD_TYPE_DATE_TIME (Unix ms as string) / PHONE_NUMBER / EMAIL / BARCODE
+]);
+export type CellValue = z.infer<typeof CellValueSchema>;
+
+// ============================================================================
+// CellValueKeyType — discriminator for get_records key encoding
+// (specs.md §4.4 line 3717; used to select which cell sub-shape to parse)
+// ============================================================================
+
+export const CellValueKeyTypeSchema = z.enum([
+  "CELL_VALUE_KEY_TYPE_FIELD_ID",
+  "CELL_VALUE_KEY_TYPE_FIELD_TITLE",
+]);
+export type CellValueKeyType = z.infer<typeof CellValueKeyTypeSchema>;
+
+// ============================================================================
+// Content-permission enums (specs.md §4.4 lines 4966-5001)
+// ============================================================================
+
+export const ContentRuleTypeSchema = z.union([z.literal(1), z.literal(2)]);
+export type ContentRuleType = z.infer<typeof ContentRuleTypeSchema>;
+
+export const SheetPrivSchema = z.union([
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4),
+]);
+export type SheetPriv = z.infer<typeof SheetPrivSchema>;
+
+export const FieldRangeTypeSchema = z.union([z.literal(1), z.literal(2)]);
+export type FieldRangeType = z.infer<typeof FieldRangeTypeSchema>;
+
+export const RecordRangeTypeSchema = z.union([
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+]);
+export type RecordRangeType = z.infer<typeof RecordRangeTypeSchema>;
+
+export const ContentRecordOperSchema = z.union([
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4),
+  z.literal(5),
+  z.literal(6),
+  z.literal(7),
+]);
+export type ContentRecordOper = z.infer<typeof ContentRecordOperSchema>;
+
+export const OtherPrivSchema = z.union([z.literal(1), z.literal(2)]);
+export type OtherPriv = z.infer<typeof OtherPrivSchema>;
