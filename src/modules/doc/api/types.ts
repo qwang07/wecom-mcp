@@ -42,5 +42,25 @@ export interface DocDeleteRequest {
 
 export type DocDeleteResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.5..T-E.46 will be added as each
+// ============================================================================
+// doc_get_info (T-E.5) — docid ONLY (NOT formid); use doc_get_form_info for forms
+// ============================================================================
+
+export interface DocGetInfoRequest {
+  docid: string;
+}
+
+export interface DocBaseInfo {
+  docid: string;
+  doc_name: string;
+  create_time: number;
+  modify_time: number;
+  doc_type: DocType;
+}
+
+export interface DocGetInfoResponse extends WeComBaseResponse {
+  doc_base_info: DocBaseInfo;
+}
+
+// Per-tool request/response shapes for T-E.6..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

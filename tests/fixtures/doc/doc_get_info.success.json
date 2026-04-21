@@ -1,0 +1,11 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "doc_base_info": {
+    "docid": "dlc_abc123xyz",
+    "doc_name": "Product Roadmap",
+    "create_time": 1730476800,
+    "modify_time": 1730563200,
+    "doc_type": 3
+  }
+}

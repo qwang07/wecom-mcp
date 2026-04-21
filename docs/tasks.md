@@ -705,9 +705,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `xorRefinement(['docid', 'formid'])`; `destructiveHint: true`
 - **Verify**: U1-U7 + X1-X4 + D1
 
-### T-E.5 — [~] doc_get_info
+### T-E.5 — [x] doc_get_info
 
-- **Status**: in_progress
+- **Status**: completed
 - **Spec anchors**: §4.4 `doc_get_info`
 - **Change**: `docid` ONLY (NO formid) — use `exclusiveFieldsRefinement(['formid'])`; `readOnlyHint: true`
 - **Verify**: U1-U7 + rejection of formid

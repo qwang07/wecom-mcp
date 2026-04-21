@@ -115,4 +115,17 @@ export function registerDocManagementTools(
       });
     }),
   );
+
+  server.registerTool(
+    "doc_get_info",
+    {
+      description:
+        "Get basic metadata (docid, doc_name, create_time, modify_time, doc_type) for a WeCom document / spreadsheet / smartsheet. Accepts ONLY docid — despite the WeCom doc description mentioning collection forms, formid is NOT supported here. For collection-form metadata use doc_get_form_info. Authorship (creator_userid) is NOT exposed at this endpoint.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Document ID (docid, NOT formid)"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) => documentApi.getDocInfo({ docid: args.docid })),
+  );
 }
