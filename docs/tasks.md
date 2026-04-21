@@ -668,9 +668,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 ## Phase E — Documents Module (45 tools; depends on Phase A; parallelizable by sub-area after scaffolding)
 
-### T-E.0 — [ ] Scaffold src/modules/doc/
+### T-E.0 — [~] Scaffold src/modules/doc/
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/doc/api/{types,document,content,smartsheet,form,permission,image}.ts`, `src/modules/doc/tools/{doc-management-tools,doc-content-tools,smartsheet-tools,form-tools,permission-tools,image-tools}.ts`, `src/modules/doc/register.ts`
 - **Change**: directory + empty stubs + register.ts wiring `DOC_BASE_URL`
 - **Blocks**: all Phase E tasks
