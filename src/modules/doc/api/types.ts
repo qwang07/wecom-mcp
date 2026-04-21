@@ -31,5 +31,16 @@ export interface DocRenameRequest {
 
 export type DocRenameResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.4..T-E.46 will be added as each
+// ============================================================================
+// doc_delete (T-E.4)
+// ============================================================================
+
+export interface DocDeleteRequest {
+  docid?: string;
+  formid?: string;
+}
+
+export type DocDeleteResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.5..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

@@ -86,4 +86,33 @@ export function registerDocManagementTools(
       });
     }),
   );
+
+  server.registerTool(
+    "doc_delete",
+    {
+      description:
+        "Delete a WeCom document / spreadsheet / smartsheet (docid) OR collection form (formid). Exactly ONE of docid or formid must be provided. Can only delete entities created by the calling app. IRREVERSIBLE — the entity and its content are removed permanently.",
+      inputSchema: {
+        docid: z
+          .string()
+          .optional()
+          .describe("Document/spreadsheet/smartsheet ID. XOR with formid."),
+        formid: z.string().optional().describe("Collection form ID. XOR with docid."),
+      },
+      annotations: { destructiveHint: true },
+    },
+    wrapToolHandler(async (args) => {
+      const hasDoc = args.docid !== undefined;
+      const hasForm = args.formid !== undefined;
+      if (hasDoc === hasForm) {
+        throw new Error(
+          `Exactly one of docid or formid must be provided (got docid=${hasDoc}, formid=${hasForm})`,
+        );
+      }
+      return documentApi.deleteDoc({
+        ...(args.docid !== undefined && { docid: args.docid }),
+        ...(args.formid !== undefined && { formid: args.formid }),
+      });
+    }),
+  );
 }
