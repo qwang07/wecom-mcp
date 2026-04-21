@@ -583,9 +583,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 ## Phase D — Approval Module (6 tools; depends on Phase A)
 
-### T-D.0 — [ ] Scaffold src/modules/approval/
+### T-D.0 — [~] Scaffold src/modules/approval/
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/modules/approval/api/{types,approval,template}.ts`, `src/modules/approval/tools/{approval-tools,template-tools}.ts`, `src/modules/approval/register.ts`
 - **Change**: directory structure + register.ts wiring `APPROVAL_BASE_URL`
 - **Blocks**: T-D.1 .. T-D.7
