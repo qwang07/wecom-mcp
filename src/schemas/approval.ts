@@ -1289,6 +1289,46 @@ export const ApplyDataFieldSchema = z
     });
   });
 
+// ============================================================================
+// ListInstances (approval_list_instances) input constraints
+// ============================================================================
+
+export const MAX_LIST_TIME_SPAN_SECONDS = 31 * 24 * 60 * 60; // 2_678_400
+
+export const UnixSecondsStringSchema = z
+  .string()
+  .regex(/^\d+$/, "must be a Unix-seconds string");
+
+export const ListInstancesRequestSchema = z
+  .object({
+    starttime: UnixSecondsStringSchema,
+    endtime: UnixSecondsStringSchema,
+    new_cursor: z.string(),
+    size: z.number().int().min(1).max(100),
+    filters: z.array(ApprovalFilterSchema).optional(),
+  })
+  .superRefine((val, ctx) => {
+    const start = Number(val.starttime);
+    const end = Number(val.endtime);
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return; // regex already enforces
+    if (end <= start) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "endtime must be strictly greater than starttime",
+        path: ["endtime"],
+      });
+      return;
+    }
+    if (end - start > MAX_LIST_TIME_SPAN_SECONDS) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `time span must be <= 31 days (${MAX_LIST_TIME_SPAN_SECONDS} seconds); got ${end - start}`,
+        path: ["endtime"],
+      });
+    }
+  });
+export type ListInstancesRequestInput = z.infer<typeof ListInstancesRequestSchema>;
+
 export const ApplyEventRequestSchema = z
   .object({
     creator_userid: z.string().min(1),

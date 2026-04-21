@@ -637,9 +637,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: implement; response `ControlInstance` union (18 variants including PunchCorrection + Formula); parse `applyer` vs `batch_applyer` (mutually exclusive); `sp_record[]` + `process_list.node_list[]`
 - **Verify**: unit tests U1-U7 + E1-E2; fixture covers all 18 ControlInstance variants
 
-### T-D.7 — [~] Approval tool: approval_list_instances
+### T-D.7 — [x] Approval tool: approval_list_instances
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/approval/api/approval.ts`, `src/modules/approval/tools/approval-tools.ts`
 - **Spec anchors**: §4.2 `approval_list_instances`
 - **Change**: implement; time-span refinement ≤ 31 days; cursor pagination (`new_cursor`/`new_next_cursor`); `ApprovalFilterKey` enum; `record_type` 1-9 enum

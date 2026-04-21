@@ -3,8 +3,11 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { wrapToolHandler } from "../../../errors";
 import {
   ApplyDataFieldSchema,
+  ApprovalFilterSchema,
+  MAX_LIST_TIME_SPAN_SECONDS,
   ProcessConfigSchema,
   SummaryListFieldSchema,
+  UnixSecondsStringSchema,
 } from "../../../schemas/approval";
 import type { ApprovalApi } from "../api/approval";
 
@@ -69,5 +72,49 @@ export function registerApprovalTools(server: McpServer, approvalApi: ApprovalAp
       annotations: { readOnlyHint: true },
     },
     wrapToolHandler((args) => approvalApi.getApprovalDetail({ sp_no: args.sp_no })),
+  );
+
+  server.registerTool(
+    "approval_list_instances",
+    {
+      description:
+        "Batch-query WeCom approval instance numbers (sp_no) within a submit-time window. Returns up to 100 per page; paginate with new_next_cursor (first call: new_cursor=\"\"; pagination is exhausted when response omits new_next_cursor). Time span MUST be <= 31 days. Supported filter keys: template_id / creator / department / sp_status / record_type — keys AND-combined; repeated `department` keys OR-combined. Self-built apps only return instances from users within the app's visible scope. Follow up with approval_get_detail per sp_no for full record.",
+      inputSchema: {
+        starttime: UnixSecondsStringSchema.describe(
+          "Submit-time lower bound — Unix seconds as string",
+        ),
+        endtime: UnixSecondsStringSchema.describe(
+          "Submit-time upper bound — Unix seconds as string. endtime - starttime must be <= 31 days.",
+        ),
+        new_cursor: z.string().describe('Pagination cursor. First call: "". Use prior new_next_cursor otherwise.'),
+        size: z.number().int().min(1).max(100).describe("Page size (1..100)"),
+        filters: z
+          .array(ApprovalFilterSchema)
+          .optional()
+          .describe(
+            "Optional filters. Multi-department OR; other keys single-value AND.",
+          ),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler(async (args) => {
+      const start = Number(args.starttime);
+      const end = Number(args.endtime);
+      if (end <= start) {
+        throw new Error("endtime must be strictly greater than starttime");
+      }
+      if (end - start > MAX_LIST_TIME_SPAN_SECONDS) {
+        throw new Error(
+          `time span must be <= 31 days (${MAX_LIST_TIME_SPAN_SECONDS} seconds); got ${end - start}`,
+        );
+      }
+      return approvalApi.getApprovalInfo({
+        starttime: args.starttime,
+        endtime: args.endtime,
+        new_cursor: args.new_cursor,
+        size: args.size,
+        ...(args.filters !== undefined && { filters: args.filters }),
+      });
+    }),
   );
 }
