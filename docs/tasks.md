@@ -685,9 +685,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 ### Doc Management (5 tools): T-E.2 .. T-E.6
 
-### T-E.2 — [ ] doc_create
+### T-E.2 — [~] doc_create
 
-- **Status**: pending
+- **Status**: in_progress
 - **Spec anchors**: §4.4 `doc_create`
 - **Change**: `doc_type: z.enum([3,4,10])`; spaceid/fatherid paired refinement; `doc_name` ≤ 255 chars
 - **Verify**: U1-U7 + paired-field refinement tests
