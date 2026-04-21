@@ -621,9 +621,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: implement; response uses `TemplateControlDefinition` (read-side with extras like `op_relations`, `vacation_list`, `stat_field`, `exp_type`, Formula); `readOnlyHint: true`
 - **Verify**: unit tests U1-U7 + E1-E2 (forward compat for unknown enum variants); fixture captured
 
-### T-D.5 — [~] Approval tool: approval_apply_event
+### T-D.5 — [x] Approval tool: approval_apply_event
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `src/modules/approval/api/approval.ts`, `src/modules/approval/tools/approval-tools.ts`
 - **Spec anchors**: §4.2 `approval_apply_event`
 - **Change**: implement; `ApplyControlValue` discriminated union (15 variants); forbid Tips/Formula/PunchCorrection in `apply_data.contents`; halfday time alignment via `alignToHalfDay`; `summary_list` 1-3 rows, each ≤ 20 chars; `process` required when `use_template_approver=0`

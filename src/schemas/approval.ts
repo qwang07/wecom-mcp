@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { alignToHalfDay } from "../util/time";
 import { LangTextSchema } from "./common";
 
 // ============================================================================
@@ -1187,3 +1188,124 @@ export const UpdateTemplateRequestSchema = z.object({
   template_content: TemplateContentFieldSchema,
 });
 export type UpdateTemplateRequestInput = z.infer<typeof UpdateTemplateRequestSchema>;
+
+// ============================================================================
+// ApplyEvent (approval_apply_event) input constraints
+// ============================================================================
+
+const SUMMARY_TEXT_MAX = 20;
+const FORBIDDEN_APPLY_CONTROLS: ReadonlySet<ControlType> = new Set([
+  "Tips",
+  "Formula",
+  "PunchCorrection",
+]);
+
+// Returns true if ts (in Asia/Shanghai) is exactly 00:00 or 12:00.
+function isHalfDayAligned(ts: number): boolean {
+  const ms = ts * 1000;
+  return ts === alignToHalfDay(ms, "AM") || ts === alignToHalfDay(ms, "PM");
+}
+
+export const SummaryListFieldSchema = z
+  .array(SummaryLineSchema)
+  .min(1)
+  .max(3)
+  .superRefine((arr, ctx) => {
+    arr.forEach((row, i) => {
+      row.summary_info.forEach((lt, j) => {
+        if (lt.text.length > SUMMARY_TEXT_MAX) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `summary text exceeds ${SUMMARY_TEXT_MAX} chars (got ${lt.text.length})`,
+            path: [i, "summary_info", j, "text"],
+          });
+        }
+      });
+    });
+  });
+
+export const ApplyDataFieldSchema = z
+  .object({
+    contents: z.array(ApplyControlInstanceSchema).min(1),
+  })
+  .superRefine((val, ctx) => {
+    val.contents.forEach((c, i) => {
+      if (FORBIDDEN_APPLY_CONTROLS.has(c.control)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `${c.control} is server-computed / read-only and MUST be omitted from apply_data.contents`,
+          path: ["contents", i, "control"],
+        });
+      }
+
+      // Halfday alignment check for Attendance / Vacation.
+      if (c.control === "Attendance") {
+        const att = (c.value as { attendance?: { date_range?: { type?: string; new_begin?: number; new_end?: number } } }).attendance;
+        if (
+          att?.date_range?.type === "halfday" &&
+          typeof att.date_range.new_begin === "number" &&
+          typeof att.date_range.new_end === "number"
+        ) {
+          if (!isHalfDayAligned(att.date_range.new_begin)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: `Attendance halfday new_begin must be aligned to 00:00 or 12:00 (Asia/Shanghai). Use alignToHalfDay utility.`,
+              path: ["contents", i, "value", "attendance", "date_range", "new_begin"],
+            });
+          }
+          if (!isHalfDayAligned(att.date_range.new_end)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: `Attendance halfday new_end must be aligned to 00:00 or 12:00 (Asia/Shanghai). Use alignToHalfDay utility.`,
+              path: ["contents", i, "value", "attendance", "date_range", "new_end"],
+            });
+          }
+        }
+      }
+      if (c.control === "Vacation") {
+        const vac = (c.value as { vacation?: { attendance?: { date_range?: { type?: string; new_begin?: number; new_end?: number } } } }).vacation;
+        const dr = vac?.attendance?.date_range;
+        if (
+          dr?.type === "halfday" &&
+          typeof dr.new_begin === "number" &&
+          typeof dr.new_end === "number"
+        ) {
+          if (!isHalfDayAligned(dr.new_begin)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: `Vacation halfday new_begin must be aligned to 00:00 or 12:00 (Asia/Shanghai). Use alignToHalfDay utility.`,
+              path: ["contents", i, "value", "vacation", "attendance", "date_range", "new_begin"],
+            });
+          }
+          if (!isHalfDayAligned(dr.new_end)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: `Vacation halfday new_end must be aligned to 00:00 or 12:00 (Asia/Shanghai). Use alignToHalfDay utility.`,
+              path: ["contents", i, "value", "vacation", "attendance", "date_range", "new_end"],
+            });
+          }
+        }
+      }
+    });
+  });
+
+export const ApplyEventRequestSchema = z
+  .object({
+    creator_userid: z.string().min(1),
+    template_id: z.string().min(1),
+    use_template_approver: z.union([z.literal(0), z.literal(1)]),
+    choose_department: z.number().int().nonnegative().optional(),
+    process: ProcessConfigSchema.optional(),
+    apply_data: ApplyDataFieldSchema,
+    summary_list: SummaryListFieldSchema,
+  })
+  .superRefine((val, ctx) => {
+    if (val.use_template_approver === 0 && !val.process) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "process is required when use_template_approver=0",
+        path: ["process"],
+      });
+    }
+  });
+export type ApplyEventRequestInput = z.infer<typeof ApplyEventRequestSchema>;

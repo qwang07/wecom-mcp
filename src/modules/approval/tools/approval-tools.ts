@@ -1,6 +1,60 @@
+import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { wrapToolHandler } from "../../../errors";
+import {
+  ApplyDataFieldSchema,
+  ProcessConfigSchema,
+  SummaryListFieldSchema,
+} from "../../../schemas/approval";
 import type { ApprovalApi } from "../api/approval";
 
-export function registerApprovalTools(_server: McpServer, _approvalApi: ApprovalApi): void {
-  // Populated by T-D.5 (approval_apply_event) / T-D.6 (get_detail) / T-D.7 (list_instances).
+export function registerApprovalTools(server: McpServer, approvalApi: ApprovalApi): void {
+  server.registerTool(
+    "approval_apply_event",
+    {
+      description:
+        "Submit a new WeCom approval request on behalf of a user. Call approval_get_template FIRST to learn the template's control IDs, option keys, and vacation_list IDs before constructing apply_data.contents. Constraints: apply_data.contents MUST NOT include Tips/Formula/PunchCorrection (server-computed/read-only); summary_list 1-3 rows with each text <=20 chars; process is REQUIRED when use_template_approver=0; Attendance/Vacation halfday date_range.new_begin/new_end must be aligned to 00:00 or 12:00 Asia/Shanghai.",
+      inputSchema: {
+        creator_userid: z
+          .string()
+          .min(1)
+          .describe("Submitter userid (must be within the app's visible scope)"),
+        template_id: z.string().min(1).describe("Template to apply against"),
+        use_template_approver: z
+          .union([z.literal(0), z.literal(1)])
+          .describe("0=specify approver via `process`, 1=use admin-configured flow"),
+        choose_department: z
+          .number()
+          .int()
+          .nonnegative()
+          .optional()
+          .describe("Submitter's department ID; defaults to main_department"),
+        process: ProcessConfigSchema.optional().describe(
+          "Required when use_template_approver=0. Defines approver/cc/handler node flow.",
+        ),
+        apply_data: ApplyDataFieldSchema.describe(
+          "Form contents. Excludes Tips/Formula/PunchCorrection controls.",
+        ),
+        summary_list: SummaryListFieldSchema.describe(
+          "1-3 summary rows displayed on the approval card; each text <=20 chars",
+        ),
+      },
+    },
+    wrapToolHandler(async (args) => {
+      if (args.use_template_approver === 0 && !args.process) {
+        throw new Error(
+          "process is required when use_template_approver=0 (specify approver node_list)",
+        );
+      }
+      return approvalApi.applyEvent({
+        creator_userid: args.creator_userid,
+        template_id: args.template_id,
+        use_template_approver: args.use_template_approver,
+        ...(args.choose_department !== undefined && { choose_department: args.choose_department }),
+        ...(args.process !== undefined && { process: args.process }),
+        apply_data: args.apply_data,
+        summary_list: args.summary_list,
+      });
+    }),
+  );
 }
