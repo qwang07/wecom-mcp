@@ -675,9 +675,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: directory + empty stubs + register.ts wiring `DOC_BASE_URL`
 - **Blocks**: all Phase E tasks
 
-### T-E.1 — [ ] Doc schemas
+### T-E.1 — [~] Doc schemas
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `src/schemas/doc.ts`, `src/schemas/smartsheet.ts`, `src/schemas/form.ts`
 - **Spec anchors**: §2.9, §4.4 Shared Types throughout
 - **Change**: define zod schemas for `DocType`, `DocNodeType` (9-value), all node-property enums (AlignmentType, TextDirection, PageOrientation, LineSpacingRule, TextVerticalAlign, TableHorizontalAlignmentType, TableLayoutType, VerticalAlignment, AddonSourceType, RelativeFromHorizontal/Vertical, WrapText); for SmartSheet: `FieldType` 24-value, `ViewType` 5-value, all field-property types, `CellValue` discriminated union (12 variants), `CellValueKeyType`, content-permission enums (`ContentRuleType`, `SheetPriv`, `FieldRangeType`, `RecordRangeType`, `ContentRecordOper`, `OtherPriv`); for Forms: `FormReplyType` 14-value, `QuestionExtendSetting` discriminated union (11 variants), `FillOutAuth`, `RepeatType`, `ForkFinishType`, `FormStatReqType`
