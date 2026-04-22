@@ -369,5 +369,24 @@ export interface SmartsheetUpdateViewResponse extends WeComBaseResponse {
   view: SmartSheetView;
 }
 
-// Per-tool request/response shapes for T-E.19..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_get_views (T-E.19) — offset-paginated list with optional filter
+// ============================================================================
+
+export interface SmartsheetGetViewsRequest {
+  docid: string;
+  sheet_id: string;
+  view_ids?: string[];
+  offset?: number;
+  limit?: number;
+}
+
+export interface SmartsheetGetViewsResponse extends WeComBaseResponse {
+  total: number;
+  has_more: boolean;
+  next: number;
+  views: SmartSheetView[];
+}
+
+// Per-tool request/response shapes for T-E.20..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

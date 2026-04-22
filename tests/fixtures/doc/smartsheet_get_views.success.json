@@ -1,0 +1,31 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "total": 3,
+  "has_more": false,
+  "next": 0,
+  "views": [
+    {
+      "view_id": "v1",
+      "view_title": "Default",
+      "view_type": "VIEW_TYPE_GRID",
+      "property": {}
+    },
+    {
+      "view_id": "v2",
+      "view_title": "Timeline",
+      "view_type": "VIEW_TYPE_GANTT",
+      "property": {
+        "gantt_property": { "start_date_field_id": "f_start", "end_date_field_id": "f_end" }
+      }
+    },
+    {
+      "view_id": "v3",
+      "view_title": "Cal",
+      "view_type": "VIEW_TYPE_CALENDAR",
+      "property": {
+        "calendar_property": { "start_date_field_id": "f_start", "end_date_field_id": "f_end" }
+      }
+    }
+  ]
+}

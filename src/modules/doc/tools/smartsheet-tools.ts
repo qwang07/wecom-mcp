@@ -214,4 +214,40 @@ export function registerSmartsheetTools(
       });
     }),
   );
+
+  server.registerTool(
+    "doc_smartsheet_get_views",
+    {
+      description:
+        "List views in a WeCom smartsheet sub-sheet. Offset-paginated — repeat with offset=response.next until has_more=false. Optional view_ids filter to fetch specific views only. Response items are full SmartSheetView objects including property subtree (sort/filter/group/color etc.).",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        view_ids: z
+          .array(z.string().min(1))
+          .optional()
+          .describe("Optional filter: restrict response to these view IDs"),
+        offset: z.number().int().nonnegative().optional().describe("Pagination offset; default 0"),
+        limit: z
+          .number()
+          .int()
+          .min(0)
+          .max(1000)
+          .optional()
+          .describe(
+            "Page size 0..1000. When 0/omitted WeCom returns min(total, 1000).",
+          ),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.getViews({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        ...(args.view_ids !== undefined && { view_ids: args.view_ids }),
+        ...(args.offset !== undefined && { offset: args.offset }),
+        ...(args.limit !== undefined && { limit: args.limit }),
+      }),
+    ),
+  );
 }

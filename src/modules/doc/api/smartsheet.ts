@@ -10,6 +10,8 @@ import type {
   SmartsheetDeleteViewsResponse,
   SmartsheetGetSheetRequest,
   SmartsheetGetSheetResponse,
+  SmartsheetGetViewsRequest,
+  SmartsheetGetViewsResponse,
   SmartsheetUpdateSheetRequest,
   SmartsheetUpdateSheetResponse,
   SmartsheetUpdateViewRequest,
@@ -24,7 +26,8 @@ export interface SmartsheetApi {
   addView(params: SmartsheetAddViewRequest): Promise<SmartsheetAddViewResponse>;
   deleteViews(params: SmartsheetDeleteViewsRequest): Promise<SmartsheetDeleteViewsResponse>;
   updateView(params: SmartsheetUpdateViewRequest): Promise<SmartsheetUpdateViewResponse>;
-  // T-E.19..36 (18 more smartsheet methods) will add here.
+  getViews(params: SmartsheetGetViewsRequest): Promise<SmartsheetGetViewsResponse>;
+  // T-E.20..36 (17 more smartsheet methods) will add here.
 }
 
 export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
@@ -43,5 +46,7 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
       client.post<SmartsheetDeleteViewsResponse>("smartsheet/delete_views", params),
     updateView: (params) =>
       client.post<SmartsheetUpdateViewResponse>("smartsheet/update_view", params),
+    getViews: (params) =>
+      client.post<SmartsheetGetViewsResponse>("smartsheet/get_views", params),
   };
 }
