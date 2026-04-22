@@ -34,22 +34,25 @@
 - 工厂函数：`create<Name>`，注册函数：`register<Module>`
 - 详见 [specs.md §3](docs/specs.md#§3-conventions)
 
-## 目录结构（目标态）
+## 目录结构
 ```
 src/
   index.ts, config.ts, errors.ts
-  auth/token-manager.ts
-  api/client.ts, types.ts
+  auth/     — token-manager.ts
+  api/      — client.ts, types.ts
+  schemas/  — approval, auth, common, doc, drive, form, smartsheet (共享 zod)
+  util/     — batch, http, pagination, privacy, time, validators
   modules/
     contact/   — 3 tools（readOnly）
     approval/  — 6 tools
     drive/     — 21 tools + 3 resources + 3 prompts
-    doc/       — 45 tools
+    doc/       — 45 tools（management/content/smartsheet/form/permission/image）
 tests/
-  unit/        — schema 验证、fetch mock
-  integration/ — 真实 WeCom API 调用
+  unit/        — schema 验证、fetch mock（1244 tests）
+  integration/ — 真实 WeCom API 调用（手动 + 凭据）
 ```
 - 每模块结构：`api/`（类型+API函数）、`tools/`（MCP注册）、`register.ts`（入口）
+- 共享 schema/util 跨模块复用，模块间仍不互相 import
 - 详见 [specs.md §2.2](docs/specs.md#§22-directory-structure)
 
 ## 常用命令
@@ -66,7 +69,8 @@ tests/
 | Contact | `/cgi-bin` | 3 | Done |
 | Approval | `/cgi-bin/oa` | 6 | Done |
 | Drive | `/cgi-bin/wedrive` | 21 | Done |
-| Doc | `/cgi-bin/wedoc` | 45 | New |
+| Doc | `/cgi-bin/wedoc` | 45 | Done |
+| **合计** | | **75** | |
 
 - 各模块完整工具列表和接口定义见 [specs.md §4](docs/specs.md#§4-module-specifications)
 - 测试策略见 [specs.md §5](docs/specs.md#§5-testing-strategy)
