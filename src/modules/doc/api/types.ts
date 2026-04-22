@@ -954,5 +954,26 @@ export interface DocGetPermissionResponse extends WeComBaseResponse {
   co_auth_list: DocDeptAuthReadEntry[];
 }
 
-// Per-tool request/response shapes for T-E.43..T-E.46 will be added as each
+// ============================================================================
+// doc_set_join_rule (T-E.43) — spec §4.4 lines 5878-5926
+// PATCH semantics (all access_rule fields optional); co_auth_list gated
+// behind update_co_auth_list flag. Handler enforces two coupling constraints.
+// ============================================================================
+
+export interface DocSetJoinRuleRequest {
+  docid: string;
+  enable_corp_internal?: boolean;
+  corp_internal_auth?: DocCorpAuth;
+  enable_corp_external?: boolean;
+  corp_external_auth?: DocCorpAuth;
+  corp_internal_approve_only_by_admin?: boolean;
+  corp_external_approve_only_by_admin?: boolean;
+  ban_share_external?: boolean;
+  update_co_auth_list?: boolean;
+  co_auth_list?: DocDeptAuthReadEntry[];
+}
+
+export type DocSetJoinRuleResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.44..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
