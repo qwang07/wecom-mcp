@@ -984,9 +984,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: per-subdomain lifecycle tests with create → exercise → cleanup
 - **Verify**: all against live WeCom; fixtures captured for unit tests
 
-### T-E.48 — [~] audit: content_priv endpoint paths align with spec
+### T-E.48 — [x] audit: content_priv endpoint paths align with spec
 
-- **Status**: in_progress
+- **Status**: completed
 - **Kind**: audit
 - **Spec anchors**: §4.4 lines 3707-3711 (content_priv endpoint table)
 - **Supersedes**: T-E.32, T-E.33, T-E.35

@@ -164,12 +164,12 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
       ),
     contentPrivGet: (params) =>
       client.post<SmartsheetContentPrivGetResponse>(
-        "smartsheet/content_priv/get",
+        "smartsheet/content_priv/get_sheet_priv",
         params,
       ),
     contentPrivUpdate: (params) =>
       client.post<SmartsheetContentPrivUpdateResponse>(
-        "smartsheet/content_priv/update",
+        "smartsheet/content_priv/update_sheet_priv",
         params,
       ),
     contentPrivCreateRule: (params) =>
@@ -179,7 +179,7 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
       ),
     contentPrivUpdateRuleMembers: (params) =>
       client.post<SmartsheetContentPrivUpdateRuleMembersResponse>(
-        "smartsheet/content_priv/update_rule_members",
+        "smartsheet/content_priv/mod_rule_member",
         params,
       ),
     contentPrivDeleteRule: (params) =>
