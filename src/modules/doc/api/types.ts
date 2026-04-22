@@ -682,5 +682,18 @@ export interface SmartsheetContentPrivUpdateRequest {
 
 export type SmartsheetContentPrivUpdateResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.34..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_content_priv_create_rule (T-E.34) — bootstrap empty extra rule
+// ============================================================================
+
+export interface SmartsheetContentPrivCreateRuleRequest {
+  docid: string;
+  name: string;
+}
+
+export interface SmartsheetContentPrivCreateRuleResponse extends WeComBaseResponse {
+  rule_id: number;
+}
+
+// Per-tool request/response shapes for T-E.35..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

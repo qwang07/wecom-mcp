@@ -751,4 +751,22 @@ export function registerSmartsheetTools(
       });
     }),
   );
+
+  server.registerTool(
+    "doc_smartsheet_content_priv_create_rule",
+    {
+      description:
+        "Create a new EMPTY extra-permission rule on a WeCom smartsheet. Returns the assigned rule_id — persist it for downstream content_priv_update (configure permissions) and content_priv_update_rule_members (assign members) calls. name MUST be unique within the smartsheet. Server-wide cap: <=20 extra rules per smartsheet. Typical workflow: create_rule -> content_priv_update(type=2, rule_id, priv_list) -> content_priv_update_rule_members(add_member_range).",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        name: z.string().min(1).describe("Rule display name (must be unique within smartsheet)"),
+      },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.contentPrivCreateRule({
+        docid: args.docid,
+        name: args.name,
+      }),
+    ),
+  );
 }
