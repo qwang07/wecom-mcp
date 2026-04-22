@@ -1033,9 +1033,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: update directory section, tool counts (3 / 6 / 21 / 45 = 75), commands, schema/util file listing
 - **Verify**: CLAUDE.md links resolve; counts match spec §1
 
-### T-F.3 — [ ] Update .env.example with test variables
+### T-F.3 — [x] Update .env.example with test variables
 
-- **Status**: pending
+- **Status**: completed
 - **Files**: `.env.example`
 - **Change**: add `TEST_USERID`, `TEST_DEPARTMENT_ID`, `TEST_APPROVAL_TEMPLATE_ID` alongside existing runtime vars
 - **Verify**: integration test suite reads all vars without "missing" errors
