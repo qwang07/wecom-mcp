@@ -593,4 +593,28 @@ export function registerSmartsheetTools(
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_smartsheet_delete_field_groups",
+    {
+      description:
+        "Delete one or more WeCom smartsheet field groups (plural endpoint). MEMBER FIELDS ARE NOT DELETED — they survive as ungrouped fields with all data preserved. To delete the fields themselves, use doc_smartsheet_delete_fields.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        field_group_ids: z
+          .array(z.string().min(1))
+          .min(1)
+          .describe("One or more field group IDs to delete (min 1)"),
+      },
+      annotations: { destructiveHint: true },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.deleteFieldGroups({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        field_group_ids: args.field_group_ids,
+      }),
+    ),
+  );
 }
