@@ -830,9 +830,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: filter by `view_id` / `field_ids` / `field_titles`; pagination WITHOUT has_more/next (compute via `offset + length < total`)
 - **Verify**: U1-U7 + G1-G3 adapted
 
-### T-E.24 — [ ] doc_smartsheet_add_records
+### T-E.24 — [~] doc_smartsheet_add_records
 
-- **Status**: pending
+- **Status**: in_progress
 - **Spec anchors**: §4.4 `doc_smartsheet_add_records`
 - **Change**: batch ≤ 500 (`BATCH_LIMITS.recordAdd`) + `chunkBatch`; forbidden field types (CREATED_TIME/MODIFIED_TIME/CREATED_USER/MODIFIED_USER/FORMULA/REFERENCE/WWGROUP/AUTONUMBER); `CellValue` 10 variants; preflight `doc_smartsheet_get_fields`
 - **Verify**: U1-U7 + B1-B3 + F1-F2
