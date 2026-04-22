@@ -5,6 +5,7 @@ import {
   AddFieldSchema,
   AddRecordSchema,
   CellValueKeyTypeSchema,
+  CommonRecordSchema,
   DateRangeViewPropertySchema,
   UpdateFieldSchema,
   ViewTypeSchema,
@@ -436,6 +437,37 @@ export function registerSmartsheetTools(
         docid: args.docid,
         sheet_id: args.sheet_id,
         record_ids: args.record_ids,
+      }),
+    ),
+  );
+
+  server.registerTool(
+    "doc_smartsheet_update_records",
+    {
+      description:
+        "Update cell values in existing records of a WeCom smartsheet sub-sheet. Each UpdateRecord requires record_id + values map; ONLY fields in values are updated — omitted fields retain current value (partial update). PREFLIGHT: doc_smartsheet_get_records for record_ids + doc_smartsheet_get_fields for field_type -> CellValue construction. Forbidden value fields (same as add_records): CREATED_TIME / MODIFIED_TIME / CREATED_USER / MODIFIED_USER / FORMULA / REFERENCE / WWGROUP / AUTONUMBER. key_type (default CELL_VALUE_KEY_TYPE_FIELD_TITLE) applies to request+response. Server soft cap: 500 records per call.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        key_type: CellValueKeyTypeSchema
+          .optional()
+          .describe(
+            "Key basis for values map + response format; default CELL_VALUE_KEY_TYPE_FIELD_TITLE",
+          ),
+        records: z
+          .array(CommonRecordSchema)
+          .min(1)
+          .describe(
+            "UpdateRecord[] — each must include record_id; values carries only the cells to change",
+          ),
+      },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.updateRecords({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        ...(args.key_type !== undefined && { key_type: args.key_type }),
+        records: args.records,
       }),
     ),
   );

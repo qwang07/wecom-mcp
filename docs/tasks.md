@@ -843,9 +843,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: batch ≤ 500; `destructiveHint: true`
 - **Verify**: U1-U7 + B1-B3 + D1
 
-### T-E.26 — [~] doc_smartsheet_update_records
+### T-E.26 — [x] doc_smartsheet_update_records
 
-- **Status**: in_progress
+- **Status**: completed
 - **Change**: batch ≤ 500; partial cell update; same forbidden fields as add
 - **Verify**: U1-U7 + B1-B3
 

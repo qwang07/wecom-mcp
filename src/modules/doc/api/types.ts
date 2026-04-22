@@ -497,5 +497,21 @@ export interface SmartsheetDeleteRecordsRequest {
 
 export type SmartsheetDeleteRecordsResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.26..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_update_records (T-E.26) — UpdateRecord ≡ CommonRecord;
+// partial-update per record (omitted fields retained)
+// ============================================================================
+
+export interface SmartsheetUpdateRecordsRequest {
+  docid: string;
+  sheet_id: string;
+  key_type?: CellValueKeyType;
+  records: CommonRecord[];
+}
+
+export interface SmartsheetUpdateRecordsResponse extends WeComBaseResponse {
+  records: CommonRecord[];
+}
+
+// Per-tool request/response shapes for T-E.27..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
