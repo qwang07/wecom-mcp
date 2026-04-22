@@ -849,9 +849,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: batch ≤ 500; partial cell update; same forbidden fields as add
 - **Verify**: U1-U7 + B1-B3
 
-### T-E.27 — [~] doc_smartsheet_get_records
+### T-E.27 — [x] doc_smartsheet_get_records
 
-- **Status**: in_progress
+- **Status**: completed
 - **Spec anchors**: §4.4 `doc_smartsheet_get_records`
 - **Change**: `filter_spec`/`sort` mutually exclusive refinement; `field_titles`/`field_ids` bound to `key_type`; returns `FullRecord` (richer than CommonRecord); pagination; read-side CellValue adds REFERENCE + AUTONUMBER; CellUserValue read-side has id_type + tmp_external_userid + agentid
 - **Verify**: U1-U7 + C1-C2 (mutual exclusion) + G1-G3 + E1

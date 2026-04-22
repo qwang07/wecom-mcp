@@ -471,4 +471,100 @@ export function registerSmartsheetTools(
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_smartsheet_get_records",
+    {
+      description:
+        "Query records (rows) from a WeCom smartsheet sub-sheet. Optional filters: view_id (visibility scope), record_ids (specific rows), field_titles or field_ids (column-select — must match key_type), sort (multi-field), filter_spec (FilterSpec, reuses ViewProperty shape). Pagination: total/has_more/next + ver. CONSTRAINTS (handler-enforced): sort and filter_spec are mutually exclusive — for filter+sort combos, define a view with both and query via view_id. field_titles requires key_type=CELL_VALUE_KEY_TYPE_FIELD_TITLE (default); field_ids requires key_type=CELL_VALUE_KEY_TYPE_FIELD_ID. Response returns FullRecord[] with create_time/update_time/creator_user_id/modifier_user_id.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        view_id: z.string().optional().describe("Optional: visibility scope"),
+        record_ids: z
+          .array(z.string().min(1))
+          .optional()
+          .describe("Optional: fetch specific records by ID"),
+        key_type: CellValueKeyTypeSchema
+          .optional()
+          .describe(
+            "Key basis for response values + column select; default CELL_VALUE_KEY_TYPE_FIELD_TITLE",
+          ),
+        field_titles: z
+          .array(z.string().min(1))
+          .optional()
+          .describe("Column-select — only when key_type=CELL_VALUE_KEY_TYPE_FIELD_TITLE"),
+        field_ids: z
+          .array(z.string().min(1))
+          .optional()
+          .describe("Column-select — only when key_type=CELL_VALUE_KEY_TYPE_FIELD_ID"),
+        sort: z
+          .array(z.record(z.unknown()))
+          .optional()
+          .describe("RecordSort[] — multi-field sort. MUTUALLY EXCLUSIVE with filter_spec."),
+        offset: z.number().int().nonnegative().optional().describe("Pagination offset; default 0"),
+        // limit=0 is a documented sentinel per spec §4.4 line 4776 meaning
+        // "use server default (returns min(total, 1000))" — distinct from
+        // omitting the field entirely. Both are accepted; spec lists the
+        // valid range as 1..1000 + 0 sentinel.
+        limit: z.number().int().min(0).max(1000).optional().describe(
+          "Page size 0..1000; 0/omit = server default min(total, 1000)",
+        ),
+        ver: z.number().int().nonnegative().optional().describe("Optional version assertion"),
+        filter_spec: z
+          .record(z.unknown())
+          .optional()
+          .describe(
+            "FilterSpec (reuses ViewProperty shape). MUTUALLY EXCLUSIVE with sort.",
+          ),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler(async (args) => {
+      // Cross-field validation deferred to handler instead of zod refinement.
+      // Spec §4.4 line 4806-4807 prescribes `conditionalEnumRefinement` /
+      // `xorRefinement`-style zod refinements, but MCP SDK's
+      // `server.registerTool` accepts `ZodRawShape` (a Record<string, ZodType>)
+      // — NOT a `ZodObject` — so top-level `.superRefine` cannot be attached
+      // at registration time. This is the established project pattern:
+      // doc_rename / doc_create / doc_smartsheet_add_view /
+      // doc_smartsheet_update_view / doc_smartsheet_update_fields all
+      // enforce cross-field constraints in the handler with the same
+      // rationale. Errors flow through wrapToolHandler -> formatMcpError
+      // and surface to the caller as plain text MCP errors.
+      //
+      // Sort vs filter_spec mutex (spec §4.4 line 4791).
+      if (args.sort !== undefined && args.filter_spec !== undefined) {
+        throw new Error(
+          "sort and filter_spec are mutually exclusive (use a view with both for combined filter+sort)",
+        );
+      }
+      // Column-select must match key_type (spec §4.4 line 4796-4799).
+      const isIdMode = args.key_type === "CELL_VALUE_KEY_TYPE_FIELD_ID";
+      if (args.field_titles !== undefined && isIdMode) {
+        throw new Error(
+          "field_titles requires key_type=CELL_VALUE_KEY_TYPE_FIELD_TITLE (default); use field_ids when key_type=CELL_VALUE_KEY_TYPE_FIELD_ID",
+        );
+      }
+      if (args.field_ids !== undefined && !isIdMode) {
+        throw new Error(
+          "field_ids requires key_type=CELL_VALUE_KEY_TYPE_FIELD_ID; use field_titles when key_type=CELL_VALUE_KEY_TYPE_FIELD_TITLE (default)",
+        );
+      }
+      return smartsheetApi.getRecords({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        ...(args.view_id !== undefined && { view_id: args.view_id }),
+        ...(args.record_ids !== undefined && { record_ids: args.record_ids }),
+        ...(args.key_type !== undefined && { key_type: args.key_type }),
+        ...(args.field_titles !== undefined && { field_titles: args.field_titles }),
+        ...(args.field_ids !== undefined && { field_ids: args.field_ids }),
+        ...(args.sort !== undefined && { sort: args.sort }),
+        ...(args.offset !== undefined && { offset: args.offset }),
+        ...(args.limit !== undefined && { limit: args.limit }),
+        ...(args.ver !== undefined && { ver: args.ver }),
+        ...(args.filter_spec !== undefined && { filter_spec: args.filter_spec }),
+      });
+    }),
+  );
 }

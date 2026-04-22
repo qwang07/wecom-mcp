@@ -1,0 +1,26 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "total": 2,
+  "has_more": false,
+  "next": 0,
+  "ver": 12,
+  "records": [
+    {
+      "record_id": "rec_001",
+      "values": { "Task": [{ "type": "text", "text": "Build" }] },
+      "create_time": "1730476800000",
+      "update_time": "1730563200000",
+      "creator_user_id": "u-alice",
+      "modifier_user_id": "u-bob"
+    },
+    {
+      "record_id": "rec_002",
+      "values": { "Task": [{ "type": "text", "text": "Deploy" }] },
+      "create_time": "1730476801000",
+      "update_time": "1730563201000",
+      "creator_user_id": "u-bob",
+      "modifier_user_id": "u-bob"
+    }
+  ]
+}

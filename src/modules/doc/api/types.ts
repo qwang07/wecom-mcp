@@ -513,5 +513,49 @@ export interface SmartsheetUpdateRecordsResponse extends WeComBaseResponse {
   records: CommonRecord[];
 }
 
-// Per-tool request/response shapes for T-E.27..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_get_records (T-E.27) — rich query: sort/filter_spec mutex;
+// column-select bound to key_type; FullRecord response with timestamps.
+// sort/filter_spec/RecordSort/FilterSpec subtrees are passthrough at MCP
+// layer (nested ViewProperty shapes opaque per spec).
+// ============================================================================
+
+// FullRecord — read-side row shape with metadata. Distinct from CommonRecord
+// (write-side returns) by adding create_time/update_time/creator_user_id/
+// modifier_user_id. WeCom may add additional read-only metadata fields
+// (e.g. last_modify_time per future spec versions); consumers should treat
+// the type as forward-compat at the value level — the surface here lists
+// the documented spec §4.4 line 4786 fields explicitly so type narrowing
+// works for callers without losing inference.
+export interface FullRecord extends CommonRecord {
+  create_time?: string;
+  update_time?: string;
+  creator_user_id?: string;
+  modifier_user_id?: string;
+}
+
+export interface SmartsheetGetRecordsRequest {
+  docid: string;
+  sheet_id: string;
+  view_id?: string;
+  record_ids?: string[];
+  key_type?: CellValueKeyType;
+  field_titles?: string[];
+  field_ids?: string[];
+  sort?: Record<string, unknown>[];
+  offset?: number;
+  limit?: number;
+  ver?: number;
+  filter_spec?: Record<string, unknown>;
+}
+
+export interface SmartsheetGetRecordsResponse extends WeComBaseResponse {
+  total: number;
+  has_more: boolean;
+  next: number;
+  records: FullRecord[];
+  ver: number;
+}
+
+// Per-tool request/response shapes for T-E.28..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
