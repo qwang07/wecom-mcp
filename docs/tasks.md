@@ -824,9 +824,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: field_type immutable; at least one of field_title/property must change
 - **Verify**: U1-U7 + C1-C2
 
-### T-E.23 — [ ] doc_smartsheet_get_fields
+### T-E.23 — [~] doc_smartsheet_get_fields
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: filter by `view_id` / `field_ids` / `field_titles`; pagination WITHOUT has_more/next (compute via `offset + length < total`)
 - **Verify**: U1-U7 + G1-G3 adapted
 
