@@ -80,6 +80,7 @@ export function stubDocPermissionApi(
   return {
     getPermission: unmocked as DocPermissionApi["getPermission"],
     setJoinRule: unmocked as DocPermissionApi["setJoinRule"],
+    setMember: unmocked as DocPermissionApi["setMember"],
     ...overrides,
   };
 }

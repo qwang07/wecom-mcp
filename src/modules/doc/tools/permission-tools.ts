@@ -1,8 +1,10 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { wrapToolHandler } from "../../../errors";
+import { BATCH_LIMITS } from "../../../util/batch";
+import { xorRefinement } from "../../../util/validators";
 import type { DocPermissionApi } from "../api/permission";
-import type { DocSetJoinRuleRequest } from "../api/types";
+import type { DocSetJoinRuleRequest, DocSetMemberRequest } from "../api/types";
 
 const DocCorpAuth = z.union([z.literal(1), z.literal(2)]);
 
@@ -11,6 +13,27 @@ const DeptAuthEntry = z.object({
   departmentid: z.number().int().nonnegative(),
   auth: DocCorpAuth,
 });
+
+const DocAuth = z.union([z.literal(1), z.literal(2), z.literal(7)]);
+
+// Upsert entry — type:1 (member), XOR userid / tmp_external_userid, requires auth
+const MemberUpdateEntry = z
+  .object({
+    type: z.literal(1),
+    userid: z.string().min(1).optional(),
+    tmp_external_userid: z.string().min(1).optional(),
+    auth: DocAuth,
+  })
+  .superRefine(xorRefinement(["userid", "tmp_external_userid"]));
+
+// Delete entry — type:1, XOR userid / tmp_external_userid, NO auth field
+const MemberDeleteEntry = z
+  .object({
+    type: z.literal(1),
+    userid: z.string().min(1).optional(),
+    tmp_external_userid: z.string().min(1).optional(),
+  })
+  .superRefine(xorRefinement(["userid", "tmp_external_userid"]));
 
 export function registerDocPermissionTools(
   server: McpServer,
@@ -136,5 +159,53 @@ export function registerDocPermissionTools(
     }),
   );
 
-  // T-E.44..45: doc_set_member / doc_set_security.
+  server.registerTool(
+    "doc_set_member",
+    {
+      description:
+        "Add, update, or remove member-level permissions on a WeCom document. Two independent batch lists: `update_file_member_list` upserts entries (adds new, updates auth on existing — auth required per entry); `del_file_member_list` removes entries (no auth field). Per-entry rules: type MUST be 1 (members only — departments go through doc_set_join_rule.co_auth_list); XOR userid ⊕ tmp_external_userid (exactly one populated, combining both or neither is invalid); auth ∈ {1 readonly, 2 read-write, 7 admin} on update entries. BATCH CAP 100 per list — each list enforced at zod level; caller must split larger batches. At least one of the two lists must be non-empty. FIELD-NAME ASYMMETRY: this WRITE endpoint uses `file_member_list` while the READ endpoint (doc_get_permission) uses `doc_member_list`. COMMON FLOW for admin setup: use auth=7 here first to grant admin, then call doc_set_join_rule with approve_only_by_admin=true (admin precondition server-enforced). Only operates on documents created by the calling app.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Document ID (doc/sheet/smartsheet)"),
+        update_file_member_list: z
+          .array(MemberUpdateEntry)
+          .max(BATCH_LIMITS.docMemberUpdate)
+          .optional()
+          .describe(
+            `Upsert entries (≤ ${BATCH_LIMITS.docMemberUpdate}). Each: {type:1, userid XOR tmp_external_userid, auth:1|2|7}`,
+          ),
+        del_file_member_list: z
+          .array(MemberDeleteEntry)
+          .max(BATCH_LIMITS.docMemberUpdate)
+          .optional()
+          .describe(
+            `Delete entries (≤ ${BATCH_LIMITS.docMemberUpdate}). Each: {type:1, userid XOR tmp_external_userid} — NO auth field`,
+          ),
+      },
+    },
+    wrapToolHandler((args) => {
+      const hasUpdate =
+        args.update_file_member_list !== undefined &&
+        args.update_file_member_list.length > 0;
+      const hasDel =
+        args.del_file_member_list !== undefined &&
+        args.del_file_member_list.length > 0;
+      if (!hasUpdate && !hasDel) {
+        throw new Error(
+          "At least one of update_file_member_list or del_file_member_list must be non-empty",
+        );
+      }
+      const body: DocSetMemberRequest = {
+        docid: args.docid,
+        ...(args.update_file_member_list !== undefined && {
+          update_file_member_list: args.update_file_member_list,
+        }),
+        ...(args.del_file_member_list !== undefined && {
+          del_file_member_list: args.del_file_member_list,
+        }),
+      };
+      return permissionApi.setMember(body);
+    }),
+  );
+
+  // T-E.45: doc_set_security.
 }

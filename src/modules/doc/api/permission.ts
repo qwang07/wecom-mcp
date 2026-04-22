@@ -4,6 +4,8 @@ import type {
   DocGetPermissionResponse,
   DocSetJoinRuleRequest,
   DocSetJoinRuleResponse,
+  DocSetMemberRequest,
+  DocSetMemberResponse,
 } from "./types";
 
 export interface DocPermissionApi {
@@ -13,7 +15,8 @@ export interface DocPermissionApi {
   setJoinRule(
     params: DocSetJoinRuleRequest,
   ): Promise<DocSetJoinRuleResponse>;
-  // T-E.44..45: setMember / setSecurity.
+  setMember(params: DocSetMemberRequest): Promise<DocSetMemberResponse>;
+  // T-E.45: setSecurity.
 }
 
 export function createDocPermissionApi(client: ApiClient): DocPermissionApi {
@@ -22,5 +25,7 @@ export function createDocPermissionApi(client: ApiClient): DocPermissionApi {
       client.post<DocGetPermissionResponse>("doc_get_auth", params),
     setJoinRule: (params) =>
       client.post<DocSetJoinRuleResponse>("mod_doc_join_rule", params),
+    setMember: (params) =>
+      client.post<DocSetMemberResponse>("mod_doc_member", params),
   };
 }

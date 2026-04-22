@@ -975,5 +975,20 @@ export interface DocSetJoinRuleRequest {
 
 export type DocSetJoinRuleResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.44..T-E.46 will be added as each
+// ============================================================================
+// doc_set_member (T-E.44) — spec §4.4 lines 5932-5981
+// Batch add/del (each ≤ 100 = BATCH_LIMITS.docMemberUpdate). Per-entry XOR
+// (userid / tmp_external_userid). Field name asymmetry: WRITE uses
+// `file_member_list`, READ uses `doc_member_list`.
+// ============================================================================
+
+export interface DocSetMemberRequest {
+  docid: string;
+  update_file_member_list?: DocMemberUpdateEntry[];
+  del_file_member_list?: DocMemberDeleteEntry[];
+}
+
+export type DocSetMemberResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.45..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
