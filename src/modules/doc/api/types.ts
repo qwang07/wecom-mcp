@@ -668,5 +668,19 @@ export interface SmartsheetContentPrivGetResponse extends WeComBaseResponse {
   rule_list: ContentRule[];
 }
 
-// Per-tool request/response shapes for T-E.33..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_content_priv_update (T-E.33) — set per-sheet privilege config
+// ============================================================================
+
+export interface SmartsheetContentPrivUpdateRequest {
+  docid: string;
+  type: ContentRuleType;
+  rule_id?: number;
+  name?: string;
+  priv_list?: Record<string, unknown>[];
+}
+
+export type SmartsheetContentPrivUpdateResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.34..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

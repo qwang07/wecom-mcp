@@ -705,4 +705,50 @@ export function registerSmartsheetTools(
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_smartsheet_content_priv_update",
+    {
+      description:
+        "Set per-sheet privilege configuration on a WeCom smartsheet content-permission rule. type=1 targets the all-member rule (rule_id MUST be omitted); type=2 targets an extra rule (rule_id REQUIRED). name optional rename for type=2 only. priv_list[] carries SheetContentPriv subtrees (passthrough at MCP layer; nested shape rules: type=1 requires field_priv.field_default_rule, type=2 forbids it; record_priv required when priv=2/3 — WeCom validates server-side). Use priv_list[].clear=true to reset a sheet's rule to defaults. Record-condition field_id can be the literal 'CREATED_USER' for record-creator match. To modify roster of a type=2 rule, use doc_smartsheet_content_priv_update_rule_members instead.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        type: ContentRuleTypeSchema.describe(
+          "1 = all-member rule (rule_id forbidden); 2 = extra rule (rule_id required)",
+        ),
+        rule_id: z
+          .number()
+          .int()
+          .nonnegative()
+          .optional()
+          .describe("Required when type=2; forbidden when type=1"),
+        name: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Rename an extra rule (type=2 only); ignored when type=1"),
+        priv_list: z
+          .array(z.record(z.unknown()))
+          .optional()
+          .describe(
+            "SheetContentPriv[] — per-sheet privilege configs; passthrough (server validates type-vs-shape rules)",
+          ),
+      },
+    },
+    wrapToolHandler(async (args) => {
+      if (args.type === 2 && args.rule_id === undefined) {
+        throw new Error("rule_id is required when type=2 (extra rule)");
+      }
+      if (args.type === 1 && args.rule_id !== undefined) {
+        throw new Error("rule_id must be omitted when type=1 (all-member rule)");
+      }
+      return smartsheetApi.contentPrivUpdate({
+        docid: args.docid,
+        type: args.type,
+        ...(args.rule_id !== undefined && { rule_id: args.rule_id }),
+        ...(args.name !== undefined && { name: args.name }),
+        ...(args.priv_list !== undefined && { priv_list: args.priv_list }),
+      });
+    }),
+  );
 }
