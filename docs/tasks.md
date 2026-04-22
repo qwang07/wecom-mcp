@@ -762,9 +762,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Spec anchors**: §4.4 `doc_smartsheet_add_sheet`
 - **Verify**: U1-U7
 
-### T-E.13 — [ ] doc_smartsheet_delete_sheet
+### T-E.13 — [~] doc_smartsheet_delete_sheet
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: `destructiveHint: true`; cascades
 - **Verify**: U1-U7 + D1
 
