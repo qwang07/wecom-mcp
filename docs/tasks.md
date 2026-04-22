@@ -952,9 +952,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `docid` only (no formid); Doc-side permission types (distinct from Drive's)
 - **Verify**: U1-U7
 
-### T-E.43 — [ ] doc_set_join_rule
+### T-E.43 — [~] doc_set_join_rule
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: PATCH semantics; coupling refinements; admin precondition; `update_co_auth_list` flag semantics
 - **Verify**: U1-U7 + C1-C2
 
