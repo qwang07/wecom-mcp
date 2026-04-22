@@ -1055,9 +1055,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: add `bun test --coverage` script; validate ≥ 80% line coverage
 - **Verify**: coverage report ≥ 80%
 
-### T-F.6 — [ ] Final CLAUDE.md cross-check
+### T-F.6 — [~] Final CLAUDE.md cross-check
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `CLAUDE.md` + `docs/specs.md` + `docs/tasks.md`
 - **Change**: verify all three documents agree on tool counts, module layout, convention rules
 - **Verify**: manual diff / spec-reviewer agent pass
