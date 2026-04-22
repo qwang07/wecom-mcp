@@ -23,7 +23,7 @@ Four modules, ~75 tools total, single server process:
 
 - **Pure functional** — Factory functions, dependency injection, composition. No classes except `WeComApiError`.
 - **Module isolation** — Modules never import from each other. Shared infrastructure is `src/auth/` and `src/api/client.ts` only.
-- **Zero state** — MCP server holds no persistent state. Token caching is the sole in-memory state. LLM queries fresh data each invocation.
+- **Near-zero state** — MCP server holds no persistent state except where a WeCom API gap makes a stateless design impossible. Documented exception: `src/modules/approval/cache.ts` persists a `{template_id, name}` registry at `~/.wecom-mcp/<corp_id>/approval-templates.json` because WeCom has no `list_templates` endpoint (see §4.2 Approval → Resources). No other module adds persistent state. Token caching remains the only in-memory state.
 - **Type safety** — TypeScript strict mode, zod schemas for all tool inputs, no `any` escapes.
 - **WeCom API fidelity** — Parameter names match WeCom API docs exactly (snake_case). Response types extend `WeComBaseResponse`.
 - **Single deployment** — All ~75 tools registered in one server process. No module toggle or multi-process split.
@@ -948,6 +948,30 @@ interface ContactGetUserResponse extends WeComBaseResponse {
 | `approval_update_template` | `approval/update_template` | Update an existing approval template | — |
 
 **Tool UX note**: `approval_apply_event` description must state: "Call `approval_get_template` first to understand the template structure before constructing `apply_data.contents`."
+
+#### Resources (2)
+
+WeCom has no `list_templates` API — once a template is created via `approval_create_template`, the template_id is only visible in the current conversation context. To let LLMs enumerate and re-target templates across sessions, the approval module exposes MCP Resources backed by a local JSON cache.
+
+| Resource URI | List support | Description |
+|--------------|--------------|-------------|
+| `wecom-approval://templates` | ✓ (listable) | Full list of cached templates — `{template_id, name, created_at, last_fetched_at}[]` |
+| `wecom-approval://templates/{template_id}` | ✗ (template URI) | Single template's cached metadata + full definition (if `approval_get_template` has ever been called for it) |
+
+**Cache location**: `~/.wecom-mcp/<corp_id>/approval-templates.json`
+
+- Per-corp isolation — different tenants do NOT share cache.
+- Auto-created on first write. Missing file = empty cache (not an error).
+- Contents: one JSON object keyed by `template_id`, with `name`, `created_at`, `last_fetched_at`, optional `definition` (the full `approval_get_template` response), optional `name_from_api` (latest server-side name).
+
+**Write-through triggers** (all update cache on successful API response):
+- `approval_create_template` — inserts new entry with `template_id`, `name` (from the request's `template_name[0].text`), `created_at = now`.
+- `approval_update_template` — refreshes `name` and `last_fetched_at`; merges into existing entry.
+- `approval_get_template` — upserts entry; sets `definition` to the response and `last_fetched_at = now`. Entries created via this path (never seen via create/update) have no `created_at` — only `last_fetched_at`.
+
+**Stateless principle — documented exception**: the core project philosophy (`§1 Design Philosophy`) states "MCP server holds no persistent state; token caching is the sole in-memory state." The approval template registry is a documented exception. Rationale: WeCom's absence of a list_templates endpoint is a genuine gap that no stateless design can bridge. Storing just `{template_id, name}` pairs (≤ a few hundred per corp in practice) in a local JSON is the minimum viable persistence, using MCP's own Resources primitive rather than inventing ad-hoc file schemes. No other module adds persistent state.
+
+**Corp ID injection**: the cache path uses the `corp_id` from `loadConfig()`. The cache factory receives it via DI (`createTemplateCache({ corpId, cacheDir })`), not via environment lookup inside the module. Tests pass a temp directory.
 
 #### Shared Types
 

@@ -16,6 +16,7 @@
 - 禁止 `any` 类型逃逸
 - Request/Response 字段名与 WeCom API 完全一致（snake_case）
 - 所有 tool handler 必须用 `wrapToolHandler` 包装
+- Near-zero state：除 token cache 外，仅 approval template registry 一个持久化例外（`~/.wecom-mcp/<corp>/approval-templates.json`），理由见 spec §4.2
 - 提交格式：`type(scope): description`（feat/fix/refactor/test/docs/chore）
 
 ## 命名规则
