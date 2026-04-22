@@ -35,6 +35,7 @@ export function stubContentApi(overrides: Partial<ContentApi> = {}): ContentApi 
 export function stubSmartsheetApi(overrides: Partial<SmartsheetApi> = {}): SmartsheetApi {
   return {
     addSheet: unmocked as SmartsheetApi["addSheet"],
+    deleteSheet: unmocked as SmartsheetApi["deleteSheet"],
     ...overrides,
   };
 }

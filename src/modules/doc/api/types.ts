@@ -249,5 +249,16 @@ export interface SmartsheetAddSheetResponse extends WeComBaseResponse {
   properties: SmartSheetProperties;
 }
 
-// Per-tool request/response shapes for T-E.13..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_delete_sheet (T-E.13) — irreversible, cascades (views/fields/records)
+// ============================================================================
+
+export interface SmartsheetDeleteSheetRequest {
+  docid: string;
+  sheet_id: string;
+}
+
+export type SmartsheetDeleteSheetResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.14..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

@@ -31,4 +31,20 @@ export function registerSmartsheetTools(
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_smartsheet_delete_sheet",
+    {
+      description:
+        "Delete a sub-sheet from a WeCom smartsheet (doc_type=10). IRREVERSIBLE — all views, fields, and records inside the sheet are cascaded and permanently removed.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Sheet tab ID (from add_sheet / get_sheet)"),
+      },
+      annotations: { destructiveHint: true },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.deleteSheet({ docid: args.docid, sheet_id: args.sheet_id }),
+    ),
+  );
 }
