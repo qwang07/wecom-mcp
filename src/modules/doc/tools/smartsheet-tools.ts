@@ -277,4 +277,28 @@ export function registerSmartsheetTools(
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_smartsheet_delete_fields",
+    {
+      description:
+        "Delete one or more field columns from a WeCom smartsheet sub-sheet. IRREVERSIBLE — cascades: all cell data for each deleted field across every record is permanently removed.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        field_ids: z
+          .array(z.string().min(1))
+          .min(1)
+          .describe("One or more field IDs to delete (min 1)"),
+      },
+      annotations: { destructiveHint: true },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.deleteFields({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        field_ids: args.field_ids,
+      }),
+    ),
+  );
 }

@@ -416,5 +416,17 @@ export interface SmartsheetAddFieldsResponse extends WeComBaseResponse {
   fields: SmartSheetField[];
 }
 
-// Per-tool request/response shapes for T-E.21..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_delete_fields (T-E.21) — cascades cell data across all records
+// ============================================================================
+
+export interface SmartsheetDeleteFieldsRequest {
+  docid: string;
+  sheet_id: string;
+  field_ids: string[];
+}
+
+export type SmartsheetDeleteFieldsResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.22..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

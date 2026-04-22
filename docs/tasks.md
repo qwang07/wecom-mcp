@@ -812,9 +812,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: 18 `AddField` discriminated variants per field_type-to-property mapping; 150-field cap; reject `FIELD_TYPE_FORMULA` (read-only)
 - **Verify**: U1-U7; one test per field_type / property mapping
 
-### T-E.21 — [~] doc_smartsheet_delete_fields
+### T-E.21 — [x] doc_smartsheet_delete_fields
 
-- **Status**: in_progress
+- **Status**: completed
 - **Change**: batch; `destructiveHint: true`
 - **Verify**: U1-U7 + D1
 
