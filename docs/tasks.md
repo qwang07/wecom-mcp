@@ -1040,9 +1040,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: add `TEST_USERID`, `TEST_DEPARTMENT_ID`, `TEST_APPROVAL_TEMPLATE_ID` alongside existing runtime vars
 - **Verify**: integration test suite reads all vars without "missing" errors
 
-### T-F.4 — [ ] End-to-end smoke test
+### T-F.4 — [~] End-to-end smoke test
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `tests/integration/smoke.test.ts`
 - **Change**: spin up MCP server, enumerate tools via `server.tools`, assert count = 75 and all expected tool names present
 - **Verify**: `bun run test:integration tests/integration/smoke.test.ts` green
