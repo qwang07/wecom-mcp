@@ -919,9 +919,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: 14 `FormReplyType` variants with 11 `QuestionExtendSetting` variants; 200-question cap; `fill_in_range` required when timed_repeat; `timed_finish` vs `timed_repeat_info` mutually exclusive
 - **Verify**: U1-U7 + C1-C2
 
-### T-E.38 — [ ] doc_modify_form
+### T-E.38 — [~] doc_modify_form
 
-- **Status**: pending
+- **Status**: in_progress
 - **Spec anchors**: §4.4 `doc_modify_form`
 - **Change**: `oper: z.enum([1,2])` with conditional refinement — oper=2 restricts `fill_out_auth` to {0,1}; mark deleted with `status: 2`
 - **Verify**: U1-U7 + C1-C2
