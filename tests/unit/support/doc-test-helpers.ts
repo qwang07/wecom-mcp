@@ -33,7 +33,10 @@ export function stubContentApi(overrides: Partial<ContentApi> = {}): ContentApi 
 }
 
 export function stubSmartsheetApi(overrides: Partial<SmartsheetApi> = {}): SmartsheetApi {
-  return { _client: {} as never, ...overrides };
+  return {
+    addSheet: unmocked as SmartsheetApi["addSheet"],
+    ...overrides,
+  };
 }
 
 export function stubFormApi(overrides: Partial<FormApi> = {}): FormApi {

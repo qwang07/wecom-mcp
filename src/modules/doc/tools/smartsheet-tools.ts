@@ -1,12 +1,34 @@
+import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { wrapToolHandler } from "../../../errors";
 import type { SmartsheetApi } from "../api/smartsheet";
 
-export function registerSmartsheetTools(_server: McpServer, _smartsheetApi: SmartsheetApi): void {
-  // Populated by T-E.12..36 (25 tools):
-  //  - sheet ops: add / delete / update / get (T-E.12..15)
-  //  - view ops: add / delete / update / get (T-E.16..19)
-  //  - field ops: add / delete / update / get (T-E.20..23)
-  //  - record ops: add / delete / update / get (T-E.24..27)
-  //  - field_group ops: add / delete / update / get (T-E.28..31)
-  //  - content_priv: get / update / create_rule / update_rule_members / delete_rule (T-E.32..36)
+export function registerSmartsheetTools(
+  server: McpServer,
+  smartsheetApi: SmartsheetApi,
+): void {
+  // ── Sheet operations (T-E.12..15) ──────────────────────────────────────
+  server.registerTool(
+    "doc_smartsheet_add_sheet",
+    {
+      description:
+        "Add a new (empty) sheet tab to a WeCom smartsheet (doc_type=10). Response returns the generated sheet_id (6-char random ID) — persist it, all downstream smartsheet ops take sheet_id as input. The new sheet has no views, no fields, no records; use doc_smartsheet_add_view / add_fields / add_records to populate it. properties (title/index) are optional — omit for WeCom defaults.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        properties: z
+          .object({
+            title: z.string().optional().describe("Tab title (optional)"),
+            index: z.number().int().nonnegative().optional().describe("Tab position (optional)"),
+          })
+          .optional()
+          .describe("Optional properties; omit to let WeCom assign defaults"),
+      },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.addSheet({
+        docid: args.docid,
+        ...(args.properties !== undefined && { properties: args.properties }),
+      }),
+    ),
+  );
 }

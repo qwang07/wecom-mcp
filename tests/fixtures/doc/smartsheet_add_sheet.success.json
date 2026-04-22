@@ -1,0 +1,9 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "properties": {
+    "sheet_id": "aBc123",
+    "title": "New Tab",
+    "index": 3
+  }
+}

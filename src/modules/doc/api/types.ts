@@ -219,5 +219,35 @@ export interface DocEditSheetResponse extends WeComBaseResponse {
   data?: { responses?: SheetUpdateResponse[] };
 }
 
-// Per-tool request/response shapes for T-E.12..T-E.46 will be added as each
+// ============================================================================
+// Smartsheet shared shapes (T-E.12..T-E.36)
+// SmartSheetProperties is distinct from spreadsheet SheetProperties: no
+// row/column counts, has `index` (tab position) instead since smartsheet
+// uses records + fields not a cell grid. sheet_id is a 6-char random ID
+// generated at add_sheet time; persist it for all downstream smartsheet ops.
+// ============================================================================
+
+export interface SmartSheetProperties {
+  sheet_id: string;
+  title: string;
+  index: number;
+}
+
+// ============================================================================
+// doc_smartsheet_add_sheet (T-E.12)
+// ============================================================================
+
+export interface SmartsheetAddSheetRequest {
+  docid: string;
+  properties?: {
+    title?: string;
+    index?: number;
+  };
+}
+
+export interface SmartsheetAddSheetResponse extends WeComBaseResponse {
+  properties: SmartSheetProperties;
+}
+
+// Per-tool request/response shapes for T-E.13..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
