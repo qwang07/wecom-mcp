@@ -756,9 +756,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 ### SmartSheet (25 tools, grouped): T-E.12 .. T-E.36
 
-### T-E.12 — [ ] doc_smartsheet_add_sheet
+### T-E.12 — [~] doc_smartsheet_add_sheet
 
-- **Status**: pending
+- **Status**: in_progress
 - **Spec anchors**: §4.4 `doc_smartsheet_add_sheet`
 - **Verify**: U1-U7
 
