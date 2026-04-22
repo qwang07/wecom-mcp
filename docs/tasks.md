@@ -984,6 +984,26 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: per-subdomain lifecycle tests with create → exercise → cleanup
 - **Verify**: all against live WeCom; fixtures captured for unit tests
 
+### T-E.48 — [~] audit: content_priv endpoint paths align with spec
+
+- **Status**: in_progress
+- **Kind**: audit
+- **Spec anchors**: §4.4 lines 3707-3711 (content_priv endpoint table)
+- **Supersedes**: T-E.32, T-E.33, T-E.35
+- **Files**: `src/modules/doc/api/smartsheet.ts`
+- **Change**: correct 3 content_priv endpoint paths to match spec table — `get`→`get_sheet_priv`, `update`→`update_sheet_priv`, `update_rule_members`→`mod_rule_member`. Trust spec (pre-written against WeCom official docs); empirical verification deferred to T-E.47 with live credentials. `create_rule` and `delete_rule` already correct — no change.
+- **Verify**: typecheck + 1244 existing tests still green (stubs bypass path); grep confirms 3 corrected paths
+
+### T-E.49 — [~] audit: consolidate Doc auth schemas / remove dead constants
+
+- **Status**: in_progress
+- **Kind**: audit
+- **Spec anchors**: §3 conventions (single-source-of-truth for shared schemas)
+- **Supersedes**: T-E.42, T-E.44, T-E.45
+- **Files**: `src/util/validators.ts`, `tests/unit/util/validators.test.ts`, `src/modules/doc/tools/permission-tools.ts`
+- **Change**: (1) delete `AUTH_ALLOWED_DOC_MEMBER` / `AUTH_ALLOWED_DOC_DEPT` from validators.ts + matching test assertions (dead code — Phase E inlined zod unions instead). (2) In permission-tools.ts, import `DocAuthSchema` / `DocCorpAuthSchema` from `src/schemas/auth.ts` and remove the local inline `DocAuth` / `DocCorpAuth` re-declarations — drops the triple-definition drift risk.
+- **Verify**: all tests green; no behavior change
+
 ---
 
 ## Phase F — Bootstrap, Config & Docs (depends on all modules)
