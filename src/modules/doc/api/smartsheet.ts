@@ -1,5 +1,7 @@
 import type { ApiClient } from "../../../api/client";
 import type {
+  SmartsheetAddFieldsRequest,
+  SmartsheetAddFieldsResponse,
   SmartsheetAddSheetRequest,
   SmartsheetAddSheetResponse,
   SmartsheetAddViewRequest,
@@ -27,7 +29,8 @@ export interface SmartsheetApi {
   deleteViews(params: SmartsheetDeleteViewsRequest): Promise<SmartsheetDeleteViewsResponse>;
   updateView(params: SmartsheetUpdateViewRequest): Promise<SmartsheetUpdateViewResponse>;
   getViews(params: SmartsheetGetViewsRequest): Promise<SmartsheetGetViewsResponse>;
-  // T-E.20..36 (17 more smartsheet methods) will add here.
+  addFields(params: SmartsheetAddFieldsRequest): Promise<SmartsheetAddFieldsResponse>;
+  // T-E.21..36 (16 more smartsheet methods) will add here.
 }
 
 export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
@@ -48,5 +51,7 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
       client.post<SmartsheetUpdateViewResponse>("smartsheet/update_view", params),
     getViews: (params) =>
       client.post<SmartsheetGetViewsResponse>("smartsheet/get_views", params),
+    addFields: (params) =>
+      client.post<SmartsheetAddFieldsResponse>("smartsheet/add_fields", params),
   };
 }

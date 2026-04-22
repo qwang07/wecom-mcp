@@ -805,9 +805,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: pagination (total/has_more/next); responses include `property`
 - **Verify**: U1-U7 + G1-G3
 
-### T-E.20 — [~] doc_smartsheet_add_fields
+### T-E.20 — [x] doc_smartsheet_add_fields
 
-- **Status**: in_progress
+- **Status**: completed
 - **Spec anchors**: §4.4 `doc_smartsheet_add_fields`
 - **Change**: 18 `AddField` discriminated variants per field_type-to-property mapping; 150-field cap; reject `FIELD_TYPE_FORMULA` (read-only)
 - **Verify**: U1-U7; one test per field_type / property mapping

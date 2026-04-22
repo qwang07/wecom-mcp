@@ -1,0 +1,24 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "fields": [
+    { "field_id": "f001", "field_title": "Task", "field_type": "FIELD_TYPE_TEXT" },
+    {
+      "field_id": "f002",
+      "field_title": "Due",
+      "field_type": "FIELD_TYPE_DATE_TIME",
+      "property_date_time": { "format": "DATE_FORMAT_YYYY_MM_DD" }
+    },
+    {
+      "field_id": "f003",
+      "field_title": "Status",
+      "field_type": "FIELD_TYPE_SINGLE_SELECT",
+      "property_single_select": {
+        "options": [
+          { "id": "o1", "text": "Open" },
+          { "id": "o2", "text": "Done" }
+        ]
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { wrapToolHandler } from "../../../errors";
 import {
+  AddFieldSchema,
   DateRangeViewPropertySchema,
   ViewTypeSchema,
 } from "../../../schemas/smartsheet";
@@ -247,6 +248,32 @@ export function registerSmartsheetTools(
         ...(args.view_ids !== undefined && { view_ids: args.view_ids }),
         ...(args.offset !== undefined && { offset: args.offset }),
         ...(args.limit !== undefined && { limit: args.limit }),
+      }),
+    ),
+  );
+
+  // ── Field operations (T-E.20..23) ─────────────────────────────────────
+  server.registerTool(
+    "doc_smartsheet_add_fields",
+    {
+      description:
+        "Add one or more field columns to a WeCom smartsheet sub-sheet. Each AddField requires field_title + field_type. Optional property_* subtree (at most one, matching field_type per spec §4.4 mapping table): e.g. FIELD_TYPE_NUMBER -> property_number, FIELD_TYPE_DATE_TIME -> property_date_time, FIELD_TYPE_SELECT/SINGLE_SELECT -> property_select/single_select with options array. FIELD_TYPE_FORMULA is READ-ONLY and rejected. Server-side cap: 150 fields per sheet (request + existing).",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        fields: z
+          .array(AddFieldSchema)
+          .min(1)
+          .describe(
+            "AddField[] — each has field_title + field_type (+ optional property_*). FIELD_TYPE_FORMULA excluded (read-only).",
+          ),
+      },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.addFields({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        fields: args.fields,
       }),
     ),
   );

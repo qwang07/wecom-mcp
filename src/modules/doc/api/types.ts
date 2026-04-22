@@ -5,7 +5,7 @@ import type {
   SheetUpdateRequest,
   UpdateRequest,
 } from "../../../schemas/doc";
-import type { ViewType } from "../../../schemas/smartsheet";
+import type { AddField, ViewType } from "../../../schemas/smartsheet";
 export type { WeComBaseResponse };
 
 // ============================================================================
@@ -388,5 +388,33 @@ export interface SmartsheetGetViewsResponse extends WeComBaseResponse {
   views: SmartSheetView[];
 }
 
-// Per-tool request/response shapes for T-E.20..T-E.46 will be added as each
+// ============================================================================
+// Smartsheet Field shared shapes (T-E.20..23)
+// Field = field_id + field_title + field_type (+ optional property_* subtree
+// matching field_type per spec §4.4 mapping table). AddField is write-side
+// (no field_id). property_* is passthrough at the MCP layer.
+// ============================================================================
+
+export interface SmartSheetField {
+  field_id: string;
+  field_title: string;
+  field_type: string;
+  [key: `property_${string}`]: unknown;
+}
+
+// ============================================================================
+// doc_smartsheet_add_fields (T-E.20)
+// ============================================================================
+
+export interface SmartsheetAddFieldsRequest {
+  docid: string;
+  sheet_id: string;
+  fields: AddField[];
+}
+
+export interface SmartsheetAddFieldsResponse extends WeComBaseResponse {
+  fields: SmartSheetField[];
+}
+
+// Per-tool request/response shapes for T-E.21..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

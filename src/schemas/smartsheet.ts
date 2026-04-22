@@ -35,6 +35,53 @@ export const FieldTypeSchema = z.enum([
 export type FieldType = z.infer<typeof FieldTypeSchema>;
 
 // ============================================================================
+// Write-side FieldType subset: excludes read-only FIELD_TYPE_FORMULA
+// (spec §4.4 line 4527 "FIELD_TYPE_FORMULA read-only and rejected here")
+// ============================================================================
+
+export const WriteFieldTypeSchema = z.enum([
+  "FIELD_TYPE_TEXT",
+  "FIELD_TYPE_NUMBER",
+  "FIELD_TYPE_CHECKBOX",
+  "FIELD_TYPE_DATE_TIME",
+  "FIELD_TYPE_IMAGE",
+  "FIELD_TYPE_ATTACHMENT",
+  "FIELD_TYPE_USER",
+  "FIELD_TYPE_URL",
+  "FIELD_TYPE_SELECT",
+  "FIELD_TYPE_SINGLE_SELECT",
+  "FIELD_TYPE_CREATED_USER",
+  "FIELD_TYPE_MODIFIED_USER",
+  "FIELD_TYPE_CREATED_TIME",
+  "FIELD_TYPE_MODIFIED_TIME",
+  "FIELD_TYPE_PROGRESS",
+  "FIELD_TYPE_PHONE_NUMBER",
+  "FIELD_TYPE_EMAIL",
+  "FIELD_TYPE_REFERENCE",
+  "FIELD_TYPE_LOCATION",
+  // FIELD_TYPE_FORMULA intentionally excluded (read-only)
+  "FIELD_TYPE_CURRENCY",
+  "FIELD_TYPE_WWGROUP",
+  "FIELD_TYPE_AUTONUMBER",
+  "FIELD_TYPE_PERCENTAGE",
+  "FIELD_TYPE_BARCODE",
+]);
+export type WriteFieldType = z.infer<typeof WriteFieldTypeSchema>;
+
+// Per-type property subtrees are documented in spec §4.4 per-type table
+// (NumberFieldProperty / CheckboxFieldProperty / etc., 18 variants). The MCP
+// layer passes these through as opaque subtrees — WeCom validates shape
+// consistency server-side against the owning field_type. AddField bundles
+// field_title + field_type + zero-or-one property_* subtree.
+export const AddFieldSchema = z
+  .object({
+    field_title: z.string().min(1),
+    field_type: WriteFieldTypeSchema,
+  })
+  .passthrough();
+export type AddField = z.infer<typeof AddFieldSchema>;
+
+// ============================================================================
 // ViewType (5 values, specs.md §4.4 line 4013)
 // ============================================================================
 
