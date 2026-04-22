@@ -932,9 +932,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `FormInfoRead` includes `rule_ctime`/`rule_mtime` + `repeated_id[]`
 - **Verify**: U1-U7
 
-### T-E.40 — [~] doc_get_form_statistic
+### T-E.40 — [x] doc_get_form_statistic
 
-- **Status**: in_progress
+- **Status**: completed
 - **Change**: `req_type` 1|2|3; conditional start_time/end_time (required when req_type=2, day-aligned); pagination
 - **Verify**: U1-U7 + C1-C2 + T1-T2 (day alignment) + G1-G3
 

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { wrapToolHandler } from "../../../errors";
+import { alignToDayEnd, alignToDayStart } from "../../../util/time";
 import type { FormApi } from "../api/form";
 
 export function registerFormTools(server: McpServer, formApi: FormApi): void {
@@ -63,6 +64,83 @@ export function registerFormTools(server: McpServer, formApi: FormApi): void {
         ...(args.form_info !== undefined && { form_info: args.form_info }),
       }),
     ),
+  );
+
+  server.registerTool(
+    "doc_get_form_statistic",
+    {
+      description:
+        "Get a WeCom form's submission statistics. Three operation modes via req_type: 1 = stats only (fill_cnt/fill_user_cnt/unfill_user_cnt); 2 = stats + submit_users[] with answer_id (feeds into doc_get_form_answer) — REQUIRES start_time + end_time (day-aligned Unix seconds in Asia/Shanghai tz; use alignToDayStart/alignToDayEnd — §2.8.6), paginated via cursor; 3 = stats + unfill_users[] — only meaningful when form.fill_out_auth ∈ {1,4}; paginated via cursor. repeated_id required (from doc_get_form_info.repeated_id; for non-repeating forms a single cycle still exists). limit ≤ 10000. Anonymous submissions (form with can_anonymous=true) produce FormSubmitUser entries with NO userid/tmp_external_userid/user_name — only submit_time + answer_id. Pagination: omit cursor on first page; follow response cursor until has_more=false.",
+      inputSchema: {
+        repeated_id: z
+          .string()
+          .min(1)
+          .describe("Cycle ID from doc_get_form_info.repeated_id (required even for non-repeating forms)"),
+        req_type: z
+          .union([z.literal(1), z.literal(2), z.literal(3)])
+          .describe("1 = stats only; 2 = stats + submit_users (needs start/end_time); 3 = stats + unfill_users"),
+        start_time: z
+          .number()
+          .int()
+          .nonnegative()
+          .optional()
+          .describe("Unix seconds, day-aligned (00:00:00 Asia/Shanghai). REQUIRED when req_type=2"),
+        end_time: z
+          .number()
+          .int()
+          .nonnegative()
+          .optional()
+          .describe("Unix seconds, day-aligned (23:59:59 Asia/Shanghai). REQUIRED when req_type=2"),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(10_000)
+          .optional()
+          .describe("Pagination batch size (req_type=2|3); max 10000"),
+        cursor: z
+          .number()
+          .int()
+          .nonnegative()
+          .optional()
+          .describe("Pagination cursor from previous response (req_type=2|3); omit on first page"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) => {
+      if (args.req_type === 2) {
+        if (args.start_time === undefined || args.end_time === undefined) {
+          throw new Error(
+            "start_time and end_time are REQUIRED when req_type=2 (day-aligned Unix seconds)",
+          );
+        }
+        if (args.start_time >= args.end_time) {
+          throw new Error(
+            `start_time must be earlier than end_time (got start_time=${args.start_time}, end_time=${args.end_time})`,
+          );
+        }
+        // Day-alignment check (Asia/Shanghai tz, §2.8.6). start must be 00:00:00
+        // and end must be 23:59:59 of their respective local days.
+        if (alignToDayStart(args.start_time * 1000) !== args.start_time) {
+          throw new Error(
+            `start_time ${args.start_time} is not day-aligned to 00:00:00 Asia/Shanghai — use alignToDayStart`,
+          );
+        }
+        if (alignToDayEnd(args.end_time * 1000) !== args.end_time) {
+          throw new Error(
+            `end_time ${args.end_time} is not day-aligned to 23:59:59 Asia/Shanghai — use alignToDayEnd`,
+          );
+        }
+      }
+      return formApi.getFormStatistic({
+        repeated_id: args.repeated_id,
+        req_type: args.req_type,
+        ...(args.start_time !== undefined && { start_time: args.start_time }),
+        ...(args.end_time !== undefined && { end_time: args.end_time }),
+        ...(args.limit !== undefined && { limit: args.limit }),
+        ...(args.cursor !== undefined && { cursor: args.cursor }),
+      });
+    }),
   );
 
   server.registerTool(

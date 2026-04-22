@@ -68,6 +68,7 @@ export function stubFormApi(overrides: Partial<FormApi> = {}): FormApi {
     createForm: unmocked as FormApi["createForm"],
     modifyForm: unmocked as FormApi["modifyForm"],
     getFormInfo: unmocked as FormApi["getFormInfo"],
+    getFormStatistic: unmocked as FormApi["getFormStatistic"],
     ...overrides,
   };
 }

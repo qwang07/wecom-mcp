@@ -772,5 +772,53 @@ export interface DocGetFormInfoResponse extends WeComBaseResponse {
   form_info: Record<string, unknown>;
 }
 
-// Per-tool request/response shapes for T-E.40..T-E.46 will be added as each
+// ============================================================================
+// doc_get_form_statistic (T-E.40) — submission stats with three req_type modes
+// spec §4.4 lines 5557-5633
+// ============================================================================
+
+export type FormStatReqType = 1 | 2 | 3;
+
+export interface DocGetFormStatisticRequest {
+  repeated_id: string;
+  req_type: FormStatReqType;
+  // Required when req_type=2 (caller aligns via alignToDayStart/End §2.8.6).
+  start_time?: number;
+  end_time?: number;
+  // Pagination (req_type=2|3). limit <= 10_000.
+  limit?: number;
+  cursor?: number;
+}
+
+/**
+ * Submitted-user entry. For anonymous submissions, userid / tmp_external_userid
+ * / user_name are ALL absent — only submit_time + answer_id remain.
+ */
+export interface FormSubmitUser {
+  userid?: string;
+  tmp_external_userid?: string;
+  user_name?: string;
+  submit_time: number;
+  answer_id: number;
+}
+
+export interface FormUnfillUser {
+  userid: string;
+  user_name: string;
+}
+
+export interface DocGetFormStatisticResponse extends WeComBaseResponse {
+  fill_cnt: number;
+  fill_user_cnt: number;
+  unfill_user_cnt: number;
+  // req_type=2 only
+  submit_users?: FormSubmitUser[];
+  // req_type=3 only
+  unfill_users?: FormUnfillUser[];
+  // Pagination — populated only for req_type=2|3
+  has_more?: boolean;
+  cursor?: number;
+}
+
+// Per-tool request/response shapes for T-E.41..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
