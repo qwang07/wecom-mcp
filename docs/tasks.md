@@ -904,9 +904,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: per-rule 50-member cap
 - **Verify**: U1-U7
 
-### T-E.36 — [ ] doc_smartsheet_content_priv_delete_rule
+### T-E.36 — [~] doc_smartsheet_content_priv_delete_rule
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: cannot delete type=1 (all-member); only type=2; `destructiveHint: true`
 - **Verify**: U1-U7 + D1
 
