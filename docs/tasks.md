@@ -958,9 +958,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: PATCH semantics; coupling refinements; admin precondition; `update_co_auth_list` flag semantics
 - **Verify**: U1-U7 + C1-C2
 
-### T-E.44 — [ ] doc_set_member
+### T-E.44 — [~] doc_set_member
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: batch ≤ 100 each for add/del; `xorRefinement(['userid', 'tmp_external_userid'])` per entry; `auth: z.enum([1,2,7])`
 - **Verify**: U1-U7 + B1-B3 + X1-X4 + A1-A3
 
