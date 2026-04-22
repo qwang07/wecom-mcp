@@ -260,5 +260,19 @@ export interface SmartsheetDeleteSheetRequest {
 
 export type SmartsheetDeleteSheetResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.14..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_update_sheet (T-E.14) — only title modifiable here
+// ============================================================================
+
+export interface SmartsheetUpdateSheetRequest {
+  docid: string;
+  properties: {
+    sheet_id: string;
+    title?: string;
+  };
+}
+
+export type SmartsheetUpdateSheetResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.15..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

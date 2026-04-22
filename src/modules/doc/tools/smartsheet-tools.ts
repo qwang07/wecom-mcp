@@ -47,4 +47,30 @@ export function registerSmartsheetTools(
       smartsheetApi.deleteSheet({ docid: args.docid, sheet_id: args.sheet_id }),
     ),
   );
+
+  server.registerTool(
+    "doc_smartsheet_update_sheet",
+    {
+      description:
+        "Update a WeCom smartsheet sub-sheet's properties. Per WeCom's endpoint description, only the `title` field is modifiable here — any other property (e.g. `index`) is NOT updatable through this endpoint. The inputSchema only declares title; extra keys in properties are stripped by zod on parse.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        properties: z
+          .object({
+            sheet_id: z.string().min(1).describe("Target sheet ID (required)"),
+            title: z.string().optional().describe("New title (optional; only modifiable field)"),
+          })
+          .describe("Sheet properties — sheet_id required, title optional"),
+      },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.updateSheet({
+        docid: args.docid,
+        properties: {
+          sheet_id: args.properties.sheet_id,
+          ...(args.properties.title !== undefined && { title: args.properties.title }),
+        },
+      }),
+    ),
+  );
 }

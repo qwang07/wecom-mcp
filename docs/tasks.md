@@ -768,9 +768,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `destructiveHint: true`; cascades
 - **Verify**: U1-U7 + D1
 
-### T-E.14 — [~] doc_smartsheet_update_sheet
+### T-E.14 — [x] doc_smartsheet_update_sheet
 
-- **Status**: in_progress
+- **Status**: completed
 - **Change**: only `title` modifiable
 - **Verify**: U1-U7
 

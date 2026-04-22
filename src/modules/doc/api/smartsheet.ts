@@ -4,12 +4,15 @@ import type {
   SmartsheetAddSheetResponse,
   SmartsheetDeleteSheetRequest,
   SmartsheetDeleteSheetResponse,
+  SmartsheetUpdateSheetRequest,
+  SmartsheetUpdateSheetResponse,
 } from "./types";
 
 export interface SmartsheetApi {
   addSheet(params: SmartsheetAddSheetRequest): Promise<SmartsheetAddSheetResponse>;
   deleteSheet(params: SmartsheetDeleteSheetRequest): Promise<SmartsheetDeleteSheetResponse>;
-  // T-E.14..36 (23 more smartsheet methods) will add here.
+  updateSheet(params: SmartsheetUpdateSheetRequest): Promise<SmartsheetUpdateSheetResponse>;
+  // T-E.15..36 (22 more smartsheet methods) will add here.
 }
 
 export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
@@ -18,5 +21,7 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
       client.post<SmartsheetAddSheetResponse>("smartsheet/add_sheet", params),
     deleteSheet: (params) =>
       client.post<SmartsheetDeleteSheetResponse>("smartsheet/delete_sheet", params),
+    updateSheet: (params) =>
+      client.post<SmartsheetUpdateSheetResponse>("smartsheet/update_sheet", params),
   };
 }
