@@ -799,9 +799,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: PATCH semantics; `ViewColorCondition.id` discriminates create vs update per entry
 - **Verify**: U1-U7
 
-### T-E.19 — [ ] doc_smartsheet_get_views
+### T-E.19 — [~] doc_smartsheet_get_views
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: pagination (total/has_more/next); responses include `property`
 - **Verify**: U1-U7 + G1-G3
 
