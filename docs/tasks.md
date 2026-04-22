@@ -862,9 +862,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: 150 group cap, 150 fields/group cap, exclusive membership
 - **Verify**: U1-U7
 
-### T-E.29 — [ ] doc_smartsheet_delete_field_groups
+### T-E.29 — [~] doc_smartsheet_delete_field_groups
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: batch (plural); members survive ungrouped; `destructiveHint: true`
 - **Verify**: U1-U7 + D1
 
