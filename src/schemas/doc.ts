@@ -182,3 +182,123 @@ export const DocEditRequestsFieldSchema = z
   .array(UpdateRequestSchema)
   .min(1)
   .max(DOC_EDIT_BATCH_LIMIT);
+
+// ============================================================================
+// doc_edit_sheet batch operations (spec §4.4 lines 3502-3652)
+// ============================================================================
+
+export const DOC_EDIT_SHEET_BATCH_LIMIT = 5;
+export const SHEET_UPDATE_RANGE_MAX_ROWS = 1000;
+export const SHEET_UPDATE_RANGE_MAX_COLS = 200;
+export const SHEET_UPDATE_RANGE_MAX_CELLS = 10_000;
+export const SHEET_ADD_SHEET_MAX_COLS = 200;
+export const SHEET_ADD_SHEET_MAX_CELLS = 10_000;
+
+export const SheetDimensionSchema = z.enum(["ROW", "COLUMN"]);
+export type SheetDimension = z.infer<typeof SheetDimensionSchema>;
+
+export const AddSheetRequestSchema = z
+  .object({
+    title: z.string().min(1),
+    row_count: z.number().int().positive(),
+    column_count: z.number().int().positive().max(SHEET_ADD_SHEET_MAX_COLS),
+  })
+  .strict()
+  .superRefine((val, ctx) => {
+    if (val.row_count * val.column_count > SHEET_ADD_SHEET_MAX_CELLS) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `row_count * column_count must be <= ${SHEET_ADD_SHEET_MAX_CELLS} (got ${val.row_count * val.column_count})`,
+        path: [],
+      });
+    }
+  });
+export type AddSheetRequestData = z.infer<typeof AddSheetRequestSchema>;
+
+export const DeleteSheetRequestSchema = z
+  .object({ sheet_id: z.string().min(1) })
+  .strict();
+export type DeleteSheetRequestData = z.infer<typeof DeleteSheetRequestSchema>;
+
+// GridData shape is passthrough — structure mirrors doc_get_sheet_range_data
+// response (shared with UpdateRangeRequest.grid_data per spec §4.4 line 3427).
+// Cell-level validation is deferred to the caller; the tool handler checks
+// aggregate limits (rows <= 1000, cols <= 200, cells <= 10_000) on the
+// grid_data.rows shape via superRefine.
+export const GridDataSchema = z
+  .object({
+    start_row: z.number().int().nonnegative(),
+    start_column: z.number().int().nonnegative(),
+    rows: z.array(z.record(z.unknown())).max(SHEET_UPDATE_RANGE_MAX_ROWS),
+  })
+  .passthrough()
+  .superRefine((val, ctx) => {
+    // Report EVERY oversize row (not just the first) so callers see all
+    // offending row indices in a single parse pass; skip the aggregate cell
+    // tally if any row was oversize (the per-row cap error is actionable
+    // on its own, aggregate would be noise).
+    let anyOversize = false;
+    let totalCells = 0;
+    for (let i = 0; i < val.rows.length; i++) {
+      const row = val.rows[i];
+      const values = (row as { values?: unknown[] } | undefined)?.values;
+      if (!Array.isArray(values)) continue;
+      if (values.length > SHEET_UPDATE_RANGE_MAX_COLS) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `row values length must be <= ${SHEET_UPDATE_RANGE_MAX_COLS} (got ${values.length})`,
+          path: ["rows", i, "values"],
+        });
+        anyOversize = true;
+        continue;
+      }
+      totalCells += values.length;
+    }
+    if (!anyOversize && totalCells > SHEET_UPDATE_RANGE_MAX_CELLS) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `grid_data total cells must be <= ${SHEET_UPDATE_RANGE_MAX_CELLS} (got ${totalCells})`,
+        path: [],
+      });
+    }
+  });
+
+export const UpdateRangeRequestSchema = z
+  .object({
+    sheet_id: z.string().min(1),
+    grid_data: GridDataSchema,
+  })
+  .strict();
+export type UpdateRangeRequestData = z.infer<typeof UpdateRangeRequestSchema>;
+
+export const DeleteDimensionRequestSchema = z
+  .object({
+    sheet_id: z.string().min(1),
+    dimension: SheetDimensionSchema,
+    start_index: z.number().int().positive(),
+    end_index: z.number().int().positive(),
+  })
+  .strict()
+  .superRefine((val, ctx) => {
+    if (val.end_index <= val.start_index) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `end_index must be strictly greater than start_index (half-open [start, end); got start=${val.start_index}, end=${val.end_index})`,
+        path: [],
+      });
+    }
+  });
+export type DeleteDimensionRequestData = z.infer<typeof DeleteDimensionRequestSchema>;
+
+export const SheetUpdateRequestSchema = z.union([
+  z.object({ add_sheet_request: AddSheetRequestSchema }).strict(),
+  z.object({ delete_sheet_request: DeleteSheetRequestSchema }).strict(),
+  z.object({ update_range_request: UpdateRangeRequestSchema }).strict(),
+  z.object({ delete_dimension_request: DeleteDimensionRequestSchema }).strict(),
+]);
+export type SheetUpdateRequest = z.infer<typeof SheetUpdateRequestSchema>;
+
+export const DocEditSheetRequestsFieldSchema = z
+  .array(SheetUpdateRequestSchema)
+  .min(1)
+  .max(DOC_EDIT_SHEET_BATCH_LIMIT);

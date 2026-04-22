@@ -2,6 +2,8 @@ import type { ApiClient } from "../../../api/client";
 import type {
   DocEditContentRequest,
   DocEditContentResponse,
+  DocEditSheetRequest,
+  DocEditSheetResponse,
   DocGetContentRequest,
   DocGetContentResponse,
   DocGetSheetPropertiesRequest,
@@ -19,7 +21,13 @@ export interface ContentApi {
   getSheetRangeData(
     params: DocGetSheetRangeDataRequest,
   ): Promise<DocGetSheetRangeDataResponse>;
-  // T-E.11 edit_sheet will add more methods here.
+  /**
+   * Non-atomic batch — uses `postRaw` so partial-success payload flows through
+   * on errcode !== 0 (spec §4.4 line 3606 "do not collapse to a simple
+   * pass/fail"). Tool handler is responsible for inspecting errcode and
+   * formatting partial_success for the LLM.
+   */
+  editSheet(params: DocEditSheetRequest): Promise<DocEditSheetResponse>;
 }
 
 export function createContentApi(client: ApiClient): ContentApi {
@@ -32,5 +40,7 @@ export function createContentApi(client: ApiClient): ContentApi {
       client.post<DocGetSheetPropertiesResponse>("spreadsheet/get_sheet_properties", params),
     getSheetRangeData: (params) =>
       client.post<DocGetSheetRangeDataResponse>("spreadsheet/get_sheet_range_data", params),
+    editSheet: (params) =>
+      client.postRaw<DocEditSheetResponse>("spreadsheet/batch_update", params),
   };
 }

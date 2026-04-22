@@ -1,5 +1,10 @@
 import type { WeComBaseResponse } from "../../../api/types";
-import type { DocNodeType, DocType, UpdateRequest } from "../../../schemas/doc";
+import type {
+  DocNodeType,
+  DocType,
+  SheetUpdateRequest,
+  UpdateRequest,
+} from "../../../schemas/doc";
 export type { WeComBaseResponse };
 
 // ============================================================================
@@ -193,5 +198,26 @@ export interface DocGetSheetRangeDataResponse extends WeComBaseResponse {
   data: { result: GridData };
 }
 
-// Per-tool request/response shapes for T-E.11..T-E.46 will be added as each
+// ============================================================================
+// doc_edit_sheet (T-E.11) — non-atomic batch (up to 5 operations per call).
+// Partial success semantics: on first failure, execution STOPS but already-
+// applied operations are NOT rolled back. Handler surfaces the parallel
+// data.responses[] (may be shorter than data on error) so LLM can recover.
+// ============================================================================
+
+export interface DocEditSheetRequest {
+  docid: string;
+  requests: SheetUpdateRequest[];
+}
+
+// Each SheetUpdateResponse is oneof, shape depends on the matched request
+// variant. We type it as a passthrough record to keep the type surface small
+// while preserving raw response fields for the LLM.
+export type SheetUpdateResponse = Record<string, unknown>;
+
+export interface DocEditSheetResponse extends WeComBaseResponse {
+  data?: { responses?: SheetUpdateResponse[] };
+}
+
+// Per-tool request/response shapes for T-E.12..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
