@@ -1026,9 +1026,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: rewrite to call `registerContact / registerApproval / registerDrive / registerDoc` in that order; pass shared `tokenManager`
 - **Verify**: MCP server starts; `tools/list` returns all 75 tools
 
-### T-F.2 — [ ] Update CLAUDE.md to reflect final structure
+### T-F.2 — [~] Update CLAUDE.md to reflect final structure
 
-- **Status**: pending
+- **Status**: in_progress
 - **Files**: `CLAUDE.md`
 - **Change**: update directory section, tool counts (3 / 6 / 21 / 45 = 75), commands, schema/util file listing
 - **Verify**: CLAUDE.md links resolve; counts match spec §1
