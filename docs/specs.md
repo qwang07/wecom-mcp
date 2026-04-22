@@ -630,7 +630,7 @@ This keeps the TypeScript type and runtime schema in sync — modifying the sche
 - Info queries use `get_` even when the WeCom endpoint omits it (`drive_get_space_info`, NOT `drive_space_info`).
 - List queries use plural target nouns (`drive_list_files`, NOT `drive_list_file`).
 - `*_setting` operations use `update_` prefix (`drive_update_space_setting`, NOT `drive_space_setting`).
-- Canonical verbs: `create`, `get`, `list`, `update`, `delete`, `add`, `set`, `share`, `dismiss`, `move`, `upload`, `download`, `rename`, `modify`, `apply`.
+- Canonical verbs: `create`, `get`, `list`, `update`, `delete`, `add`, `set`, `share`, `dismiss`, `move`, `upload`, `download`, `rename`, `modify`, `apply`, `edit`.
 
 **Stability**: tool names are part of the public MCP contract. Renames are breaking changes for integrated MCP clients. New tools MUST follow the verb-first shape from the start; DO NOT add entity-first (`drive_space_create`) names even if the underlying WeCom endpoint phrases it that way.
 
