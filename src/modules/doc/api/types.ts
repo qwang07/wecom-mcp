@@ -601,5 +601,22 @@ export interface SmartsheetDeleteFieldGroupsRequest {
 
 export type SmartsheetDeleteFieldGroupsResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.30..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_update_field_group (T-E.30) — singular update; PATCH
+// semantics on name; children is full replacement (not delta) when provided
+// ============================================================================
+
+export interface SmartsheetUpdateFieldGroupRequest {
+  docid: string;
+  sheet_id: string;
+  field_group_id: string;
+  name?: string;
+  children?: FieldGroupMember[];
+}
+
+export interface SmartsheetUpdateFieldGroupResponse extends WeComBaseResponse {
+  field_group: FieldGroup;
+}
+
+// Per-tool request/response shapes for T-E.31..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

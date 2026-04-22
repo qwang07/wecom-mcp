@@ -20,6 +20,8 @@ import type {
   SmartsheetAddFieldGroupResponse,
   SmartsheetDeleteFieldGroupsRequest,
   SmartsheetDeleteFieldGroupsResponse,
+  SmartsheetUpdateFieldGroupRequest,
+  SmartsheetUpdateFieldGroupResponse,
   SmartsheetAddSheetRequest,
   SmartsheetAddSheetResponse,
   SmartsheetAddViewRequest,
@@ -73,7 +75,10 @@ export interface SmartsheetApi {
   deleteFieldGroups(
     params: SmartsheetDeleteFieldGroupsRequest,
   ): Promise<SmartsheetDeleteFieldGroupsResponse>;
-  // T-E.30..36 (7 more smartsheet methods) will add here.
+  updateFieldGroup(
+    params: SmartsheetUpdateFieldGroupRequest,
+  ): Promise<SmartsheetUpdateFieldGroupResponse>;
+  // T-E.31..36 (6 more smartsheet methods) will add here.
 }
 
 export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
@@ -115,6 +120,11 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
     deleteFieldGroups: (params) =>
       client.post<SmartsheetDeleteFieldGroupsResponse>(
         "smartsheet/delete_field_groups",
+        params,
+      ),
+    updateFieldGroup: (params) =>
+      client.post<SmartsheetUpdateFieldGroupResponse>(
+        "smartsheet/update_field_group",
         params,
       ),
   };

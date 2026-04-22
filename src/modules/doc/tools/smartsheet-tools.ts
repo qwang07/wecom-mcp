@@ -617,4 +617,36 @@ export function registerSmartsheetTools(
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_smartsheet_update_field_group",
+    {
+      description:
+        "Update a single WeCom smartsheet field group's name and/or member list. Singular endpoint (cf. plural delete_field_groups). PATCH semantics: at least one of name/children must be provided (handler-enforced); omitting children leaves current members untouched. CHILDREN IS FULL REPLACEMENT (not delta) — fields not in the new list leave the group. Same constraints as add_field_group: name unique within sheet, <=150 fields per group, exclusive membership.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        field_group_id: z.string().min(1).describe("Group to update"),
+        name: z.string().min(1).optional().describe("New group name (must be unique within sheet)"),
+        children: z
+          .array(z.object({ field_id: z.string().min(1) }).strict())
+          .optional()
+          .describe(
+            "FULL REPLACEMENT member list (not delta). Omitting leaves current members untouched.",
+          ),
+      },
+    },
+    wrapToolHandler(async (args) => {
+      if (args.name === undefined && args.children === undefined) {
+        throw new Error("at least one of name or children must be provided (PATCH semantics)");
+      }
+      return smartsheetApi.updateFieldGroup({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        field_group_id: args.field_group_id,
+        ...(args.name !== undefined && { name: args.name }),
+        ...(args.children !== undefined && { children: args.children }),
+      });
+    }),
+  );
 }

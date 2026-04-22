@@ -868,9 +868,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: batch (plural); members survive ungrouped; `destructiveHint: true`
 - **Verify**: U1-U7 + D1
 
-### T-E.30 — [~] doc_smartsheet_update_field_group
+### T-E.30 — [x] doc_smartsheet_update_field_group
 
-- **Status**: in_progress
+- **Status**: completed
 - **Change**: `children` as full replacement (not delta)
 - **Verify**: U1-U7
 
