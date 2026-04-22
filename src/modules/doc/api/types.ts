@@ -1006,5 +1006,22 @@ export interface DocSetSecurityRequest {
 
 export type DocSetSecurityResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.46 will be added as the tool
-// lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
+// ============================================================================
+// doc_upload_image (T-E.46) — spec §4.4 lines 6034-6054
+// Endpoint path `image_upload` (NOT `upload_doc_image`). base64_content is
+// the raw base64 payload WITHOUT any `data:image/...;base64,` URI prefix.
+// Response height/width/size typed as number (WeCom's parameter table claims
+// string but the JSON example shows integers — example is authoritative).
+// ============================================================================
+
+export interface DocUploadImageRequest {
+  docid: string;
+  base64_content: string;
+}
+
+export interface DocUploadImageResponse extends WeComBaseResponse {
+  url: string;
+  height: number;
+  width: number;
+  size: number;
+}

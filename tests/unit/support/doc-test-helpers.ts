@@ -87,7 +87,10 @@ export function stubDocPermissionApi(
 }
 
 export function stubImageApi(overrides: Partial<ImageApi> = {}): ImageApi {
-  return { _client: {} as never, ...overrides };
+  return {
+    uploadImage: unmocked as ImageApi["uploadImage"],
+    ...overrides,
+  };
 }
 
 export {

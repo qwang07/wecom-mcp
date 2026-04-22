@@ -970,9 +970,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: PATCH semantics; endpoint `mod_doc_safty_setting` (typo preserved); `enable_readonly_comment` NOT writable
 - **Verify**: U1-U7 + C1-C2
 
-### T-E.46 — [~] doc_upload_image
+### T-E.46 — [x] doc_upload_image
 
-- **Status**: in_progress
+- **Status**: completed
 - **Spec anchors**: §4.4 `doc_upload_image`
 - **Change**: endpoint `image_upload` (NOT `upload_doc_image`); base64 no data-URI; response fields typed as number despite doc claims
 - **Verify**: U1-U7
