@@ -946,9 +946,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 ### Permission (4 tools): T-E.42 .. T-E.45
 
-### T-E.42 — [ ] doc_get_permission
+### T-E.42 — [~] doc_get_permission
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: `docid` only (no formid); Doc-side permission types (distinct from Drive's)
 - **Verify**: U1-U7
 
