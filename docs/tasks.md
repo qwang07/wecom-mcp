@@ -880,9 +880,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: standard pagination
 - **Verify**: U1-U7 + G1-G3
 
-### T-E.32 — [ ] doc_smartsheet_content_priv_get
+### T-E.32 — [~] doc_smartsheet_content_priv_get
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: `type: z.enum([1, 2])`; when type=2, `rule_id_list` required
 - **Verify**: U1-U7 + C1-C2
 
