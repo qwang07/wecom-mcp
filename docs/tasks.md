@@ -874,9 +874,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `children` as full replacement (not delta)
 - **Verify**: U1-U7
 
-### T-E.31 — [~] doc_smartsheet_get_field_groups
+### T-E.31 — [x] doc_smartsheet_get_field_groups
 
-- **Status**: in_progress
+- **Status**: completed
 - **Change**: standard pagination
 - **Verify**: U1-U7 + G1-G3
 

@@ -53,6 +53,7 @@ export function stubSmartsheetApi(overrides: Partial<SmartsheetApi> = {}): Smart
     addFieldGroup: unmocked as SmartsheetApi["addFieldGroup"],
     deleteFieldGroups: unmocked as SmartsheetApi["deleteFieldGroups"],
     updateFieldGroup: unmocked as SmartsheetApi["updateFieldGroup"],
+    getFieldGroups: unmocked as SmartsheetApi["getFieldGroups"],
     ...overrides,
   };
 }

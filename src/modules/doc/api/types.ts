@@ -618,5 +618,23 @@ export interface SmartsheetUpdateFieldGroupResponse extends WeComBaseResponse {
   field_group: FieldGroup;
 }
 
-// Per-tool request/response shapes for T-E.31..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_get_field_groups (T-E.31) — paginated, no filters
+// ============================================================================
+
+export interface SmartsheetGetFieldGroupsRequest {
+  docid: string;
+  sheet_id: string;
+  offset?: number;
+  limit?: number;
+}
+
+export interface SmartsheetGetFieldGroupsResponse extends WeComBaseResponse {
+  total: number;
+  has_more: boolean;
+  next: number;
+  field_groups: FieldGroup[];
+}
+
+// Per-tool request/response shapes for T-E.32..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

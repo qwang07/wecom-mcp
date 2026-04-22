@@ -1,0 +1,19 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "total": 2,
+  "has_more": false,
+  "next": 0,
+  "field_groups": [
+    {
+      "field_group_id": "fg_001",
+      "name": "Identity",
+      "children": [{ "field_id": "f1" }, { "field_id": "f2" }]
+    },
+    {
+      "field_group_id": "fg_002",
+      "name": "Status",
+      "children": [{ "field_id": "f3" }]
+    }
+  ]
+}

@@ -649,4 +649,32 @@ export function registerSmartsheetTools(
       });
     }),
   );
+
+  server.registerTool(
+    "doc_smartsheet_get_field_groups",
+    {
+      description:
+        "List field groups in a WeCom smartsheet sub-sheet. Paginated (total/has_more/next). No filter options. Returns full FieldGroup[] including children member fields.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        offset: z.number().int().nonnegative().optional().describe("Pagination offset; default 0"),
+        limit: z
+          .number()
+          .int()
+          .positive()
+          .optional()
+          .describe("Page size (positive int; upper bound not documented by WeCom)"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.getFieldGroups({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        ...(args.offset !== undefined && { offset: args.offset }),
+        ...(args.limit !== undefined && { limit: args.limit }),
+      }),
+    ),
+  );
 }
