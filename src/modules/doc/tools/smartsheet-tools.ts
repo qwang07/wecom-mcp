@@ -180,4 +180,38 @@ export function registerSmartsheetTools(
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_smartsheet_update_view",
+    {
+      description:
+        "Update a WeCom smartsheet view — PATCH semantics. Both view_title and property are optional but AT LEAST ONE must be provided. Omitting a top-level property field (sort_spec/filter_spec/group_spec/color_spec) leaves it unchanged; explicit empty to clear (WeCom behavior on empties not fully documented — verify empirically). ViewColorCondition update vs create: include id to update existing, omit to create new.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        view_id: z.string().min(1).describe("View ID to update"),
+        view_title: z.string().optional().describe("New title (optional)"),
+        property: z
+          .record(z.unknown())
+          .optional()
+          .describe(
+            "Partial ViewProperty (sort_spec/filter_spec/group_spec/color_spec/hidden_fields etc.); passthrough shape",
+          ),
+      },
+    },
+    wrapToolHandler(async (args) => {
+      if (args.view_title === undefined && args.property === undefined) {
+        throw new Error(
+          "at least one of view_title or property must be provided (PATCH semantics)",
+        );
+      }
+      return smartsheetApi.updateView({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        view_id: args.view_id,
+        ...(args.view_title !== undefined && { view_title: args.view_title }),
+        ...(args.property !== undefined && { property: args.property }),
+      });
+    }),
+  );
 }

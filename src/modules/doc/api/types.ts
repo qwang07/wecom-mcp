@@ -351,5 +351,23 @@ export interface SmartsheetDeleteViewsRequest {
 
 export type SmartsheetDeleteViewsResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.18..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_update_view (T-E.18) — PATCH semantics; property is opaque
+// passthrough (sort/filter/group/color-config subtrees defined server-side,
+// spec §4.4 ViewProperty intentionally left to WeCom's canonical docs).
+// ============================================================================
+
+export interface SmartsheetUpdateViewRequest {
+  docid: string;
+  sheet_id: string;
+  view_id: string;
+  view_title?: string;
+  property?: Record<string, unknown>;
+}
+
+export interface SmartsheetUpdateViewResponse extends WeComBaseResponse {
+  view: SmartSheetView;
+}
+
+// Per-tool request/response shapes for T-E.19..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
