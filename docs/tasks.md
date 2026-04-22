@@ -964,9 +964,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: batch ≤ 100 each for add/del; `xorRefinement(['userid', 'tmp_external_userid'])` per entry; `auth: z.enum([1,2,7])`
 - **Verify**: U1-U7 + B1-B3 + X1-X4 + A1-A3
 
-### T-E.45 — [ ] doc_set_security
+### T-E.45 — [~] doc_set_security
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: PATCH semantics; endpoint `mod_doc_safty_setting` (typo preserved); `enable_readonly_comment` NOT writable
 - **Verify**: U1-U7 + C1-C2
 
