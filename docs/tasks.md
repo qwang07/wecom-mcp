@@ -591,15 +591,6 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: live smoke test: `contact_list_departments(root)` → `contact_list_users(dept)` → `contact_get_user(TEST_USERID)`
 - **Verify**: against live WeCom, all three calls succeed; no privacy fields present in responses
 
-### T-C.6 — [~] feat: contact_list_user_ids tool (corp-wide user+dept roster)
-
-- **Status**: in_progress
-- **Kind**: feature
-- **Spec anchors**: §4.1 Contact (new tool; endpoint `user/list_id`)
-- **Files**: `docs/specs.md` §4.1, `src/modules/contact/api/types.ts`, `src/modules/contact/api/user.ts`, `src/modules/contact/tools/contact-tools.ts`, `tests/unit/modules/contact/list_user_ids.test.ts`, `tests/integration/smoke.test.ts` (update EXPECTED_TOOLS), `CLAUDE.md` + `docs/specs.md` tool counts (3 → 4)
-- **Change**: WeCom offers `POST /cgi-bin/user/list_id` which returns the full corp userid+department roster (cursor-paginated, limit 1-10000). Our current `user/list` is department-scoped and does NOT recurse despite fetch_child — this gap was discovered during live smoke testing when listUsers(dept=1) returned only the 1 direct user of root. Add `contact_list_user_ids` as a 4th contact tool (readOnlyHint). Request: `{cursor?, limit?}`. Response: `{next_cursor?, dept_user: [{userid, department}]}`. Privacy: userid + dept only, no names/phones/emails, so no privacy stripping needed.
-- **Verify**: U1-U7 + G1-G3 pagination; live smoke against real corp returns actual user roster; all three docs agree tool count = 76.
-
 ---
 
 ## Phase D — Approval Module (6 tools; depends on Phase A)
