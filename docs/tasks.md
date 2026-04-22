@@ -1055,9 +1055,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: add `bun test --coverage` script; validate ≥ 80% line coverage
 - **Verify**: coverage report ≥ 80%
 
-### T-F.6 — [~] Final CLAUDE.md cross-check
+### T-F.6 — [x] Final CLAUDE.md cross-check
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `CLAUDE.md` + `docs/specs.md` + `docs/tasks.md`
 - **Change**: verify all three documents agree on tool counts, module layout, convention rules
 - **Verify**: manual diff / spec-reviewer agent pass
@@ -1072,9 +1072,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 | **B. Drive migration** | 29 (T-B.0 .. T-B.28) | Phase A |
 | **C. Contact** | 6 (T-C.0 .. T-C.5) | Phase A |
 | **D. Approval** | 9 (T-D.0 .. T-D.8) | Phase A |
-| **E. Documents** | 48 (T-E.0 .. T-E.47) | Phase A |
+| **E. Documents** | 51 (T-E.0 .. T-E.47 + T-E.48..T-E.50 cross-cutting audits) | Phase A |
 | **F. Bootstrap** | 6 (T-F.1 .. T-F.6) | Phases B-E |
-| **Total** | **117 tasks** | |
+| **Total** | **120 tasks** | |
 
 Phases B, C, D, E can run in parallel after Phase A completes. Phase F requires all of B-E.
 

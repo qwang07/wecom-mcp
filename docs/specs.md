@@ -16,7 +16,8 @@ Four modules, ~75 tools total, single server process:
 | Contact | 3 | Done |
 | Approval | 6 | Done |
 | Drive | 21 | Done |
-| Documents | 45 | New |
+| Doc | 45 | Done |
+| **Total** | **75** | |
 
 ### Design Philosophy
 
@@ -140,7 +141,7 @@ src/
         image.ts                        # createImageApi(client) → ImageApi
       tools/
         doc-management-tools.ts         # 5 document lifecycle tools
-        doc-content-tools.ts            # 3 content editing tools (get + edit_content + edit_sheet)
+        doc-content-tools.ts            # 5 content tools (get_content + edit_content + get_sheet_properties + get_sheet_range_data + edit_sheet)
         smartsheet-tools.ts             # 25 smartsheet CRUD tools (sheet/view/field/record/field_group/content_priv)
         form-tools.ts                   # 5 form tools
         permission-tools.ts             # 4 permission tools
@@ -639,7 +640,7 @@ This keeps the TypeScript type and runtime schema in sync — modifying the sche
 Canonical tool registration:
 
 ```typescript
-server.registerTool("module_entity_action", {
+server.registerTool("module_verb_target", {
   description: "One-line description of what this tool does",
   inputSchema: {
     param: z.string().describe("Parameter description"),
