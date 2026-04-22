@@ -926,9 +926,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `oper: z.enum([1,2])` with conditional refinement — oper=2 restricts `fill_out_auth` to {0,1}; mark deleted with `status: 2`
 - **Verify**: U1-U7 + C1-C2
 
-### T-E.39 — [ ] doc_get_form_info
+### T-E.39 — [~] doc_get_form_info
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: `FormInfoRead` includes `rule_ctime`/`rule_mtime` + `repeated_id[]`
 - **Verify**: U1-U7
 
