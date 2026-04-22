@@ -64,4 +64,17 @@ export function registerFormTools(server: McpServer, formApi: FormApi): void {
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_get_form_info",
+    {
+      description:
+        "Get a WeCom collection form's full configuration: title/desc/header, questions, settings, and any repetition-cycle IDs (repeated_id[]). Read-side adds: formid, repeated_id (cycle IDs from timed_repeat_info; non-empty when repetition enabled — feed into doc_get_form_answer), and rule_ctime/rule_mtime inside timed_repeat_info. Note read/write asymmetry on fill_out_auth: get returns {0,1,4} but doc_modify_form oper=2 only accepts {0,1}. Response form_info passthrough at MCP layer.",
+      inputSchema: {
+        formid: z.string().min(1).describe("Form ID (from doc_create_form)"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) => formApi.getFormInfo({ formid: args.formid })),
+  );
 }

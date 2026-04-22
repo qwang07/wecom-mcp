@@ -1,0 +1,23 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "form_info": {
+    "formid": "form_001",
+    "form_title": "Survey",
+    "form_question": {
+      "items": [
+        { "question_id": 1, "title": "Q1", "pos": 1, "status": 1, "reply_type": 1, "must_reply": false }
+      ]
+    },
+    "form_setting": {
+      "fill_out_auth": 0,
+      "timed_repeat_info": {
+        "enable": true,
+        "repeat_type": 1,
+        "rule_ctime": 1730476800,
+        "rule_mtime": 1730563200
+      }
+    },
+    "repeated_id": ["cycle_001", "cycle_002"]
+  }
+}

@@ -759,5 +759,18 @@ export interface DocModifyFormRequest {
 
 export type DocModifyFormResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.39..T-E.46 will be added as each
+// ============================================================================
+// doc_get_form_info (T-E.39) — read-side FormInfoRead with formid + repeated_id
+// + rule_ctime/rule_mtime in timed_repeat_info; passthrough
+// ============================================================================
+
+export interface DocGetFormInfoRequest {
+  formid: string;
+}
+
+export interface DocGetFormInfoResponse extends WeComBaseResponse {
+  form_info: Record<string, unknown>;
+}
+
+// Per-tool request/response shapes for T-E.40..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

@@ -2,6 +2,8 @@ import type { ApiClient } from "../../../api/client";
 import type {
   DocCreateFormRequest,
   DocCreateFormResponse,
+  DocGetFormInfoRequest,
+  DocGetFormInfoResponse,
   DocModifyFormRequest,
   DocModifyFormResponse,
 } from "./types";
@@ -9,8 +11,8 @@ import type {
 export interface FormApi {
   createForm(params: DocCreateFormRequest): Promise<DocCreateFormResponse>;
   modifyForm(params: DocModifyFormRequest): Promise<DocModifyFormResponse>;
-  // T-E.39..41 (3 more form methods): get_form_info / get_form_statistic /
-  // get_form_answer.
+  getFormInfo(params: DocGetFormInfoRequest): Promise<DocGetFormInfoResponse>;
+  // T-E.40..41 (2 more form methods): get_form_statistic / get_form_answer.
 }
 
 export function createFormApi(client: ApiClient): FormApi {
@@ -19,5 +21,7 @@ export function createFormApi(client: ApiClient): FormApi {
       client.post<DocCreateFormResponse>("create_form", params),
     modifyForm: (params) =>
       client.post<DocModifyFormResponse>("modify_form", params),
+    getFormInfo: (params) =>
+      client.post<DocGetFormInfoResponse>("get_form_info", params),
   };
 }
