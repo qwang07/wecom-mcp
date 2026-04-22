@@ -1047,9 +1047,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: spin up MCP server, enumerate tools via `server.tools`, assert count = 75 and all expected tool names present
 - **Verify**: `bun run test:integration tests/integration/smoke.test.ts` green
 
-### T-F.5 — [~] Coverage report
+### T-F.5 — [x] Coverage report
 
-- **Status**: in_progress
+- **Status**: completed
 - **Files**: `package.json` (coverage script)
 - **Spec anchors**: §5.6
 - **Change**: add `bun test --coverage` script; validate ≥ 80% line coverage
