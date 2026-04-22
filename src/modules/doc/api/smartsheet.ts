@@ -24,6 +24,8 @@ import type {
   SmartsheetUpdateFieldGroupResponse,
   SmartsheetGetFieldGroupsRequest,
   SmartsheetGetFieldGroupsResponse,
+  SmartsheetContentPrivGetRequest,
+  SmartsheetContentPrivGetResponse,
   SmartsheetAddSheetRequest,
   SmartsheetAddSheetResponse,
   SmartsheetAddViewRequest,
@@ -83,7 +85,10 @@ export interface SmartsheetApi {
   getFieldGroups(
     params: SmartsheetGetFieldGroupsRequest,
   ): Promise<SmartsheetGetFieldGroupsResponse>;
-  // T-E.32..36 (5 more smartsheet methods) will add here.
+  contentPrivGet(
+    params: SmartsheetContentPrivGetRequest,
+  ): Promise<SmartsheetContentPrivGetResponse>;
+  // T-E.33..36 (4 more smartsheet methods) will add here.
 }
 
 export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
@@ -135,6 +140,11 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
     getFieldGroups: (params) =>
       client.post<SmartsheetGetFieldGroupsResponse>(
         "smartsheet/get_field_groups",
+        params,
+      ),
+    contentPrivGet: (params) =>
+      client.post<SmartsheetContentPrivGetResponse>(
+        "smartsheet/content_priv/get",
         params,
       ),
   };

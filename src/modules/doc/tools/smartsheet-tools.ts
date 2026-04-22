@@ -6,6 +6,7 @@ import {
   AddRecordSchema,
   CellValueKeyTypeSchema,
   CommonRecordSchema,
+  ContentRuleTypeSchema,
   DateRangeViewPropertySchema,
   UpdateFieldSchema,
   ViewTypeSchema,
@@ -674,6 +675,33 @@ export function registerSmartsheetTools(
         sheet_id: args.sheet_id,
         ...(args.offset !== undefined && { offset: args.offset }),
         ...(args.limit !== undefined && { limit: args.limit }),
+      }),
+    ),
+  );
+
+  // ── Content permission operations (T-E.32..36) ────────────────────────
+  server.registerTool(
+    "doc_smartsheet_content_priv_get",
+    {
+      description:
+        "Query content-permission rules on a WeCom smartsheet. type=1 fetches the unique all-member rule (omit rule_id_list); type=2 fetches specific extra rules — pass rule_id_list with the rule IDs to retrieve. Response returns rule_list[] with full ContentRule shapes including priv_list (sheet/field/record-level permission subtrees, passed through opaque per spec).",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        type: ContentRuleTypeSchema.describe(
+          "1 = all-member rule (unique); 2 = extra rules (use with rule_id_list)",
+        ),
+        rule_id_list: z
+          .array(z.number().int().nonnegative())
+          .optional()
+          .describe("Required (in practice) when type=2 — list of extra rule IDs"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.contentPrivGet({
+        docid: args.docid,
+        type: args.type,
+        ...(args.rule_id_list !== undefined && { rule_id_list: args.rule_id_list }),
       }),
     ),
   );

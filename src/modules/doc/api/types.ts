@@ -10,6 +10,7 @@ import type {
   AddRecord,
   CellValueKeyType,
   CommonRecord,
+  ContentRuleType,
   UpdateField,
   ViewType,
 } from "../../../schemas/smartsheet";
@@ -636,5 +637,36 @@ export interface SmartsheetGetFieldGroupsResponse extends WeComBaseResponse {
   field_groups: FieldGroup[];
 }
 
-// Per-tool request/response shapes for T-E.32..T-E.46 will be added as each
+// ============================================================================
+// Smartsheet Content Permission shared shapes (T-E.32..36)
+// ContentRule = a content-permission rule. type=1 is the unique all-member
+// rule (no rule_id, no name), type=2 is a named extra rule keyed by rule_id.
+// SheetContentPriv / FieldRule / RecordPriv subtrees are intentionally
+// passthrough at the MCP layer — these are deeply nested with conditional
+// requireds (priv=2/3 -> record_priv required etc.) and the spec keeps them
+// open for forward-compat. WeCom validates server-side.
+// ============================================================================
+
+export interface ContentRule {
+  rule_id?: number;
+  type: ContentRuleType;
+  name?: string;
+  priv_list: Record<string, unknown>[];
+}
+
+// ============================================================================
+// doc_smartsheet_content_priv_get (T-E.32)
+// ============================================================================
+
+export interface SmartsheetContentPrivGetRequest {
+  docid: string;
+  type: ContentRuleType;
+  rule_id_list?: number[];
+}
+
+export interface SmartsheetContentPrivGetResponse extends WeComBaseResponse {
+  rule_list: ContentRule[];
+}
+
+// Per-tool request/response shapes for T-E.33..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
