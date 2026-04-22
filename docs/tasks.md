@@ -892,9 +892,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: complex conditional refinements (type=1 requires field_default_rule, type=2 forbids it); `record_priv` required when priv=2/3; CREATED_USER literal for record-creator match
 - **Verify**: U1-U7 + C1-C2 + boundary tests for priv_list
 
-### T-E.34 — [ ] doc_smartsheet_content_priv_create_rule
+### T-E.34 — [~] doc_smartsheet_content_priv_create_rule
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: `name` uniqueness; 20-rule cap
 - **Verify**: U1-U7
 
