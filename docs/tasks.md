@@ -818,9 +818,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: batch; `destructiveHint: true`
 - **Verify**: U1-U7 + D1
 
-### T-E.22 — [ ] doc_smartsheet_update_fields
+### T-E.22 — [~] doc_smartsheet_update_fields
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: field_type immutable; at least one of field_title/property must change
 - **Verify**: U1-U7 + C1-C2
 
