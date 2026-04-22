@@ -37,4 +37,31 @@ export function registerFormTools(server: McpServer, formApi: FormApi): void {
       });
     }),
   );
+
+  server.registerTool(
+    "doc_modify_form",
+    {
+      description:
+        "Modify a WeCom collection form. Discriminated by oper: oper=1 replaces ALL questions (form_question.items[]) and patches form_title/form_desc/form_header (omitted = unchanged); oper=2 replaces form_setting. Don't mix questions and settings — use two separate calls. Mark deleted questions/options with status:2 (do NOT omit). Read/write asymmetry on fill_out_auth: create accepts {0,1,4} but oper=2 modify accepts only {0,1} (cannot set 4 family-school); forms created with fill_out_auth=4 cannot have it modified at all (server-enforced). form_info passthrough at MCP layer; WeCom validates discriminated shape per spec §4.4 lines 5487-5500. No annotation (write).",
+      inputSchema: {
+        oper: z
+          .union([z.literal(1), z.literal(2)])
+          .describe("1 = replace questions+title/desc/header; 2 = replace settings"),
+        formid: z.string().min(1).describe("Form ID (from doc_create_form)"),
+        form_info: z
+          .record(z.unknown())
+          .optional()
+          .describe(
+            "Discriminated by oper: oper=1 reads form_question/form_title/form_desc/form_header; oper=2 reads form_setting. Passthrough — server validates",
+          ),
+      },
+    },
+    wrapToolHandler((args) =>
+      formApi.modifyForm({
+        oper: args.oper,
+        formid: args.formid,
+        ...(args.form_info !== undefined && { form_info: args.form_info }),
+      }),
+    ),
+  );
 }

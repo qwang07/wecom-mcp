@@ -746,5 +746,18 @@ export interface DocCreateFormResponse extends WeComBaseResponse {
   formid: string;
 }
 
-// Per-tool request/response shapes for T-E.38..T-E.46 will be added as each
+// ============================================================================
+// doc_modify_form (T-E.38) — discriminated by oper (1=questions, 2=settings)
+// form_info passthrough; oper-specific shape rules enforced server-side.
+// ============================================================================
+
+export interface DocModifyFormRequest {
+  oper: 1 | 2;
+  formid: string;
+  form_info?: Record<string, unknown>;
+}
+
+export type DocModifyFormResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.39..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
