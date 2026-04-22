@@ -81,6 +81,30 @@ export const AddFieldSchema = z
   .passthrough();
 export type AddField = z.infer<typeof AddFieldSchema>;
 
+// UpdateField — requires field_id + field_type (must match existing, immutable)
+// + optional field_title + optional property_* subtree. Handler enforces
+// "at-least-one of field_title / property_*" rule. Property subtrees are
+// passthrough (same rationale as AddField).
+export const UpdateFieldSchema = z
+  .object({
+    field_id: z.string().min(1),
+    field_type: WriteFieldTypeSchema,
+    field_title: z.string().min(1).optional(),
+  })
+  .passthrough();
+export type UpdateField = z.infer<typeof UpdateFieldSchema>;
+
+// Detects whether an UpdateField entry has at least one property_* key or a
+// field_title. Used by doc_smartsheet_update_fields handler to enforce the
+// "at least one of field_title or property_*" constraint (spec §4.4 L4574).
+export function hasAnyFieldMutation(entry: Record<string, unknown>): boolean {
+  if (entry.field_title !== undefined) return true;
+  for (const k of Object.keys(entry)) {
+    if (k.startsWith("property_") && entry[k] !== undefined) return true;
+  }
+  return false;
+}
+
 // ============================================================================
 // ViewType (5 values, specs.md §4.4 line 4013)
 // ============================================================================

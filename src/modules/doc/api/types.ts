@@ -5,7 +5,7 @@ import type {
   SheetUpdateRequest,
   UpdateRequest,
 } from "../../../schemas/doc";
-import type { AddField, ViewType } from "../../../schemas/smartsheet";
+import type { AddField, UpdateField, ViewType } from "../../../schemas/smartsheet";
 export type { WeComBaseResponse };
 
 // ============================================================================
@@ -428,5 +428,19 @@ export interface SmartsheetDeleteFieldsRequest {
 
 export type SmartsheetDeleteFieldsResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.22..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_update_fields (T-E.22) — batch PATCH; field_type immutable
+// ============================================================================
+
+export interface SmartsheetUpdateFieldsRequest {
+  docid: string;
+  sheet_id: string;
+  fields: UpdateField[];
+}
+
+export interface SmartsheetUpdateFieldsResponse extends WeComBaseResponse {
+  fields: SmartSheetField[];
+}
+
+// Per-tool request/response shapes for T-E.23..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

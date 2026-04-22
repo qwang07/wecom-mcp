@@ -4,7 +4,9 @@ import { wrapToolHandler } from "../../../errors";
 import {
   AddFieldSchema,
   DateRangeViewPropertySchema,
+  UpdateFieldSchema,
   ViewTypeSchema,
+  hasAnyFieldMutation,
 } from "../../../schemas/smartsheet";
 import type { SmartsheetApi } from "../api/smartsheet";
 
@@ -300,5 +302,37 @@ export function registerSmartsheetTools(
         field_ids: args.field_ids,
       }),
     ),
+  );
+
+  server.registerTool(
+    "doc_smartsheet_update_fields",
+    {
+      description:
+        "Batch update WeCom smartsheet field columns — titles and/or property configurations. field_type is IMMUTABLE: must match the field's existing type (for a type change: delete + add). Each UpdateField MUST provide at least one of field_title or property_* (handler-enforced). field_title rename cannot equal the prior value (server rejects). FIELD_TYPE_FORMULA is read-only and rejected.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        fields: z
+          .array(UpdateFieldSchema)
+          .min(1)
+          .describe(
+            "UpdateField[] — each requires field_id + field_type (must match existing); at least one of field_title or property_* per entry (handler-enforced)",
+          ),
+      },
+    },
+    wrapToolHandler(async (args) => {
+      for (let i = 0; i < args.fields.length; i++) {
+        if (!hasAnyFieldMutation(args.fields[i] as Record<string, unknown>)) {
+          throw new Error(
+            `fields[${i}] must provide at least one of field_title or property_* (got only field_id + field_type)`,
+          );
+        }
+      }
+      return smartsheetApi.updateFields({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        fields: args.fields,
+      });
+    }),
   );
 }
