@@ -25,12 +25,12 @@ const okResponse: SmartsheetContentPrivGetResponse = {
 function registerAndGet(api: SmartsheetApi): ToolView {
   const server = makeServer();
   registerSmartsheetTools(server, api);
-  return getRegisteredTool(server, "doc_smartsheet_content_priv_get");
+  return getRegisteredTool(server, "doc_smartsheet_get_content_priv");
 }
 const stubApi = (contentPrivGet: SmartsheetApi["contentPrivGet"]) =>
   stubSmartsheetApi({ contentPrivGet });
 
-describe("doc_smartsheet_content_priv_get — U1 success", () => {
+describe("doc_smartsheet_get_content_priv — U1 success", () => {
   test("type=1 (all-member) accepted", async () => {
     const { call } = registerAndGet(stubApi(async () => okResponse));
     const res = await call({ docid: "d", type: 1 });
@@ -66,14 +66,14 @@ describe("doc_smartsheet_content_priv_get — U1 success", () => {
   });
 });
 
-describe("doc_smartsheet_content_priv_get — readOnlyHint", () => {
+describe("doc_smartsheet_get_content_priv — readOnlyHint", () => {
   test("registered with readOnlyHint: true", () => {
     const { annotations } = registerAndGet(stubApi(async () => okResponse));
     expect(annotations?.readOnlyHint).toBe(true);
   });
 });
 
-describe("doc_smartsheet_content_priv_get — U2/U3 zod validation", () => {
+describe("doc_smartsheet_get_content_priv — U2/U3 zod validation", () => {
   test("U2: missing docid / type rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => okResponse));
     expect(inputSchema.safeParse({ type: 1 }).success).toBe(false);
@@ -94,7 +94,7 @@ describe("doc_smartsheet_content_priv_get — U2/U3 zod validation", () => {
   });
 });
 
-describe("doc_smartsheet_content_priv_get — U4/U7 error handling", () => {
+describe("doc_smartsheet_get_content_priv — U4/U7 error handling", () => {
   test("U4: non-zero errcode surfaces", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

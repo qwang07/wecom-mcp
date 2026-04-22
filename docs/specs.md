@@ -428,8 +428,8 @@ function deprecatedFieldsWarning(
 |------|------|
 | `doc_modify_form` | When `oper=2`, `form_info.form_setting.fill_out_auth` ∈ {0, 1} (NOT 4) |
 | `doc_get_info` | `formid` MUST be absent (only `docid` accepted); if `formid` set, reject pre-flight |
-| `drive_file_acl_add` / `drive_file_acl_del` | Log deprecation warning when `type` or `departmentid` are used; hint: "file-level permissions will transition to userid-only in a future API revision" |
-| `drive_space_setting` | Log warning when `enable_watermark` is set AND the enterprise is Standard edition (errcode 640016 will be returned) — cannot detect edition client-side, so this is server-error-based fallback via `WECOM_ERROR_CATALOG` |
+| `drive_add_file_acl` / `drive_delete_file_acl` | Log deprecation warning when `type` or `departmentid` are used; hint: "file-level permissions will transition to userid-only in a future API revision" |
+| `drive_update_space_setting` | Log warning when `enable_watermark` is set AND the enterprise is Standard edition (errcode 640016 will be returned) — cannot detect edition client-side, so this is server-error-based fallback via `WECOM_ERROR_CATALOG` |
 | `approval_apply_event` | When any `ApplyAttendanceValue.date_range.type = "halfday"`, assert `new_begin` and `new_end` are 00:00:00 or 12:00:00 timestamps (use `alignToDayStart/alignToHalfDay` from §2.8.6 to generate valid values) |
 
 #### §2.8.4 Privacy stripping (`src/util/privacy.ts`)
@@ -610,7 +610,7 @@ This keeps the TypeScript type and runtime schema in sync — modifying the sche
 
 | Entity | Convention | Example |
 |--------|-----------|---------|
-| Tool name | See tool naming patterns below | See tool naming patterns below |
+| Tool name | **verb-first** — see patterns below | `drive_create_space`, `doc_smartsheet_add_records` |
 | API function | camelCase | `createDoc`, `getApprovalDetail` |
 | Type/Interface | PascalCase | `SpaceCreateRequest`, `ApprovalDetail` |
 | File | kebab-case | `space-tools.ts`, `token-manager.ts` |
@@ -618,17 +618,21 @@ This keeps the TypeScript type and runtime schema in sync — modifying the sche
 | Factory function | `create<Name>` | `createApiClient`, `createSpaceApi` |
 | Register function | `register<Module>` | `registerContact`, `registerDrive` |
 
-**Tool naming patterns** — three acceptable shapes; pick the most specific that fits the module's entity structure and WeCom endpoint vocabulary:
+**Tool naming — single verb-first rule**: `<module>_[<sub-module>_]<verb>_[<target>]`. All tools follow this shape, choosing the form that matches the module's sub-entity structure:
 
-| Pattern | When to use | Example |
-|---------|-------------|---------|
-| `<module>_<entity>_<action>` | Module exposes explicit sub-entities (e.g. drive.space/file, doc.smartsheet with sheet/view/field/record/field_group/content_priv children) | `drive_space_create`, `drive_file_acl_add`, `doc_smartsheet_add_records`, `doc_smartsheet_content_priv_get` |
-| `<module>_<action>` | The module itself is the operand — no sub-entity | `doc_create`, `doc_rename`, `doc_delete`, `doc_share` |
-| `<module>_<action>_<target>` | Single-layer module where verb+target mirrors the WeCom endpoint better than forcing entity-first | `contact_get_user`, `approval_create_template`, `doc_get_form_info`, `doc_set_member`, `doc_upload_image` |
+| Form | When to use | Example |
+|------|-------------|---------|
+| `<module>_<verb>` | The module itself is the operand; no target noun needed | `doc_create`, `doc_rename`, `doc_delete`, `doc_share` |
+| `<module>_<verb>_<target>` | Single-layer module, verb acts on a target noun | `contact_get_user`, `approval_create_template`, `doc_get_form_info`, `doc_set_member`, `doc_upload_image`, `drive_create_space`, `drive_upload_file`, `drive_get_file_permission` |
+| `<module>_<sub-module>_<verb>_<target>` | Module has a distinct sub-module with its own entity graph | `doc_smartsheet_add_records`, `doc_smartsheet_get_views`, `doc_smartsheet_get_content_priv`, `doc_smartsheet_update_content_priv_rule_members` |
 
-**Selection rule**: prioritize alignment with the WeCom endpoint's verb/noun structure. Do NOT rewrite tool names just to make the entity-action shape uniform — `doc_get_form_info` is clearer than `doc_form_get_info` because `get_form_info` is the WeCom endpoint's own phrasing.
+**Standard verb prefixes**:
+- Info queries use `get_` even when the WeCom endpoint omits it (`drive_get_space_info`, NOT `drive_space_info`).
+- List queries use plural target nouns (`drive_list_files`, NOT `drive_list_file`).
+- `*_setting` operations use `update_` prefix (`drive_update_space_setting`, NOT `drive_space_setting`).
+- Canonical verbs: `create`, `get`, `list`, `update`, `delete`, `add`, `set`, `share`, `dismiss`, `move`, `upload`, `download`, `rename`, `modify`, `apply`.
 
-**Stability**: tool names are part of the public MCP contract. Renames are breaking changes for any integrated MCP client. Add new tools under the patterns above rather than rename existing ones.
+**Stability**: tool names are part of the public MCP contract. Renames are breaking changes for integrated MCP clients. New tools MUST follow the verb-first shape from the start; DO NOT add entity-first (`drive_space_create`) names even if the underlying WeCom endpoint phrases it that way.
 
 ### §3.3 Tool Implementation Pattern
 
@@ -2010,37 +2014,37 @@ interface TemplateApi {
 
 | Tool Name | Endpoint | Description | Annotations |
 |-----------|----------|-------------|-------------|
-| `drive_space_create` | `space_create` | Create a new Drive space (auto-injects admin as space admin) | — |
-| `drive_space_info` | `new_space_info` | Get space info including members, permissions, and secure settings | `readOnlyHint` |
-| `drive_space_rename` | `space_rename` | Rename a Drive space | — |
-| `drive_space_dismiss` | `space_dismiss` | Delete a Drive space (irreversible) | `destructiveHint` |
+| `drive_create_space` | `space_create` | Create a new Drive space (auto-injects admin as space admin) | — |
+| `drive_get_space_info` | `new_space_info` | Get space info including members, permissions, and secure settings | `readOnlyHint` |
+| `drive_rename_space` | `space_rename` | Rename a Drive space | — |
+| `drive_dismiss_space` | `space_dismiss` | Delete a Drive space (irreversible) | `destructiveHint` |
 
 **File tools (8):**
 
 | Tool Name | Endpoint | Description | Annotations |
 |-----------|----------|-------------|-------------|
-| `drive_file_list` | `file_list` | List files in a folder (paginated) | `readOnlyHint` |
-| `drive_file_info` | `file_info` | Get file metadata | `readOnlyHint` |
-| `drive_file_download` | `file_download` | Get temporary download URL | `readOnlyHint` |
-| `drive_file_create` | `file_create` | Create folder/doc/sheet/slides | — |
-| `drive_file_upload` | `file_upload` | Upload small file (base64) | — |
-| `drive_file_rename` | `file_rename` | Rename a file or folder | — |
-| `drive_file_move` | `file_move` | Move files to another folder | — |
-| `drive_file_delete` | `file_delete` | Delete files (irreversible) | `destructiveHint` |
+| `drive_list_files` | `file_list` | List files in a folder (paginated) | `readOnlyHint` |
+| `drive_get_file_info` | `file_info` | Get file metadata | `readOnlyHint` |
+| `drive_download_file` | `file_download` | Get temporary download URL | `readOnlyHint` |
+| `drive_create_file` | `file_create` | Create folder/doc/sheet/slides | — |
+| `drive_upload_file` | `file_upload` | Upload small file (base64) | — |
+| `drive_rename_file` | `file_rename` | Rename a file or folder | — |
+| `drive_move_file` | `file_move` | Move files to another folder | — |
+| `drive_delete_file` | `file_delete` | Delete files (irreversible) | `destructiveHint` |
 
 **Permission tools (9):**
 
 | Tool Name | Endpoint | Description | Annotations |
 |-----------|----------|-------------|-------------|
-| `drive_space_acl_add` | `space_acl_add` | Add members/departments to space | — |
-| `drive_space_acl_del` | `space_acl_del` | Remove members/departments from space | `destructiveHint` |
-| `drive_space_setting` | `space_setting` | Configure space security settings | — |
-| `drive_space_share` | `space_share` | Get space share/invite URL | `readOnlyHint` |
-| `drive_file_acl_add` | `file_acl_add` | Add file-level permission entries | — |
-| `drive_file_acl_del` | `file_acl_del` | Remove file-level permission entries | `destructiveHint` |
-| `drive_file_permission` | `get_file_permission` | Get file permission and security info | `readOnlyHint` |
-| `drive_file_setting` | `file_setting` | Configure file sharing scope | — |
-| `drive_file_share` | `file_share` | Get file share URL | `readOnlyHint` |
+| `drive_add_space_acl` | `space_acl_add` | Add members/departments to space | — |
+| `drive_delete_space_acl` | `space_acl_del` | Remove members/departments from space | `destructiveHint` |
+| `drive_update_space_setting` | `space_setting` | Configure space security settings | — |
+| `drive_share_space` | `space_share` | Get space share/invite URL | `readOnlyHint` |
+| `drive_add_file_acl` | `file_acl_add` | Add file-level permission entries | — |
+| `drive_delete_file_acl` | `file_acl_del` | Remove file-level permission entries | `destructiveHint` |
+| `drive_get_file_permission` | `get_file_permission` | Get file permission and security info | `readOnlyHint` |
+| `drive_update_file_setting` | `file_setting` | Configure file sharing scope | — |
+| `drive_share_file` | `file_share` | Get file share URL | `readOnlyHint` |
 
 #### Resources (3)
 
@@ -2080,7 +2084,7 @@ interface AuthInfo {
 
 ---
 
-#### Tool: `drive_space_create`
+#### Tool: `drive_create_space`
 
 **Request/Response:**
 
@@ -2112,7 +2116,7 @@ interface SpaceCreateResponse extends WeComBaseResponse {
 
 ---
 
-#### Tool: `drive_space_info`
+#### Tool: `drive_get_space_info`
 
 Uses the **newer `new_space_info` endpoint** (not the legacy `space_info` endpoint), which returns the extended secure-settings object in addition to membership info.
 
@@ -2171,7 +2175,7 @@ type ShareUrlAuth =
 
 ---
 
-#### Tool: `drive_space_rename`
+#### Tool: `drive_rename_space`
 
 **Request/Response:**
 
@@ -2188,7 +2192,7 @@ interface SpaceRenameRequest {
 
 ---
 
-#### Tool: `drive_space_dismiss`
+#### Tool: `drive_dismiss_space`
 
 **Request/Response:**
 
@@ -2246,7 +2250,7 @@ interface FileItem {
 
 ---
 
-#### Tool: `drive_file_list`
+#### Tool: `drive_list_files`
 
 Lists files and subfolders directly under a folder. Paginated — does NOT recurse.
 
@@ -2287,7 +2291,7 @@ interface FileListResponse extends WeComBaseResponse {
 
 ---
 
-#### Tool: `drive_file_info`
+#### Tool: `drive_get_file_info`
 
 Returns metadata for a single file or folder.
 
@@ -2307,7 +2311,7 @@ interface FileInfoResponse extends WeComBaseResponse {
 
 ---
 
-#### Tool: `drive_file_download`
+#### Tool: `drive_download_file`
 
 Returns a temporary download URL for a regular file. **Only `file_type=2` (regular files) are downloadable** — folders and WeDoc types (3/4/5/6) cannot be downloaded through this endpoint. For WeDoc, use the `url` field from `file_info` / `file_list`.
 
@@ -2336,9 +2340,9 @@ interface FileDownloadResponse extends WeComBaseResponse {
 
 ---
 
-#### Tool: `drive_file_create`
+#### Tool: `drive_create_file`
 
-Creates a new folder or WeDoc document. Uploading a regular file is a separate operation (`drive_file_upload`).
+Creates a new folder or WeDoc document. Uploading a regular file is a separate operation (`drive_upload_file`).
 
 **Request/Response:**
 
@@ -2371,7 +2375,7 @@ interface FileCreateResponse extends WeComBaseResponse {
 
 ---
 
-#### Tool: `drive_file_upload`
+#### Tool: `drive_upload_file`
 
 Uploads a single file ≤ 10 MB as base64 content. **Chunked upload is intentionally NOT exposed** as MCP tools — its 3-endpoint flow (`file_upload_init` → `file_upload_part` → `file_upload_finish`) requires client-side cumulative SHA-1 state computation across chunks, which is not practical for AI-driven orchestration. Files larger than 10 MB are out of scope for this MCP server.
 
@@ -2400,7 +2404,7 @@ interface FileUploadResponse extends WeComBaseResponse {
 
 ---
 
-#### Tool: `drive_file_rename`
+#### Tool: `drive_rename_file`
 
 Renames a file or folder. Returns the updated `FileItem` minus `url` (not included in rename response even for WeDoc types).
 
@@ -2417,11 +2421,11 @@ interface FileRenameResponse extends WeComBaseResponse {
 }
 ```
 
-**Implementation Checklist:** Standard pattern. `new_name` ≤ 255 chars. Response `file` omits `url` even for WeDoc types (use `drive_file_info` to refresh URL afterward if needed).
+**Implementation Checklist:** Standard pattern. `new_name` ≤ 255 chars. Response `file` omits `url` even for WeDoc types (use `drive_get_file_info` to refresh URL afterward if needed).
 
 ---
 
-#### Tool: `drive_file_move`
+#### Tool: `drive_move_file`
 
 Moves one or more files/folders to a new parent folder. Batch-capable.
 
@@ -2449,7 +2453,7 @@ interface FileMoveResponse extends WeComBaseResponse {
 
 ---
 
-#### Tool: `drive_file_delete`
+#### Tool: `drive_delete_file`
 
 Deletes one or more files/folders. Batch-capable. **Destructive** — folder deletion cascades into contents.
 
@@ -2476,7 +2480,7 @@ Several Drive upload/download endpoints (`file_upload`, `file_upload_init`, `fil
 
 ---
 
-#### Tool: `drive_space_acl_add`
+#### Tool: `drive_add_space_acl`
 
 Adds one or more members/departments to a space's permission list. All `auth_info[]` entries are REQUIRED (no optional fields).
 
@@ -2495,8 +2499,8 @@ interface SpaceAclAddRequest {
 
 | Endpoint | Allowed `auth` values |
 |----------|----------------------|
-| `drive_space_create` | 1 (download), 4 (preview, Pro-only), 7 (admin) |
-| `drive_space_acl_add` | **1, 7 only** — preview (4) is NOT grantable via ACL |
+| `drive_create_space` | 1 (download), 4 (preview, Pro-only), 7 (admin) |
+| `drive_add_space_acl` | **1, 7 only** — preview (4) is NOT grantable via ACL |
 
 - `auth: 7` (space admin) subject to a **total** cap of 3 admins per space, counting any existing admins plus new ones added in this call. Department subjects cannot be admins.
 - When `type=1`, `userid` is required. When `type=2`, `departmentid` is required.
@@ -2504,12 +2508,12 @@ interface SpaceAclAddRequest {
 **Implementation Checklist:**
 - Input: `validateAuthValue(auth, AUTH_ALLOWED_SPACE_ACL_ADD)` — `auth ∈ {1, 7}`; `auth=4` (preview) NOT allowed here (only in space_create)
 - XOR per entry: `xorRefinement(['userid', 'departmentid'])`; `departmentid` cannot have `auth=7`
-- Admin cap: preflight via `drive_space_info` to count existing admins
+- Admin cap: preflight via `drive_get_space_info` to count existing admins
 - Annotation: none (write)
 
 ---
 
-#### Tool: `drive_space_acl_del`
+#### Tool: `drive_delete_space_acl`
 
 Removes one or more members/departments from a space's permission list. Does NOT take `auth` — removal is total, not a level change.
 
@@ -2534,11 +2538,11 @@ interface SpaceAclDelEntry {
 **Implementation Checklist:**
 - Input: each entry validated by `xorRefinement(['userid', 'departmentid'])` per §2.8.3
 - Response: `destructiveHint: true`
-- Recovery: no rollback — deleting then re-adding via `drive_space_acl_add` is the fix for accidents
+- Recovery: no rollback — deleting then re-adding via `drive_add_space_acl` is the fix for accidents
 
 ---
 
-#### Tool: `drive_space_setting`
+#### Tool: `drive_update_space_setting`
 
 Updates security/sharing settings for a space. **Can only update spaces created by the same app.** All fields except `spaceid` are optional — omitted fields retain their prior value.
 
@@ -2569,7 +2573,7 @@ interface SpaceSettingRequest {
 
 ---
 
-#### Tool: `drive_space_share`
+#### Tool: `drive_share_space`
 
 Returns the invitation/share URL for joining a space. Requires that `enable_share_url` is true in the space's `secure_setting` (configured via admin UI, not API).
 
@@ -2585,11 +2589,11 @@ interface SpaceShareResponse extends WeComBaseResponse {
 }
 ```
 
-**Implementation Checklist:** Standard pattern + `readOnlyHint`. Response field is `space_share_url` (with `space_` prefix; differs from `drive_file_share`'s `share_url`).
+**Implementation Checklist:** Standard pattern + `readOnlyHint`. Response field is `space_share_url` (with `space_` prefix; differs from `drive_share_file`'s `share_url`).
 
 ---
 
-#### Tool: `drive_file_acl_add`
+#### Tool: `drive_add_file_acl`
 
 Adds member/department permissions on a single file. **Scope is far narrower than space ACL**: only one auth value is supported, and the `type`/`departmentid` fields are marked as deprecated by WeCom (future direction is userid-only file permissions).
 
@@ -2616,9 +2620,9 @@ interface FileAclEntry {
 
 | Endpoint | Allowed `auth` values | Meaning |
 |----------|----------------------|---------|
-| `drive_space_create` | 1, 4, 7 | download / preview (Pro) / admin |
-| `drive_space_acl_add` | 1, 7 | download / admin |
-| `drive_file_acl_add` | **1 only** | download-and-preview (single read-only tier) |
+| `drive_create_space` | 1, 4, 7 | download / preview (Pro) / admin |
+| `drive_add_space_acl` | 1, 7 | download / admin |
+| `drive_add_file_acl` | **1 only** | download-and-preview (single read-only tier) |
 
 Unlike space ACL, file-level `auth=1` means "read-only" (both download and preview allowed); there is no separate preview-only level. Admin (7) is a space-level concept and has no file-level equivalent.
 
@@ -2631,7 +2635,7 @@ Unlike space ACL, file-level `auth=1` means "read-only" (both download and previ
 
 ---
 
-#### Tool: `drive_file_acl_del`
+#### Tool: `drive_delete_file_acl`
 
 Removes member/department permissions from a file. Mirrors `file_acl_add` minus the `auth` field.
 
@@ -2653,12 +2657,12 @@ interface FileAclDelEntry {
 ```
 
 **Implementation Checklist:**
-- Same deprecation warning strategy as `drive_file_acl_add`
+- Same deprecation warning strategy as `drive_add_file_acl`
 - Annotation: `destructiveHint: true`
 
 ---
 
-#### Tool: `drive_file_setting`
+#### Tool: `drive_update_file_setting`
 
 Sets a file's share-scope and permission tier. Distinct from `file_secure_setting` (watermark-only; NOT exposed as MCP tool — see note below).
 
@@ -2688,12 +2692,12 @@ type FileAuthScope =
 **Implementation Checklist:**
 - Input: `auth_scope: z.enum([1,2,3,4,5])`; `auth: z.enum([1,4]).optional()`
 - `auth=4` only valid for regular files (file_type=2), rejected for WeDoc — LLM should know file_type first
-- `auth_scope=4|5` requires existing admin — preflight via `drive_file_permission` to check
+- `auth_scope=4|5` requires existing admin — preflight via `drive_get_file_permission` to check
 - Annotation: none (write)
 
 ---
 
-#### Tool: `drive_file_share`
+#### Tool: `drive_share_file`
 
 Returns a shareable URL for a file. Access is governed by whatever `auth_scope` the file has (via `file_setting`).
 
@@ -2713,7 +2717,7 @@ interface FileShareResponse extends WeComBaseResponse {
 
 ---
 
-#### Tool: `drive_file_permission`
+#### Tool: `drive_get_file_permission`
 
 Returns the full permission state of a file or folder: share-range config, security settings, inherited permissions, per-member ACL, and watermark config.
 
@@ -2783,7 +2787,7 @@ interface FileWatermark {
 WeCom provides a separate `file_secure_setting` endpoint for modifying a document's watermark (`text` / `margin_type` / `show_visitor_name` / `show_text`), but it is intentionally **NOT exposed as an MCP tool**. Rationale:
 - Only applies to online documents (WeDoc types)
 - Watermark is a niche visual-security config rarely needed in AI-driven workflows
-- Current watermark state is still readable via `drive_file_permission` response
+- Current watermark state is still readable via `drive_get_file_permission` response
 
 If watermark modification becomes necessary, a future `drive_file_secure_setting` tool can be added without other structural changes.
 
@@ -2795,9 +2799,9 @@ If watermark modification becomes necessary, a future `drive_file_secure_setting
 **Status**: New
 
 **Important constraints**:
-- **Doc API and Drive API are separate creation paths and are NOT interchangeable.** `doc_create` returns a `docid` for use with Doc APIs; `drive_file_create` returns only a `fileid` for use with Drive APIs. **A doc created via `drive_file_create` CANNOT be edited through the Doc API** (no `docid` is ever issued for it). To manage a document through this module, always create it via `doc_create`.
+- **Doc API and Drive API are separate creation paths and are NOT interchangeable.** `doc_create` returns a `docid` for use with Doc APIs; `drive_create_file` returns only a `fileid` for use with Drive APIs. **A doc created via `drive_create_file` CANNOT be edited through the Doc API** (no `docid` is ever issued for it). To manage a document through this module, always create it via `doc_create`.
 - `docid` is returned **ONLY at creation time** (`doc_create` response). It is not derivable from a `fileid` or retrievable later via any list/query API. Callers must persist it when they create the doc.
-- "API-created" in the "only API-created documents are manageable" rule specifically means created via `doc_create` — not via `drive_file_create` and not via the WeCom UI.
+- "API-created" in the "only API-created documents are manageable" rule specifically means created via `doc_create` — not via `drive_create_file` and not via the WeCom UI.
 - `doc_type` values: 3 = 文档 (document), 4 = 表格 (spreadsheet), 10 = 智能表格 (smartsheet). 收集表 (form) is NOT created here — see Form Tools section.
 - Documents physically live inside Drive spaces. When `spaceid` + `fatherid` are provided, the doc is placed in that folder. Both are optional (WeCom places the doc at a default location if omitted), but they must be provided together when specified.
 
@@ -2845,7 +2849,7 @@ interface DocCreateResponse extends WeComBaseResponse {
 - If only one of `spaceid`/`fatherid` is provided, the request is invalid.
 - The parent specified by `fatherid` must exist in `spaceid` and be writable by the app.
 
-**Identity model reminder:** The returned `docid` is distinct from the Drive `fileid` of the same document. Drive-side operations (`drive_file_list`, `drive_file_move`, `drive_file_permission`) continue to use `fileid`; Doc-side operations use `docid`. There is currently no public API to translate between the two — persist both if you need both views.
+**Identity model reminder:** The returned `docid` is distinct from the Drive `fileid` of the same document. Drive-side operations (`drive_list_files`, `drive_move_file`, `drive_get_file_permission`) continue to use `fileid`; Doc-side operations use `docid`. There is currently no public API to translate between the two — persist both if you need both views.
 
 **Implementation Checklist:**
 - Input: `spaceid`/`fatherid` both-or-neither (zod refinement: if one is set, the other must be too)
@@ -2961,8 +2965,8 @@ interface DocShareRequest {
 }
 
 interface DocShareResponse extends WeComBaseResponse {
-  share_url: string;                  // Shareable URL. Note: singular field (matches drive_file_share;
-                                      // contrast drive_space_share which returns space_share_url).
+  share_url: string;                  // Shareable URL. Note: singular field (matches drive_share_file;
+                                      // contrast drive_share_space which returns space_share_url).
 }
 ```
 
@@ -2974,8 +2978,8 @@ interface DocShareResponse extends WeComBaseResponse {
 
 | Tool | Field name |
 |------|------------|
-| `drive_space_share` | `space_share_url` |
-| `drive_file_share` | `share_url` |
+| `drive_share_space` | `space_share_url` |
+| `drive_share_file` | `share_url` |
 | `doc_share` | `share_url` |
 
 **Implementation Checklist:**
@@ -3716,11 +3720,11 @@ This lets the LLM decide whether to retry, re-plan, or abandon.
 
 | Tool Name | Endpoint | Description | Annotations |
 |-----------|----------|-------------|-------------|
-| `doc_smartsheet_content_priv_get` | `smartsheet/content_priv/get_sheet_priv` | Query all-member rule or extra-permission rules | `readOnlyHint` |
-| `doc_smartsheet_content_priv_update` | `smartsheet/content_priv/update_sheet_priv` | Update per-sheet privilege configuration in a rule | — |
-| `doc_smartsheet_content_priv_create_rule` | `smartsheet/content_priv/create_rule` | Create a new extra-permission rule | — |
-| `doc_smartsheet_content_priv_update_rule_members` | `smartsheet/content_priv/mod_rule_member` | Add/remove members in an extra rule | — |
-| `doc_smartsheet_content_priv_delete_rule` | `smartsheet/content_priv/delete_rule` | Delete one or more extra-permission rules | `destructiveHint` |
+| `doc_smartsheet_get_content_priv` | `smartsheet/content_priv/get_sheet_priv` | Query all-member rule or extra-permission rules | `readOnlyHint` |
+| `doc_smartsheet_update_content_priv` | `smartsheet/content_priv/update_sheet_priv` | Update per-sheet privilege configuration in a rule | — |
+| `doc_smartsheet_create_content_priv_rule` | `smartsheet/content_priv/create_rule` | Create a new extra-permission rule | — |
+| `doc_smartsheet_update_content_priv_rule_members` | `smartsheet/content_priv/mod_rule_member` | Add/remove members in an extra rule | — |
+| `doc_smartsheet_delete_content_priv_rule` | `smartsheet/content_priv/delete_rule` | Delete one or more extra-permission rules | `destructiveHint` |
 
 ##### Shared Record / CellValue Types
 
@@ -5074,7 +5078,7 @@ interface ContentRule {
 
 ---
 
-##### Tool: `doc_smartsheet_content_priv_get`
+##### Tool: `doc_smartsheet_get_content_priv`
 
 Queries content-permission rules. Pass `type=1` for the all-member rule or `type=2` with `rule_id_list` to fetch specific extra rules.
 
@@ -5098,9 +5102,9 @@ interface SmartsheetContentPrivGetResponse extends WeComBaseResponse {
 
 ---
 
-##### Tool: `doc_smartsheet_content_priv_update`
+##### Tool: `doc_smartsheet_update_content_priv`
 
-Sets the per-sheet privilege configuration for either the all-member rule or a specific extra rule. To modify an extra rule's roster of members, use `doc_smartsheet_content_priv_update_rule_members` instead.
+Sets the per-sheet privilege configuration for either the all-member rule or a specific extra rule. To modify an extra rule's roster of members, use `doc_smartsheet_update_content_priv_rule_members` instead.
 
 **Request/Response:**
 
@@ -5132,7 +5136,7 @@ interface SmartsheetContentPrivUpdateRequest {
 
 ---
 
-##### Tool: `doc_smartsheet_content_priv_create_rule`
+##### Tool: `doc_smartsheet_create_content_priv_rule`
 
 Creates a new empty extra-permission rule. Returns the assigned `rule_id`. After creation, configure per-sheet privileges via `content_priv_update` and assign members via `content_priv_update_rule_members`.
 
@@ -5162,7 +5166,7 @@ interface SmartsheetContentPrivCreateRuleResponse extends WeComBaseResponse {
 
 ---
 
-##### Tool: `doc_smartsheet_content_priv_update_rule_members`
+##### Tool: `doc_smartsheet_update_content_priv_rule_members`
 
 Adds and/or removes members from an extra-permission rule. Batch-capable in both directions. Each extra rule can have at most 50 members total.
 
@@ -5188,7 +5192,7 @@ interface SmartsheetContentPrivUpdateRuleMembersRequest {
 
 ---
 
-##### Tool: `doc_smartsheet_content_priv_delete_rule`
+##### Tool: `doc_smartsheet_delete_content_priv_rule`
 
 Deletes one or more extra-permission rules in batch. Does NOT delete the all-member rule (type=1 cannot be removed).
 
@@ -5860,7 +5864,7 @@ interface DocGetPermissionResponse extends WeComBaseResponse {
 }
 ```
 
-**Key shape differences vs Drive's `drive_file_permission` response:**
+**Key shape differences vs Drive's `drive_get_file_permission` response:**
 
 | Aspect | Drive (`get_file_permission`) | Doc (`doc_get_auth`) |
 |--------|-------------------------------|----------------------|
@@ -6065,7 +6069,7 @@ interface DocUploadImageResponse extends WeComBaseResponse {
 
 **Doc-inconsistency note**: WeCom's parameter table labels `height` / `width` / `size` as type `string`, but the JSON example shows them as integers (e.g., `234`, `81259`). Treat them as `number` — the example is authoritative.
 
-**Base64 format**: raw base64 only, NOT a data URI. The `base64_content` value must be the bytes' base64 encoding with no `data:image/png;base64,` prefix (same rule as `drive_file_upload`).
+**Base64 format**: raw base64 only, NOT a data URI. The `base64_content` value must be the bytes' base64 encoding with no `data:image/png;base64,` prefix (same rule as `drive_upload_file`).
 
 **Embedding workflow:**
 1. `doc_upload_image` → receive `url`, `width`, `height`
@@ -6149,14 +6153,14 @@ Every tool MUST have tests covering the following scenarios. The "unit" column i
 | Category | Additional cases |
 |----------|------------------|
 | **Tools with XOR ID** (`doc_rename` / `doc_delete` / `doc_share`) | X1: both docid and formid set → rejected; X2: neither set → rejected; X3: only docid → accepted; X4: only formid → accepted |
-| **Tools with auth-subset** (`drive_space_acl_add` / `drive_file_acl_add` / `drive_file_setting` / `doc_set_member`) | A1: disallowed auth value → rejected; A2: allowed auth values → accepted; A3: auth outside enum type → rejected at zod level |
+| **Tools with auth-subset** (`drive_add_space_acl` / `drive_add_file_acl` / `drive_update_file_setting` / `doc_set_member`) | A1: disallowed auth value → rejected; A2: allowed auth values → accepted; A3: auth outside enum type → rejected at zod level |
 | **Tools with batch** (`doc_smartsheet_*_records` / `doc_set_member` / `doc_get_form_answer` / `doc_edit_content` / `doc_edit_sheet` / etc.) | B1: input at batch limit → single API call; B2: input ABOVE batch limit → handler chunks correctly (assert N/size API calls); B3: empty array → rejected (or handled per tool) |
 | **Tools with Contact privacy** (`contact_get_user` / `contact_list_users`) | P1: WeCom returns all 13 privacy fields → handler strips ALL of them; P2: assert exact absence of each `USER_PRIVACY_FIELDS` key in output |
 | **Tools with preflight deps** (`approval_apply_event` / `doc_edit_content` / `doc_edit_sheet` / `doc_smartsheet_add_records` / `doc_get_form_answer`) | F1: description/annotations mention the preflight tool name; F2: integration test invokes preflight first (no fabricated IDs) |
-| **Tools with conditional fields** (`doc_modify_form` / `doc_smartsheet_content_priv_update` / `doc_set_join_rule`) | C1: condition-mismatched combinations rejected (e.g., `oper=2` with `fill_out_auth=4`); C2: satisfying combinations accepted |
+| **Tools with conditional fields** (`doc_modify_form` / `doc_smartsheet_update_content_priv` / `doc_set_join_rule`) | C1: condition-mismatched combinations rejected (e.g., `oper=2` with `fill_out_auth=4`); C2: satisfying combinations accepted |
 | **Tools with time-alignment** (`approval_apply_event` Attendance halfday / `doc_get_form_statistic`) | T1: misaligned timestamp rejected OR corrected via `alignToDayStart`/`alignToHalfDay`; T2: aligned timestamp accepted |
 | **Tools with pagination** (`doc_smartsheet_get_views` / `get_records` / `get_field_groups` / `approval_list_instances` / `doc_get_form_statistic`) | G1: first page returns cursor/next; G2: follow-up call with cursor/offset returns next page; G3: exhausted state returns `has_more:false` (or missing next_cursor) |
-| **Tools with destructive ops** (all `*_delete_*` / `drive_*_dismiss` / `drive_file_acl_del` / etc.) | D1: tool registered with `destructiveHint: true`; D2: integration test creates-then-deletes within same suite |
+| **Tools with destructive ops** (all `*_delete_*` / `drive_*_dismiss` / `drive_delete_file_acl` / etc.) | D1: tool registered with `destructiveHint: true`; D2: integration test creates-then-deletes within same suite |
 | **Tools with forward-compat** (`CellValue` / `ControlValue` / `FormReplyType` consumers) | E1: response with unknown enum variant → parse succeeds with passthrough shape; E2: unknown variant surfaces in MCP output (not silently dropped) |
 
 ### §5.2 Test Fixture Layout

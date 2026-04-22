@@ -14,13 +14,13 @@ import {
 function registerAndGet(api: SpaceApi): ToolView {
   const server = makeServer();
   registerSpaceTools(server, api, undefined);
-  return getRegisteredTool(server, "drive_space_rename");
+  return getRegisteredTool(server, "drive_rename_space");
 }
 const stubApi = (rename: SpaceApi["rename"]) => stubSpaceApi({ rename });
 
 const ok: WeComBaseResponse = { errcode: 0, errmsg: "ok" };
 
-describe("drive_space_rename — U1 success", () => {
+describe("drive_rename_space — U1 success", () => {
   test("valid input forwards to api.rename and returns MCP success", async () => {
     const calls: SpaceRenameRequest[] = [];
     const { call } = registerAndGet(
@@ -36,7 +36,7 @@ describe("drive_space_rename — U1 success", () => {
   });
 });
 
-describe("drive_space_rename — U2/U3 zod input validation", () => {
+describe("drive_rename_space — U2/U3 zod input validation", () => {
   test("U2: missing spaceid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({ space_name: "n" }).success).toBe(false);
@@ -58,7 +58,7 @@ describe("drive_space_rename — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_space_rename — U4/U6/U7 error handling", () => {
+describe("drive_rename_space — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

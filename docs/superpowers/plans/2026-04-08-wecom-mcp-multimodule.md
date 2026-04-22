@@ -448,27 +448,27 @@ All 21 drive tools currently start with `wecom_`. Rename them to `drive_` so the
 
 | Old | New |
 |---|---|
-| `wecom_space_create` | `drive_space_create` |
-| `wecom_space_info` | `drive_space_info` |
-| `wecom_space_rename` | `drive_space_rename` |
-| `wecom_space_dismiss` | `drive_space_dismiss` |
-| `wecom_space_acl_add` | `drive_space_acl_add` |
-| `wecom_space_acl_del` | `drive_space_acl_del` |
-| `wecom_space_setting` | `drive_space_setting` |
-| `wecom_space_share` | `drive_space_share` |
-| `wecom_file_list` | `drive_file_list` |
-| `wecom_file_info` | `drive_file_info` |
-| `wecom_file_create` | `drive_file_create` |
-| `wecom_file_rename` | `drive_file_rename` |
-| `wecom_file_move` | `drive_file_move` |
-| `wecom_file_delete` | `drive_file_delete` |
-| `wecom_file_download` | `drive_file_download` |
-| `wecom_file_upload` | `drive_file_upload` |
-| `wecom_file_acl_add` | `drive_file_acl_add` |
-| `wecom_file_acl_del` | `drive_file_acl_del` |
-| `wecom_file_setting` | `drive_file_setting` |
-| `wecom_file_share` | `drive_file_share` |
-| `wecom_file_permission` | `drive_file_permission` |
+| `wecom_space_create` | `drive_create_space` |
+| `wecom_space_info` | `drive_get_space_info` |
+| `wecom_space_rename` | `drive_rename_space` |
+| `wecom_space_dismiss` | `drive_dismiss_space` |
+| `wecom_space_acl_add` | `drive_add_space_acl` |
+| `wecom_space_acl_del` | `drive_delete_space_acl` |
+| `wecom_space_setting` | `drive_update_space_setting` |
+| `wecom_space_share` | `drive_share_space` |
+| `wecom_file_list` | `drive_list_files` |
+| `wecom_file_info` | `drive_get_file_info` |
+| `wecom_file_create` | `drive_create_file` |
+| `wecom_file_rename` | `drive_rename_file` |
+| `wecom_file_move` | `drive_move_file` |
+| `wecom_file_delete` | `drive_delete_file` |
+| `wecom_file_download` | `drive_download_file` |
+| `wecom_file_upload` | `drive_upload_file` |
+| `wecom_file_acl_add` | `drive_add_file_acl` |
+| `wecom_file_acl_del` | `drive_delete_file_acl` |
+| `wecom_file_setting` | `drive_update_file_setting` |
+| `wecom_file_share` | `drive_share_file` |
+| `wecom_file_permission` | `drive_get_file_permission` |
 
 - [ ] **Step 1: Rename in drive tool source files**
 

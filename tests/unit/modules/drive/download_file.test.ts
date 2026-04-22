@@ -14,7 +14,7 @@ import {
 function registerAndGet(api: FileApi): ToolView {
   const server = makeServer();
   registerFileTools(server, api);
-  return getRegisteredTool(server, "drive_file_download");
+  return getRegisteredTool(server, "drive_download_file");
 }
 const stubApi = (download: FileApi["download"]) => stubFileApi({ download });
 
@@ -26,7 +26,7 @@ const ok: FileDownloadResponse = {
   cookie_value: "v-123",
 };
 
-describe("drive_file_download — U1 success", () => {
+describe("drive_download_file — U1 success", () => {
   test("valid input returns download_url + cookie + errcode=0", async () => {
     const calls: FileDownloadRequest[] = [];
     const { call } = registerAndGet(
@@ -45,14 +45,14 @@ describe("drive_file_download — U1 success", () => {
   });
 });
 
-describe("drive_file_download — annotations", () => {
+describe("drive_download_file — annotations", () => {
   test("registered with readOnlyHint: true", () => {
     const { annotations } = registerAndGet(stubApi(async () => ok));
     expect(annotations?.readOnlyHint).toBe(true);
   });
 });
 
-describe("drive_file_download — U2/U3 zod input validation", () => {
+describe("drive_download_file — U2/U3 zod input validation", () => {
   test("U2: missing fileid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({}).success).toBe(false);
@@ -75,7 +75,7 @@ describe("drive_file_download — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_file_download — selected_ticket not forwarded", () => {
+describe("drive_download_file — selected_ticket not forwarded", () => {
   test("top-level selected_ticket in args is stripped before reaching api.download", async () => {
     const calls: FileDownloadRequest[] = [];
     const { call } = registerAndGet(
@@ -90,7 +90,7 @@ describe("drive_file_download — selected_ticket not forwarded", () => {
   });
 });
 
-describe("drive_file_download — U4/U6/U7 error handling", () => {
+describe("drive_download_file — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

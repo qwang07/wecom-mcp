@@ -24,10 +24,10 @@ const warnFileAclDeprecatedFields = deprecatedFieldsWarning(
 
 export function registerPermissionTools(server: McpServer, api: PermissionApi): void {
   server.registerTool(
-    "drive_space_acl_add",
+    "drive_add_space_acl",
     {
       description:
-        "Add members or departments to a WeCom Drive space's permission list. auth ∈ {1=download, 7=admin}; preview (4) is NOT grantable via ACL — use drive_space_create. Departments cannot be admins (auth=7 rejected for type=2).",
+        "Add members or departments to a WeCom Drive space's permission list. auth ∈ {1=download, 7=admin}; preview (4) is NOT grantable via ACL — use drive_create_space. Departments cannot be admins (auth=7 rejected for type=2).",
       inputSchema: {
         spaceid: z.string().describe("Space ID"),
         auth_info: z
@@ -41,7 +41,7 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
     wrapToolHandler(
       (args) => {
         for (const entry of args.auth_info) {
-          validateAuthValue(entry.auth, AUTH_ALLOWED_SPACE_ACL_ADD, "drive_space_acl_add");
+          validateAuthValue(entry.auth, AUTH_ALLOWED_SPACE_ACL_ADD, "drive_add_space_acl");
           if (entry.type === 2 && entry.auth === 7) {
             throw new Error(
               "Departments (type=2) cannot be granted admin auth (auth=7); only user entries (type=1) may be admins",
@@ -55,10 +55,10 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   );
 
   server.registerTool(
-    "drive_space_acl_del",
+    "drive_delete_space_acl",
     {
       description:
-        "Remove one or more members/departments from a WeCom Drive space's permission list. Removal is total — no auth-level change. Irreversible: re-add via drive_space_acl_add to restore.",
+        "Remove one or more members/departments from a WeCom Drive space's permission list. Removal is total — no auth-level change. Irreversible: re-add via drive_add_space_acl to restore.",
       inputSchema: {
         spaceid: z.string().describe("Space ID"),
         auth_info: z
@@ -85,7 +85,7 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   );
 
   server.registerTool(
-    "drive_space_setting",
+    "drive_update_space_setting",
     {
       description:
         "Update security/sharing settings for a WeCom Drive space (PATCH semantics — omitted fields retain prior values). Can only update spaces created by the same app. UI-only fields (add_member_only_admin, enable_share_url, enable_share_external*) are NOT writable here. enable_watermark=true on Standard tier returns 640016.",
@@ -129,7 +129,7 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   );
 
   server.registerTool(
-    "drive_space_share",
+    "drive_share_space",
     {
       description:
         "Get the invitation/share URL for a WeCom Drive space. Requires enable_share_url=true in the space's secure_setting (configured in admin UI, not via API). Response field: space_share_url.",
@@ -142,7 +142,7 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   );
 
   server.registerTool(
-    "drive_file_acl_add",
+    "drive_add_file_acl",
     {
       description:
         "Add permission entries to a single WeCom Drive file. auth=1 only (read-only tier). userid is required unconditionally per spec. type and departmentid are deprecated — file-level permissions will transition to userid-only in a future API revision.",
@@ -171,10 +171,10 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   );
 
   server.registerTool(
-    "drive_file_acl_del",
+    "drive_delete_file_acl",
     {
       description:
-        "Remove permission entries from a single WeCom Drive file. Mirrors drive_file_acl_add minus auth. userid required unconditionally. type and departmentid are deprecated — file-level permissions will transition to userid-only in a future API revision.",
+        "Remove permission entries from a single WeCom Drive file. Mirrors drive_add_file_acl minus auth. userid required unconditionally. type and departmentid are deprecated — file-level permissions will transition to userid-only in a future API revision.",
       inputSchema: {
         fileid: z.string().describe("File ID"),
         auth_info: z
@@ -205,7 +205,7 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   );
 
   server.registerTool(
-    "drive_file_permission",
+    "drive_get_file_permission",
     {
       description:
         "Get full permission state of a WeCom Drive file or folder: share_range, secure_setting, inherit_father_auth, watermark, plus member_list (for folders) or file_member_list (for files), and optional co_auth_list (department shares). share_range auth values are opaque integers — not restricted to 1/4/255.",
@@ -218,10 +218,10 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   );
 
   server.registerTool(
-    "drive_file_setting",
+    "drive_update_file_setting",
     {
       description:
-        "Set a WeCom Drive file's share-scope and permission tier. auth_scope ∈ {1..5}: 1=specific people, 2=corp-internal, 3=corp-external, 4=corp-internal-approval, 5=corp-external-approval. auth ∈ {1, 4} only (1=view+download, 4=preview — Pro-only, regular files only). admin-level auth=7 is NOT accepted here — that's space-level via drive_space_acl_add.",
+        "Set a WeCom Drive file's share-scope and permission tier. auth_scope ∈ {1..5}: 1=specific people, 2=corp-internal, 3=corp-external, 4=corp-internal-approval, 5=corp-external-approval. auth ∈ {1, 4} only (1=view+download, 4=preview — Pro-only, regular files only). admin-level auth=7 is NOT accepted here — that's space-level via drive_add_space_acl.",
       inputSchema: {
         fileid: z.string().describe("File ID"),
         auth_scope: FileAuthScopeSchema.describe(
@@ -247,10 +247,10 @@ export function registerPermissionTools(server: McpServer, api: PermissionApi): 
   );
 
   server.registerTool(
-    "drive_file_share",
+    "drive_share_file",
     {
       description:
-        "Get a shareable URL for a WeCom Drive file. Access is governed by the file's auth_scope (configured via drive_file_setting). Response field: share_url (singular, no space_ prefix).",
+        "Get a shareable URL for a WeCom Drive file. Access is governed by the file's auth_scope (configured via drive_update_file_setting). Response field: share_url (singular, no space_ prefix).",
       inputSchema: {
         fileid: z.string().describe("File ID"),
       },

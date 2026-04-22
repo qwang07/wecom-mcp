@@ -14,7 +14,7 @@ import {
 function registerAndGet(api: FileApi): ToolView {
   const server = makeServer();
   registerFileTools(server, api);
-  return getRegisteredTool(server, "drive_file_create");
+  return getRegisteredTool(server, "drive_create_file");
 }
 const stubApi = (create: FileApi["create"]) => stubFileApi({ create });
 
@@ -27,7 +27,7 @@ const validArgs = {
   file_name: "new doc",
 };
 
-describe("drive_file_create — U1 success", () => {
+describe("drive_create_file — U1 success", () => {
   test("valid input forwards all fields and returns fileid", async () => {
     const calls: FileCreateRequest[] = [];
     const { call } = registerAndGet(
@@ -44,7 +44,7 @@ describe("drive_file_create — U1 success", () => {
   });
 });
 
-describe("drive_file_create — U2/U3 zod input validation", () => {
+describe("drive_create_file — U2/U3 zod input validation", () => {
   test("U2: missing spaceid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     const { spaceid: _, ...rest } = validArgs;
@@ -87,7 +87,7 @@ describe("drive_file_create — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_file_create — file_type enum restriction", () => {
+describe("drive_create_file — file_type enum restriction", () => {
   test("accepts file_type = 1 (folder)", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({ ...validArgs, file_type: 1 }).success).toBe(true);
@@ -129,7 +129,7 @@ describe("drive_file_create — file_type enum restriction", () => {
   });
 });
 
-describe("drive_file_create — U4/U6/U7 error handling", () => {
+describe("drive_create_file — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

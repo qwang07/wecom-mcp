@@ -19,12 +19,12 @@ const okResponse: SmartsheetContentPrivUpdateResponse = { errcode: 0, errmsg: "o
 function registerAndGet(api: SmartsheetApi): ToolView {
   const server = makeServer();
   registerSmartsheetTools(server, api);
-  return getRegisteredTool(server, "doc_smartsheet_content_priv_update");
+  return getRegisteredTool(server, "doc_smartsheet_update_content_priv");
 }
 const stubApi = (contentPrivUpdate: SmartsheetApi["contentPrivUpdate"]) =>
   stubSmartsheetApi({ contentPrivUpdate });
 
-describe("doc_smartsheet_content_priv_update — U1 success", () => {
+describe("doc_smartsheet_update_content_priv — U1 success", () => {
   test("type=1 (all-member) with priv_list accepted", async () => {
     const calls: SmartsheetContentPrivUpdateRequest[] = [];
     const { call } = registerAndGet(
@@ -63,7 +63,7 @@ describe("doc_smartsheet_content_priv_update — U1 success", () => {
   });
 });
 
-describe("doc_smartsheet_content_priv_update — no annotation (write)", () => {
+describe("doc_smartsheet_update_content_priv — no annotation (write)", () => {
   test("no readOnlyHint / destructiveHint", () => {
     const { annotations } = registerAndGet(stubApi(async () => okResponse));
     expect(annotations?.readOnlyHint).toBeUndefined();
@@ -71,7 +71,7 @@ describe("doc_smartsheet_content_priv_update — no annotation (write)", () => {
   });
 });
 
-describe("doc_smartsheet_content_priv_update — U2/U3 zod validation", () => {
+describe("doc_smartsheet_update_content_priv — U2/U3 zod validation", () => {
   test("U2: missing docid / type rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => okResponse));
     expect(inputSchema.safeParse({ type: 1 }).success).toBe(false);
@@ -99,7 +99,7 @@ describe("doc_smartsheet_content_priv_update — U2/U3 zod validation", () => {
   });
 });
 
-describe("doc_smartsheet_content_priv_update — type=2 ⇒ rule_id (handler)", () => {
+describe("doc_smartsheet_update_content_priv — type=2 ⇒ rule_id (handler)", () => {
   test("type=2 without rule_id rejected", async () => {
     const { call } = registerAndGet(stubApi(async () => okResponse));
     const res = await call({ docid: "d", type: 2 });
@@ -115,7 +115,7 @@ describe("doc_smartsheet_content_priv_update — type=2 ⇒ rule_id (handler)", 
   });
 });
 
-describe("doc_smartsheet_content_priv_update — U4/U7 error handling", () => {
+describe("doc_smartsheet_update_content_priv — U4/U7 error handling", () => {
   test("U4: non-zero errcode surfaces", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

@@ -296,160 +296,160 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Change**: export `FileTypeSchema` (6 values), `FileCreateTypeSchema` (3 values), `FileStatusSchema`, `FileSortTypeSchema`, `FileAuthScopeSchema` (5 values), `ShareUrlAuthSchema` (5 values including 200), `SpaceSecureSettingSchema`
 - **Verify**: typecheck; parse test with spec-canonical JSON
 
-### T-B.2 — [x] Drive tool: drive_space_create (rename + validation)
+### T-B.2 — [x] Drive tool: drive_create_space (rename + validation)
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/space-tools.ts`, `tests/unit/modules/drive/space_create.test.ts`
-- **Spec anchors**: §4.3 `drive_space_create`
-- **Change**: rename `wecom_space_create` → `drive_space_create`. Add `validateAuthValue(auth, AUTH_ALLOWED_SPACE_CREATE)` per entry. Keep admin auto-injection. Strip top-level `userid` if accidentally passed (surface as rejection via zod).
+- **Spec anchors**: §4.3 `drive_create_space`
+- **Change**: rename `wecom_space_create` → `drive_create_space`. Add `validateAuthValue(auth, AUTH_ALLOWED_SPACE_CREATE)` per entry. Keep admin auto-injection. Strip top-level `userid` if accidentally passed (surface as rejection via zod).
 - **Verify**: unit tests cover U1-U7 (§5.1) + category A1-A3 (auth subset) + admin-injection path
 
-### T-B.3 — [x] Drive tool: drive_space_info (switch endpoint to new_space_info)
+### T-B.3 — [x] Drive tool: drive_get_space_info (switch endpoint to new_space_info)
 
 - **Status**: completed
 - **Files**: `src/modules/drive/api/space.ts`, `src/modules/drive/api/types.ts`, `tests/unit/modules/drive/space_info.test.ts`
-- **Spec anchors**: §4.3 `drive_space_info`
+- **Spec anchors**: §4.3 `drive_get_space_info`
 - **Change**: change endpoint from `space_info` to **`new_space_info`**. Expand `SpaceInfoResponse.space_info` to include `secure_setting: SpaceSecureSetting`. Rename tool.
 - **Verify**: unit tests covering U1-U7; fixture `tests/fixtures/drive/space_info.success.json` captured from live
 
-### T-B.4 — [x] Drive tool: drive_space_rename
+### T-B.4 — [x] Drive tool: drive_rename_space
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/space-tools.ts`
 - **Change**: rename tool; no semantic change
 - **Verify**: unit tests U1-U7
 
-### T-B.5 — [x] Drive tool: drive_space_dismiss
+### T-B.5 — [x] Drive tool: drive_dismiss_space
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/space-tools.ts`
 - **Change**: rename; ensure `destructiveHint: true` annotation
 - **Verify**: unit tests U1-U7 + D1 (destructive annotation)
 
-### T-B.6 — [x] Drive tool: drive_file_list
+### T-B.6 — [x] Drive tool: drive_list_files
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`, `src/modules/drive/api/types.ts`
-- **Spec anchors**: §4.3 `drive_file_list`
+- **Spec anchors**: §4.3 `drive_list_files`
 - **Change**: rename. Remove deprecated `userid` param if present. Make sort_type / start / limit REQUIRED (per spec). `limit` max 1000.
 - **Verify**: unit tests U1-U7 + G1-G3 (pagination)
 
-### T-B.7 — [x] Drive tool: drive_file_info
+### T-B.7 — [x] Drive tool: drive_get_file_info
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`
 - **Change**: rename; strip `create_userid` / `update_userid` fields from response type (removed per new WeCom docs)
 - **Verify**: unit tests U1-U7
 
-### T-B.8 — [x] Drive tool: drive_file_download
+### T-B.8 — [x] Drive tool: drive_download_file
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`
 - **Change**: rename; do NOT expose `selected_ticket`
 - **Verify**: unit tests U1-U7
 
-### T-B.9 — [x] Drive tool: drive_file_create
+### T-B.9 — [x] Drive tool: drive_create_file
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`
-- **Spec anchors**: §4.3 `drive_file_create`
+- **Spec anchors**: §4.3 `drive_create_file`
 - **Change**: rename; restrict `file_type` to `z.enum([1, 3, 4])` (only folder/doc/sheet — not file=2 / form=5 / slides=6 / smartsheet=10)
 - **Verify**: unit tests U1-U7 + rejection of file_type=2/5/6
 
-### T-B.10 — [x] Drive tool: drive_file_upload
+### T-B.10 — [x] Drive tool: drive_upload_file
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`
 - **Change**: rename; enforce base64 no data-URI prefix client-side; document 10MB limit in description
 - **Verify**: unit tests U1-U7 + base64-format check
 
-### T-B.11 — [x] Drive tool: drive_file_rename
+### T-B.11 — [x] Drive tool: drive_rename_file
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`, `src/modules/drive/api/types.ts`
-- **Spec anchors**: §4.3 `drive_file_rename`
+- **Spec anchors**: §4.3 `drive_rename_file`
 - **Change**: rename; update `FileRenameResponse` to include `file: Omit<FileItem, "url">` (per current WeCom docs — prior spec said no file object, corrected)
 - **Verify**: unit tests U1-U7; fixture captured
 
-### T-B.12 — [x] Drive tool: drive_file_move
+### T-B.12 — [x] Drive tool: drive_move_file
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`
 - **Change**: rename; fileid array input
 - **Verify**: unit tests U1-U7
 
-### T-B.13 — [x] Drive tool: drive_file_delete
+### T-B.13 — [x] Drive tool: drive_delete_file
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/file-tools.ts`
 - **Change**: rename; `destructiveHint: true`
 - **Verify**: unit tests U1-U7 + D1
 
-### T-B.14 — [x] Drive tool: drive_space_acl_add
+### T-B.14 — [x] Drive tool: drive_add_space_acl
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
-- **Spec anchors**: §4.3 `drive_space_acl_add`
+- **Spec anchors**: §4.3 `drive_add_space_acl`
 - **Change**: rename; `validateAuthValue(auth, AUTH_ALLOWED_SPACE_ACL_ADD)` — auth in {1, 7} (NOT 4); per-entry `xorRefinement(['userid', 'departmentid'])`; reject auth=7 for department entries
 - **Verify**: unit tests U1-U7 + A1-A3 + X1-X4
 
-### T-B.15 — [x] Drive tool: drive_space_acl_del
+### T-B.15 — [x] Drive tool: drive_delete_space_acl
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
 - **Change**: rename; `SpaceAclDelEntry` (no auth); `destructiveHint: true`
 - **Verify**: unit tests U1-U7 + X1-X4 + D1
 
-### T-B.16 — [x] Drive tool: drive_space_setting
+### T-B.16 — [x] Drive tool: drive_update_space_setting
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
-- **Spec anchors**: §4.3 `drive_space_setting`
+- **Spec anchors**: §4.3 `drive_update_space_setting`
 - **Change**: rename; PATCH semantics (all fields optional except spaceid); `share_url_no_approve_default_auth: z.enum([1,2,4,5,200])`
 - **Verify**: unit tests U1-U7 + C1-C2
 
-### T-B.17 — [x] Drive tool: drive_space_share
+### T-B.17 — [x] Drive tool: drive_share_space
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
 - **Change**: rename; `readOnlyHint: true`; response field is `space_share_url`
 - **Verify**: unit tests U1-U7
 
-### T-B.18 — [x] Drive tool: drive_file_acl_add
+### T-B.18 — [x] Drive tool: drive_add_file_acl
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
-- **Spec anchors**: §4.3 `drive_file_acl_add`
+- **Spec anchors**: §4.3 `drive_add_file_acl`
 - **Change**: rename; `auth: z.literal(1)` only; add `deprecatedFieldsWarning(['type', 'departmentid'], ...)`; `userid` required unconditionally per docs
 - **Verify**: unit tests U1-U7 + A1-A3 + deprecated-field warning emitted
 
-### T-B.19 — [x] Drive tool: drive_file_acl_del
+### T-B.19 — [x] Drive tool: drive_delete_file_acl
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
 - **Change**: rename; same deprecation pattern as acl_add; `destructiveHint: true`
 - **Verify**: unit tests U1-U7 + D1
 
-### T-B.20 — [x] Drive tool: drive_file_setting
+### T-B.20 — [x] Drive tool: drive_update_file_setting
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
-- **Spec anchors**: §4.3 `drive_file_setting`
+- **Spec anchors**: §4.3 `drive_update_file_setting`
 - **Change**: rename; `auth_scope: z.enum([1,2,3,4,5])`; `auth: z.enum([1,4]).optional()`; document that `auth=7` is NOT accepted here (only in space-level)
 - **Verify**: unit tests U1-U7 + A1-A3; rejection of `auth=7`
 
-### T-B.21 — [x] Drive tool: drive_file_share
+### T-B.21 — [x] Drive tool: drive_share_file
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`
 - **Change**: rename; `readOnlyHint: true`; response field `share_url` (no space_ prefix)
 - **Verify**: unit tests U1-U7
 
-### T-B.22 — [x] Drive tool: drive_file_permission
+### T-B.22 — [x] Drive tool: drive_get_file_permission
 
 - **Status**: completed
 - **Files**: `src/modules/drive/tools/permission-tools.ts`, `src/modules/drive/api/types.ts`
-- **Spec anchors**: §4.3 `drive_file_permission`
+- **Spec anchors**: §4.3 `drive_get_file_permission`
 - **Change**: rename from `wecom_file_permission`; update response type `FilePermissionResponse` to match current WeCom shape: `share_range` (corp_internal_auth as `number`), `secure_setting`, `inherit_father_auth`, `file_member_list?`, `member_list?`, `co_auth_list?`, `watermark`
 - **Verify**: unit tests U1-U7; fixture captured from live for both folder and file cases
 
@@ -496,7 +496,7 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 - **Status**: completed
 - **Kind**: refactor
 - **Files**: `src/modules/drive/api/types.ts`
-- **Spec anchors**: §4.3 `drive_file_move` (line 2427), §4.3 FileItem definitions, §4.3 `drive_file_create` / `drive_file_setting`
+- **Spec anchors**: §4.3 `drive_move_file` (line 2427), §4.3 FileItem definitions, §4.3 `drive_create_file` / `drive_update_file_setting`
 - **Change**: narrow API-layer types to schema-derived types from `src/schemas/drive.ts`:
   - `FileMoveResponse.file_list.item: Array<Omit<FileItem, "url">>` (spec §4.3 line 2427)
   - `FileItem.file_type: FileType`, `FileItem.file_status: FileStatus` (import from `src/schemas/drive`)
@@ -522,8 +522,8 @@ Move existing drive code from flat layout (`src/api/*`, `src/tools/*`) to modula
 Captured during retrospective reviews. Not scheduled — revisit at appropriate phase.
 
 **Phase B (2026-04-21):**
-- **drive_space_acl_add admin-cap preflight** (spec §4.3 line 2495) — add preflight via `drive_space_info` to count existing admins ≤3 before submitting. Currently relies on WeCom errcode 50080 surface. Revisit Phase C or on user request.
-- **Chunked upload decision** — `src/modules/drive/api/file.ts` exports `uploadInit`/`uploadPart` and `src/modules/drive/api/types.ts` defines request/response types, but no MCP tool exposes them (`drive_file_upload` description: "Chunked upload intentionally not exposed"). Decide: delete dead API surface, OR keep as future-hook with explicit comment. Revisit Phase F when considering API coverage.
+- **drive_add_space_acl admin-cap preflight** (spec §4.3 line 2495) — add preflight via `drive_get_space_info` to count existing admins ≤3 before submitting. Currently relies on WeCom errcode 50080 surface. Revisit Phase C or on user request.
+- **Chunked upload decision** — `src/modules/drive/api/file.ts` exports `uploadInit`/`uploadPart` and `src/modules/drive/api/types.ts` defines request/response types, but no MCP tool exposes them (`drive_upload_file` description: "Chunked upload intentionally not exposed"). Decide: delete dead API surface, OR keep as future-hook with explicit comment. Revisit Phase F when considering API coverage.
 
 **Phase C (2026-04-21):**
 - **Tighten `ContactGetUserResponse` type** — currently `WeComBaseResponse & User` where `UserSchema` is passthrough; runtime strips privacy fields but type still advertises them. Consider `WeComBaseResponse & Omit<User, UserPrivacyField>` (imports from `src/util/privacy.ts`). Low-impact since MCP layer consumes as JSON; caller-readability improvement. File: `src/modules/contact/api/types.ts:67`.
@@ -880,31 +880,31 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: standard pagination
 - **Verify**: U1-U7 + G1-G3
 
-### T-E.32 — [x] doc_smartsheet_content_priv_get
+### T-E.32 — [x] doc_smartsheet_get_content_priv
 
 - **Status**: completed
 - **Change**: `type: z.enum([1, 2])`; when type=2, `rule_id_list` required
 - **Verify**: U1-U7 + C1-C2
 
-### T-E.33 — [x] doc_smartsheet_content_priv_update
+### T-E.33 — [x] doc_smartsheet_update_content_priv
 
 - **Status**: completed
 - **Change**: complex conditional refinements (type=1 requires field_default_rule, type=2 forbids it); `record_priv` required when priv=2/3; CREATED_USER literal for record-creator match
 - **Verify**: U1-U7 + C1-C2 + boundary tests for priv_list
 
-### T-E.34 — [x] doc_smartsheet_content_priv_create_rule
+### T-E.34 — [x] doc_smartsheet_create_content_priv_rule
 
 - **Status**: completed
 - **Change**: `name` uniqueness; 20-rule cap
 - **Verify**: U1-U7
 
-### T-E.35 — [x] doc_smartsheet_content_priv_update_rule_members
+### T-E.35 — [x] doc_smartsheet_update_content_priv_rule_members
 
 - **Status**: completed
 - **Change**: per-rule 50-member cap
 - **Verify**: U1-U7
 
-### T-E.36 — [x] doc_smartsheet_content_priv_delete_rule
+### T-E.36 — [x] doc_smartsheet_delete_content_priv_rule
 
 - **Status**: completed
 - **Change**: cannot delete type=1 (all-member); only type=2; `destructiveHint: true`
@@ -998,9 +998,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 - **Status**: completed
 
-### T-E.50 — [~] audit: unify tool naming to verb-first across all modules
+### T-E.50 — [x] audit: unify tool naming to verb-first across all modules
 
-- **Status**: in_progress
+- **Status**: completed
 - **Kind**: audit
 - **Spec anchors**: §3.2 Naming (rewritten to strict verb-first)
 - **Supersedes**: T-A.* (drive tools), T-E.32, T-E.33, T-E.34, T-E.35, T-E.36 (smartsheet content_priv)

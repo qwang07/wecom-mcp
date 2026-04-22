@@ -681,7 +681,7 @@ export function registerSmartsheetTools(
 
   // ── Content permission operations (T-E.32..36) ────────────────────────
   server.registerTool(
-    "doc_smartsheet_content_priv_get",
+    "doc_smartsheet_get_content_priv",
     {
       description:
         "Query content-permission rules on a WeCom smartsheet. type=1 fetches the unique all-member rule (omit rule_id_list); type=2 fetches specific extra rules — pass rule_id_list with the rule IDs to retrieve. Response returns rule_list[] with full ContentRule shapes including priv_list (sheet/field/record-level permission subtrees, passed through opaque per spec).",
@@ -707,10 +707,10 @@ export function registerSmartsheetTools(
   );
 
   server.registerTool(
-    "doc_smartsheet_content_priv_update",
+    "doc_smartsheet_update_content_priv",
     {
       description:
-        "Set per-sheet privilege configuration on a WeCom smartsheet content-permission rule. type=1 targets the all-member rule (rule_id MUST be omitted); type=2 targets an extra rule (rule_id REQUIRED). name optional rename for type=2 only. priv_list[] carries SheetContentPriv subtrees (passthrough at MCP layer; nested shape rules: type=1 requires field_priv.field_default_rule, type=2 forbids it; record_priv required when priv=2/3 — WeCom validates server-side). Use priv_list[].clear=true to reset a sheet's rule to defaults. Record-condition field_id can be the literal 'CREATED_USER' for record-creator match. To modify roster of a type=2 rule, use doc_smartsheet_content_priv_update_rule_members instead.",
+        "Set per-sheet privilege configuration on a WeCom smartsheet content-permission rule. type=1 targets the all-member rule (rule_id MUST be omitted); type=2 targets an extra rule (rule_id REQUIRED). name optional rename for type=2 only. priv_list[] carries SheetContentPriv subtrees (passthrough at MCP layer; nested shape rules: type=1 requires field_priv.field_default_rule, type=2 forbids it; record_priv required when priv=2/3 — WeCom validates server-side). Use priv_list[].clear=true to reset a sheet's rule to defaults. Record-condition field_id can be the literal 'CREATED_USER' for record-creator match. To modify roster of a type=2 rule, use doc_smartsheet_update_content_priv_rule_members instead.",
       inputSchema: {
         docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
         type: ContentRuleTypeSchema.describe(
@@ -753,7 +753,7 @@ export function registerSmartsheetTools(
   );
 
   server.registerTool(
-    "doc_smartsheet_content_priv_create_rule",
+    "doc_smartsheet_create_content_priv_rule",
     {
       description:
         "Create a new EMPTY extra-permission rule on a WeCom smartsheet. Returns the assigned rule_id — persist it for downstream content_priv_update (configure permissions) and content_priv_update_rule_members (assign members) calls. name MUST be unique within the smartsheet. Server-wide cap: <=20 extra rules per smartsheet. Typical workflow: create_rule -> content_priv_update(type=2, rule_id, priv_list) -> content_priv_update_rule_members(add_member_range).",
@@ -771,7 +771,7 @@ export function registerSmartsheetTools(
   );
 
   server.registerTool(
-    "doc_smartsheet_content_priv_update_rule_members",
+    "doc_smartsheet_update_content_priv_rule_members",
     {
       description:
         "Add and/or remove members on a WeCom smartsheet extra-permission rule. Batch-capable in both directions. PER-RULE CAP: <=50 members (sum of pre-existing + added - removed must stay within cap; preflight via content_priv_get to count). At least one of add_member_range/del_member_range must be provided (handler-enforced). No annotation (write).",
@@ -806,7 +806,7 @@ export function registerSmartsheetTools(
   );
 
   server.registerTool(
-    "doc_smartsheet_content_priv_delete_rule",
+    "doc_smartsheet_delete_content_priv_rule",
     {
       description:
         "Delete one or more EXTRA-permission rules (type=2) from a WeCom smartsheet in batch. CANNOT delete the all-member rule (type=1). IRREVERSIBLE — rule definitions and member rosters are permanently removed; per-sheet privileges that depended on these rules revert.",

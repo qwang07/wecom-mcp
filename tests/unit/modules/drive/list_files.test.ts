@@ -17,7 +17,7 @@ import {
 function registerAndGet(api: FileApi): ToolView {
   const server = makeServer();
   registerFileTools(server, api);
-  return getRegisteredTool(server, "drive_file_list");
+  return getRegisteredTool(server, "drive_list_files");
 }
 const stubApi = (list: FileApi["list"]) => stubFileApi({ list });
 
@@ -53,7 +53,7 @@ const page2: FileListResponse = {
 
 const validArgs = { spaceid: "s1", fatherid: "s1", sort_type: 1, start: 0, limit: 50 };
 
-describe("drive_file_list — U1 success", () => {
+describe("drive_list_files — U1 success", () => {
   test("valid input forwards all fields and returns MCP success", async () => {
     const calls: FileListRequest[] = [];
     const { call } = registerAndGet(
@@ -72,14 +72,14 @@ describe("drive_file_list — U1 success", () => {
   });
 });
 
-describe("drive_file_list — annotations", () => {
+describe("drive_list_files — annotations", () => {
   test("registered with readOnlyHint: true", () => {
     const { annotations } = registerAndGet(stubApi(async () => page1));
     expect(annotations?.readOnlyHint).toBe(true);
   });
 });
 
-describe("drive_file_list — U2/U3 zod input validation (required fields)", () => {
+describe("drive_list_files — U2/U3 zod input validation (required fields)", () => {
   test("U2: missing spaceid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => page1));
     const { spaceid: _, ...rest } = validArgs;
@@ -144,7 +144,7 @@ describe("drive_file_list — U2/U3 zod input validation (required fields)", () 
   });
 });
 
-describe("drive_file_list — G1/G2/G3 pagination", () => {
+describe("drive_list_files — G1/G2/G3 pagination", () => {
   test("G1: first page returns has_more=true with next_start cursor", async () => {
     const { call } = registerAndGet(stubApi(async () => page1));
     const res = await call(validArgs);
@@ -179,7 +179,7 @@ describe("drive_file_list — G1/G2/G3 pagination", () => {
   });
 });
 
-describe("drive_file_list — U4/U6/U7 error handling", () => {
+describe("drive_list_files — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {
@@ -213,7 +213,7 @@ describe("drive_file_list — U4/U6/U7 error handling", () => {
   });
 });
 
-describe("drive_file_list — userid stripping", () => {
+describe("drive_list_files — userid stripping", () => {
   test("top-level userid is not forwarded to API", async () => {
     const calls: FileListRequest[] = [];
     const { call } = registerAndGet(

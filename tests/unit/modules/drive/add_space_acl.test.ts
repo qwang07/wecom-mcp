@@ -14,7 +14,7 @@ import {
 function registerAndGet(api: PermissionApi): ToolView {
   const server = makeServer();
   registerPermissionTools(server, api);
-  return getRegisteredTool(server, "drive_space_acl_add");
+  return getRegisteredTool(server, "drive_add_space_acl");
 }
 const stubApi = (spaceAclAdd: PermissionApi["spaceAclAdd"]) =>
   stubPermissionApi({ spaceAclAdd });
@@ -25,7 +25,7 @@ const userAuth1 = { type: 1, userid: "u-1", auth: 1 };
 const userAdmin = { type: 1, userid: "u-admin", auth: 7 };
 const deptAuth1 = { type: 2, departmentid: 10, auth: 1 };
 
-describe("drive_space_acl_add — U1 success", () => {
+describe("drive_add_space_acl — U1 success", () => {
   test("valid input forwards spaceid + auth_info to api.spaceAclAdd", async () => {
     const calls: SpaceAclAddRequest[] = [];
     const { call } = registerAndGet(
@@ -53,7 +53,7 @@ describe("drive_space_acl_add — U1 success", () => {
   });
 });
 
-describe("drive_space_acl_add — U2/U3 zod input validation", () => {
+describe("drive_add_space_acl — U2/U3 zod input validation", () => {
   test("U2: missing spaceid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({ auth_info: [userAuth1] }).success).toBe(false);
@@ -70,7 +70,7 @@ describe("drive_space_acl_add — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_space_acl_add — X1-X4 XOR between userid and departmentid (per-entry)", () => {
+describe("drive_add_space_acl — X1-X4 XOR between userid and departmentid (per-entry)", () => {
   test("X1: both userid and departmentid set on same entry → rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     const bad = {
@@ -101,7 +101,7 @@ describe("drive_space_acl_add — X1-X4 XOR between userid and departmentid (per
   });
 });
 
-describe("drive_space_acl_add — A1-A3 auth value subset {1, 7}", () => {
+describe("drive_add_space_acl — A1-A3 auth value subset {1, 7}", () => {
   test("A2: auth=1 accepted", async () => {
     const { call } = registerAndGet(stubApi(async () => ok));
     const res = await call({ spaceid: "s1", auth_info: [{ type: 1, userid: "u", auth: 1 }] });
@@ -143,7 +143,7 @@ describe("drive_space_acl_add — A1-A3 auth value subset {1, 7}", () => {
   });
 });
 
-describe("drive_space_acl_add — department cannot have auth=7", () => {
+describe("drive_add_space_acl — department cannot have auth=7", () => {
   test("REJECTS type=2 (department) with auth=7 (admin)", async () => {
     const { call } = registerAndGet(stubApi(async () => ok));
     const res = await call({
@@ -164,7 +164,7 @@ describe("drive_space_acl_add — department cannot have auth=7", () => {
   });
 });
 
-describe("drive_space_acl_add — U4/U6/U7 error handling", () => {
+describe("drive_add_space_acl — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

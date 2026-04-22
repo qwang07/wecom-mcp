@@ -17,14 +17,14 @@ import {
 function registerAndGet(api: PermissionApi): ToolView {
   const server = makeServer();
   registerPermissionTools(server, api);
-  return getRegisteredTool(server, "drive_space_setting");
+  return getRegisteredTool(server, "drive_update_space_setting");
 }
 const stubApi = (spaceSetting: PermissionApi["spaceSetting"]) =>
   stubPermissionApi({ spaceSetting });
 
 const ok: WeComBaseResponse = { errcode: 0, errmsg: "ok" };
 
-describe("drive_space_setting — U1 success (PATCH semantics)", () => {
+describe("drive_update_space_setting — U1 success (PATCH semantics)", () => {
   test("spaceid alone accepted — omitted fields retain prior values", async () => {
     const calls: SpaceSettingRequest[] = [];
     const { call } = registerAndGet(
@@ -75,7 +75,7 @@ describe("drive_space_setting — U1 success (PATCH semantics)", () => {
   });
 });
 
-describe("drive_space_setting — U2/U3 zod input validation", () => {
+describe("drive_update_space_setting — U2/U3 zod input validation", () => {
   test("U2: missing spaceid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({}).success).toBe(false);
@@ -129,7 +129,7 @@ describe("drive_space_setting — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_space_setting — UI-only fields are NOT accepted (removed from shape)", () => {
+describe("drive_update_space_setting — UI-only fields are NOT accepted (removed from shape)", () => {
   test("add_member_only_admin, enable_share_url, etc. not in schema (stripped if sent)", async () => {
     const calls: SpaceSettingRequest[] = [];
     const { call } = registerAndGet(
@@ -152,7 +152,7 @@ describe("drive_space_setting — UI-only fields are NOT accepted (removed from 
   });
 });
 
-describe("drive_space_setting — U4/U6/U7 error handling", () => {
+describe("drive_update_space_setting — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

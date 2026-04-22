@@ -17,7 +17,7 @@ import {
 function registerAndGet(api: PermissionApi): ToolView {
   const server = makeServer();
   registerPermissionTools(server, api);
-  return getRegisteredTool(server, "drive_file_acl_del");
+  return getRegisteredTool(server, "drive_delete_file_acl");
 }
 const stubApi = (fileAclDel: PermissionApi["fileAclDel"]) =>
   stubPermissionApi({ fileAclDel });
@@ -37,7 +37,7 @@ afterEach(() => {
   console.warn = origWarn;
 });
 
-describe("drive_file_acl_del — U1 success", () => {
+describe("drive_delete_file_acl — U1 success", () => {
   test("forwards fileid + auth_info entries (no auth field)", async () => {
     const calls: FileAclDelRequest[] = [];
     const { call } = registerAndGet(
@@ -55,14 +55,14 @@ describe("drive_file_acl_del — U1 success", () => {
   });
 });
 
-describe("drive_file_acl_del — D1 destructive annotation", () => {
+describe("drive_delete_file_acl — D1 destructive annotation", () => {
   test("registered with destructiveHint: true", () => {
     const { annotations } = registerAndGet(stubApi(async () => ok));
     expect(annotations?.destructiveHint).toBe(true);
   });
 });
 
-describe("drive_file_acl_del — userid required unconditionally", () => {
+describe("drive_delete_file_acl — userid required unconditionally", () => {
   test("missing userid rejected (even when departmentid provided)", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(
@@ -84,7 +84,7 @@ describe("drive_file_acl_del — userid required unconditionally", () => {
   });
 });
 
-describe("drive_file_acl_del — U2/U3 zod validation", () => {
+describe("drive_delete_file_acl — U2/U3 zod validation", () => {
   test("U2: missing fileid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({ auth_info: [validEntry] }).success).toBe(false);
@@ -127,7 +127,7 @@ describe("drive_file_acl_del — U2/U3 zod validation", () => {
   });
 });
 
-describe("drive_file_acl_del — deprecation warning", () => {
+describe("drive_delete_file_acl — deprecation warning", () => {
   test("console.warn fires per entry with userid-only transition hint", async () => {
     const { call } = registerAndGet(stubApi(async () => ok));
     await call({ fileid: "f", auth_info: [validEntry, { type: 2, userid: "u-2", departmentid: 5 }] });
@@ -138,7 +138,7 @@ describe("drive_file_acl_del — deprecation warning", () => {
   });
 });
 
-describe("drive_file_acl_del — U4/U6/U7 error handling", () => {
+describe("drive_delete_file_acl — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

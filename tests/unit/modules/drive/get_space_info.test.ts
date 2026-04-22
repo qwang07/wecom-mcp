@@ -20,11 +20,11 @@ const canonicalResponse = fixture as SpaceInfoResponse;
 function registerAndGet(api: SpaceApi): ToolView {
   const server = makeServer();
   registerSpaceTools(server, api, undefined);
-  return getRegisteredTool(server, "drive_space_info");
+  return getRegisteredTool(server, "drive_get_space_info");
 }
 const stubApi = (info: SpaceApi["info"]) => stubSpaceApi({ info });
 
-describe("drive_space_info — U1 success shape", () => {
+describe("drive_get_space_info — U1 success shape", () => {
   test("valid input returns spec-canonical fixture via MCP", async () => {
     const { call } = registerAndGet(stubApi(async () => canonicalResponse));
     const res = await call({ spaceid: "s-fixture-1" });
@@ -52,14 +52,14 @@ describe("drive_space_info — U1 success shape", () => {
   });
 });
 
-describe("drive_space_info — annotations", () => {
+describe("drive_get_space_info — annotations", () => {
   test("tool is registered with readOnlyHint: true", () => {
     const { annotations } = registerAndGet(stubApi(async () => canonicalResponse));
     expect(annotations?.readOnlyHint).toBe(true);
   });
 });
 
-describe("drive_space_info — U2/U3 zod input validation", () => {
+describe("drive_get_space_info — U2/U3 zod input validation", () => {
   test("U2: missing spaceid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => canonicalResponse));
     expect(inputSchema.safeParse({}).success).toBe(false);
@@ -71,7 +71,7 @@ describe("drive_space_info — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_space_info — U4/U6/U7 error handling", () => {
+describe("drive_get_space_info — U4/U6/U7 error handling", () => {
   test("U4: WeCom errcode non-zero surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {
@@ -105,7 +105,7 @@ describe("drive_space_info — U4/U6/U7 error handling", () => {
   });
 });
 
-describe("drive_space_info — endpoint", () => {
+describe("drive_get_space_info — endpoint", () => {
   function fakeTokenManager(): TokenManager {
     return { async getToken() { return "tok"; }, invalidate() {} };
   }

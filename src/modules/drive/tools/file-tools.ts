@@ -9,7 +9,7 @@ const MAX_BASE64_UPLOAD_LEN = 13_981_016;
 
 export function registerFileTools(server: McpServer, api: FileApi): void {
   server.registerTool(
-    "drive_file_list",
+    "drive_list_files",
     {
       description:
         "List files and subfolders directly under a folder in a WeCom Drive space. Paginated; does NOT recurse.",
@@ -45,7 +45,7 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
   );
 
   server.registerTool(
-    "drive_file_info",
+    "drive_get_file_info",
     {
       description:
         "Get metadata for a single file or folder in a WeCom Drive space. Returns FileItem; url is present for WeDoc types (3/4/5/6).",
@@ -58,7 +58,7 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
   );
 
   server.registerTool(
-    "drive_file_download",
+    "drive_download_file",
     {
       description:
         "Get a temporary download URL for a WeCom Drive regular file (file_type=2). URL + cookie valid for 2 hours. WeDoc types (3/4/5/6) are not downloadable — use file_info/file_list url field instead.",
@@ -71,7 +71,7 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
   );
 
   server.registerTool(
-    "drive_file_create",
+    "drive_create_file",
     {
       description:
         "Create a folder, document, or spreadsheet in a WeCom Drive space. file_type: 1=folder, 3=doc, 4=sheet. For regular files (file_type=2) use file_upload. Note: files created here cannot be edited via Doc APIs — use doc_create for API-manageable docs.",
@@ -97,7 +97,7 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
   );
 
   server.registerTool(
-    "drive_file_upload",
+    "drive_upload_file",
     {
       description:
         "Upload a single file (≤10 MB) to a WeCom Drive space as raw base64. Chunked upload (>10 MB) is intentionally not exposed. NOTE: file_base64_content must be raw base64 WITHOUT data:... URI prefix.",
@@ -133,10 +133,10 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
   );
 
   server.registerTool(
-    "drive_file_rename",
+    "drive_rename_file",
     {
       description:
-        "Rename a file or folder in a WeCom Drive space. Returns updated file metadata (Omit<FileItem, 'url'>); call drive_file_info afterward if you need the URL for WeDoc types.",
+        "Rename a file or folder in a WeCom Drive space. Returns updated file metadata (Omit<FileItem, 'url'>); call drive_get_file_info afterward if you need the URL for WeDoc types.",
       inputSchema: {
         fileid: z.string().describe("File ID"),
         new_name: z
@@ -152,7 +152,7 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
   );
 
   server.registerTool(
-    "drive_file_move",
+    "drive_move_file",
     {
       description:
         "Move one or more files/folders to a new parent folder in a WeCom Drive space. Batch-capable.",
@@ -182,7 +182,7 @@ export function registerFileTools(server: McpServer, api: FileApi): void {
   );
 
   server.registerTool(
-    "drive_file_delete",
+    "drive_delete_file",
     {
       description:
         "Delete one or more files/folders from a WeCom Drive space. Irreversible. Folder deletion cascades into contents.",

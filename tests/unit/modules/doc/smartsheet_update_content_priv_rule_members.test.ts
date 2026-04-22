@@ -22,13 +22,13 @@ const okResponse: SmartsheetContentPrivUpdateRuleMembersResponse = {
 function registerAndGet(api: SmartsheetApi): ToolView {
   const server = makeServer();
   registerSmartsheetTools(server, api);
-  return getRegisteredTool(server, "doc_smartsheet_content_priv_update_rule_members");
+  return getRegisteredTool(server, "doc_smartsheet_update_content_priv_rule_members");
 }
 const stubApi = (
   contentPrivUpdateRuleMembers: SmartsheetApi["contentPrivUpdateRuleMembers"],
 ) => stubSmartsheetApi({ contentPrivUpdateRuleMembers });
 
-describe("doc_smartsheet_content_priv_update_rule_members — U1 success", () => {
+describe("doc_smartsheet_update_content_priv_rule_members — U1 success", () => {
   test("add only accepted", async () => {
     const calls: SmartsheetContentPrivUpdateRuleMembersRequest[] = [];
     const { call } = registerAndGet(
@@ -75,7 +75,7 @@ describe("doc_smartsheet_content_priv_update_rule_members — U1 success", () =>
   });
 });
 
-describe("doc_smartsheet_content_priv_update_rule_members — no annotation (write)", () => {
+describe("doc_smartsheet_update_content_priv_rule_members — no annotation (write)", () => {
   test("no readOnlyHint / destructiveHint", () => {
     const { annotations } = registerAndGet(stubApi(async () => okResponse));
     expect(annotations?.readOnlyHint).toBeUndefined();
@@ -83,7 +83,7 @@ describe("doc_smartsheet_content_priv_update_rule_members — no annotation (wri
   });
 });
 
-describe("doc_smartsheet_content_priv_update_rule_members — U2/U3 zod validation", () => {
+describe("doc_smartsheet_update_content_priv_rule_members — U2/U3 zod validation", () => {
   test("U2: missing docid / rule_id rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => okResponse));
     expect(
@@ -117,7 +117,7 @@ describe("doc_smartsheet_content_priv_update_rule_members — U2/U3 zod validati
   });
 });
 
-describe("doc_smartsheet_content_priv_update_rule_members — at-least-one (handler)", () => {
+describe("doc_smartsheet_update_content_priv_rule_members — at-least-one (handler)", () => {
   test("neither add nor del rejected", async () => {
     const { call } = registerAndGet(stubApi(async () => okResponse));
     const res = await call({ docid: "d", rule_id: 1 });
@@ -126,7 +126,7 @@ describe("doc_smartsheet_content_priv_update_rule_members — at-least-one (hand
   });
 });
 
-describe("doc_smartsheet_content_priv_update_rule_members — U4/U7 error handling", () => {
+describe("doc_smartsheet_update_content_priv_rule_members — U4/U7 error handling", () => {
   test("U4: non-zero errcode surfaces (e.g. 50-cap exceeded)", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

@@ -19,12 +19,12 @@ const okResponse: SmartsheetContentPrivDeleteRuleResponse = { errcode: 0, errmsg
 function registerAndGet(api: SmartsheetApi): ToolView {
   const server = makeServer();
   registerSmartsheetTools(server, api);
-  return getRegisteredTool(server, "doc_smartsheet_content_priv_delete_rule");
+  return getRegisteredTool(server, "doc_smartsheet_delete_content_priv_rule");
 }
 const stubApi = (contentPrivDeleteRule: SmartsheetApi["contentPrivDeleteRule"]) =>
   stubSmartsheetApi({ contentPrivDeleteRule });
 
-describe("doc_smartsheet_content_priv_delete_rule — U1 success", () => {
+describe("doc_smartsheet_delete_content_priv_rule — U1 success", () => {
   test("single rule_id accepted", async () => {
     const { call } = registerAndGet(stubApi(async () => okResponse));
     const res = await call({ docid: "d", rule_id_list: [42] });
@@ -44,7 +44,7 @@ describe("doc_smartsheet_content_priv_delete_rule — U1 success", () => {
   });
 });
 
-describe("doc_smartsheet_content_priv_delete_rule — destructiveHint", () => {
+describe("doc_smartsheet_delete_content_priv_rule — destructiveHint", () => {
   test("registered with destructiveHint: true", () => {
     const { annotations } = registerAndGet(stubApi(async () => okResponse));
     expect(annotations?.destructiveHint).toBe(true);
@@ -52,7 +52,7 @@ describe("doc_smartsheet_content_priv_delete_rule — destructiveHint", () => {
   });
 });
 
-describe("doc_smartsheet_content_priv_delete_rule — U2/U3 zod validation", () => {
+describe("doc_smartsheet_delete_content_priv_rule — U2/U3 zod validation", () => {
   test("U2: missing required fields rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => okResponse));
     expect(inputSchema.safeParse({ rule_id_list: [1] }).success).toBe(false);
@@ -72,7 +72,7 @@ describe("doc_smartsheet_content_priv_delete_rule — U2/U3 zod validation", () 
   });
 });
 
-describe("doc_smartsheet_content_priv_delete_rule — U4/U7 error handling", () => {
+describe("doc_smartsheet_delete_content_priv_rule — U4/U7 error handling", () => {
   test("U4: non-zero errcode surfaces", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

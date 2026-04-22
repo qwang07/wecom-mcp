@@ -17,14 +17,14 @@ import {
 function registerAndGet(api: PermissionApi): ToolView {
   const server = makeServer();
   registerPermissionTools(server, api);
-  return getRegisteredTool(server, "drive_space_acl_del");
+  return getRegisteredTool(server, "drive_delete_space_acl");
 }
 const stubApi = (spaceAclDel: PermissionApi["spaceAclDel"]) =>
   stubPermissionApi({ spaceAclDel });
 
 const ok: WeComBaseResponse = { errcode: 0, errmsg: "ok" };
 
-describe("drive_space_acl_del — U1 success", () => {
+describe("drive_delete_space_acl — U1 success", () => {
   test("valid input forwards spaceid + auth_info entries", async () => {
     const calls: SpaceAclDelRequest[] = [];
     const { call } = registerAndGet(
@@ -43,14 +43,14 @@ describe("drive_space_acl_del — U1 success", () => {
   });
 });
 
-describe("drive_space_acl_del — D1 destructive annotation", () => {
+describe("drive_delete_space_acl — D1 destructive annotation", () => {
   test("tool registered with destructiveHint: true", () => {
     const { annotations } = registerAndGet(stubApi(async () => ok));
     expect(annotations?.destructiveHint).toBe(true);
   });
 });
 
-describe("drive_space_acl_del — auth_info entries are SpaceAclDelEntry (no auth field)", () => {
+describe("drive_delete_space_acl — auth_info entries are SpaceAclDelEntry (no auth field)", () => {
   test("entries without `auth` accepted", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(
@@ -80,7 +80,7 @@ describe("drive_space_acl_del — auth_info entries are SpaceAclDelEntry (no aut
   });
 });
 
-describe("drive_space_acl_del — U2/U3 zod input validation", () => {
+describe("drive_delete_space_acl — U2/U3 zod input validation", () => {
   test("U2: missing spaceid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(
@@ -101,7 +101,7 @@ describe("drive_space_acl_del — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_space_acl_del — X1-X4 XOR between userid and departmentid", () => {
+describe("drive_delete_space_acl — X1-X4 XOR between userid and departmentid", () => {
   test("X1: both userid and departmentid → rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(
@@ -143,7 +143,7 @@ describe("drive_space_acl_del — X1-X4 XOR between userid and departmentid", ()
   });
 });
 
-describe("drive_space_acl_del — U4/U6/U7 error handling", () => {
+describe("drive_delete_space_acl — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

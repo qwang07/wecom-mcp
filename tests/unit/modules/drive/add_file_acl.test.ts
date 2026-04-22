@@ -14,7 +14,7 @@ import {
 function registerAndGet(api: PermissionApi): ToolView {
   const server = makeServer();
   registerPermissionTools(server, api);
-  return getRegisteredTool(server, "drive_file_acl_add");
+  return getRegisteredTool(server, "drive_add_file_acl");
 }
 const stubApi = (fileAclAdd: PermissionApi["fileAclAdd"]) =>
   stubPermissionApi({ fileAclAdd });
@@ -36,7 +36,7 @@ afterEach(() => {
   console.warn = origWarn;
 });
 
-describe("drive_file_acl_add — U1 success", () => {
+describe("drive_add_file_acl — U1 success", () => {
   test("valid input forwards fileid + auth_info", async () => {
     const calls: FileAclAddRequest[] = [];
     const { call } = registerAndGet(
@@ -52,7 +52,7 @@ describe("drive_file_acl_add — U1 success", () => {
   });
 });
 
-describe("drive_file_acl_add — A1-A3 auth value subset (only {1})", () => {
+describe("drive_add_file_acl — A1-A3 auth value subset (only {1})", () => {
   test("A2: auth=1 accepted", async () => {
     const { call } = registerAndGet(stubApi(async () => ok));
     const res = await call({ fileid: "f", auth_info: [{ type: 1, userid: "u", auth: 1 }] });
@@ -84,7 +84,7 @@ describe("drive_file_acl_add — A1-A3 auth value subset (only {1})", () => {
   });
 });
 
-describe("drive_file_acl_add — userid required unconditionally", () => {
+describe("drive_add_file_acl — userid required unconditionally", () => {
   test("missing userid rejected (even when departmentid provided)", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(
@@ -116,7 +116,7 @@ describe("drive_file_acl_add — userid required unconditionally", () => {
   });
 });
 
-describe("drive_file_acl_add — U2/U3 zod validation", () => {
+describe("drive_add_file_acl — U2/U3 zod validation", () => {
   test("U2: missing fileid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({ auth_info: [validEntry] }).success).toBe(false);
@@ -143,7 +143,7 @@ describe("drive_file_acl_add — U2/U3 zod validation", () => {
   });
 });
 
-describe("drive_file_acl_add — deprecation warning", () => {
+describe("drive_add_file_acl — deprecation warning", () => {
   test("console.warn fires for each entry (type/departmentid deprecated)", async () => {
     const { call } = registerAndGet(stubApi(async () => ok));
     await call({ fileid: "f", auth_info: [validEntry, { ...validEntry, userid: "u-2" }] });
@@ -164,7 +164,7 @@ describe("drive_file_acl_add — deprecation warning", () => {
   });
 });
 
-describe("drive_file_acl_add — U4/U6/U7 error handling", () => {
+describe("drive_add_file_acl — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

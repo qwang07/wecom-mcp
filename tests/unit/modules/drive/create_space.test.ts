@@ -17,13 +17,13 @@ import {
 function registerAndGet(api: SpaceApi, adminUserid?: string): ToolView {
   const server = makeServer();
   registerSpaceTools(server, api, adminUserid);
-  return getRegisteredTool(server, "drive_space_create");
+  return getRegisteredTool(server, "drive_create_space");
 }
 const stubApi = (create: SpaceApi["create"]) => stubSpaceApi({ create });
 
 const ok: SpaceCreateResponse = { errcode: 0, errmsg: "ok", spaceid: "S1" };
 
-describe("drive_space_create — U1 success shape", () => {
+describe("drive_create_space — U1 success shape", () => {
   test("valid minimal input returns MCP success with api call", async () => {
     const calls: SpaceCreateRequest[] = [];
     const { call } = registerAndGet(
@@ -41,7 +41,7 @@ describe("drive_space_create — U1 success shape", () => {
   });
 });
 
-describe("drive_space_create — admin auto-injection", () => {
+describe("drive_create_space — admin auto-injection", () => {
   test("injects admin at type=1 auth=7 when adminUserid set and auth_info omitted", async () => {
     const calls: SpaceCreateRequest[] = [];
     const { call } = registerAndGet(
@@ -110,7 +110,7 @@ describe("drive_space_create — admin auto-injection", () => {
   });
 });
 
-describe("drive_space_create — U2/U3 zod input validation", () => {
+describe("drive_create_space — U2/U3 zod input validation", () => {
   test("U2: missing space_name rejected by inputSchema", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({}).success).toBe(false);
@@ -178,7 +178,7 @@ describe("drive_space_create — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_space_create — A1/A2 auth-value subset validation", () => {
+describe("drive_create_space — A1/A2 auth-value subset validation", () => {
   test("A2: auth_info with allowed values 1/4/7 accepted", async () => {
     const calls: SpaceCreateRequest[] = [];
     const { call } = registerAndGet(
@@ -226,7 +226,7 @@ describe("drive_space_create — A1/A2 auth-value subset validation", () => {
   });
 });
 
-describe("drive_space_create — U4/U6/U7 error handling", () => {
+describe("drive_create_space — U4/U6/U7 error handling", () => {
   test("U4: WeCom errcode non-zero surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

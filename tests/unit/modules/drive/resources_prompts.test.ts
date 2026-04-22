@@ -33,33 +33,33 @@ describe("drive prompts — registration", () => {
 });
 
 describe("drive prompts — text references drive_* tools only, no wecom_* leaks", () => {
-  test("organize-space references drive_file_list and drive_file_move", async () => {
+  test("organize-space references drive_list_files and drive_move_file", async () => {
     const server = makeServer();
     registerDrivePrompts(server);
     const text = await getPromptText(server, "organize-space", { spaceid: "s1" });
-    expect(text).toContain("drive_file_list");
-    expect(text).toContain("drive_file_move");
+    expect(text).toContain("drive_list_files");
+    expect(text).toContain("drive_move_file");
     expect(text).not.toMatch(/wecom_/);
   });
 
-  test("share-file references drive_file_info / drive_file_permission / drive_file_acl_add / drive_file_share", async () => {
+  test("share-file references drive_get_file_info / drive_get_file_permission / drive_add_file_acl / drive_share_file", async () => {
     const server = makeServer();
     registerDrivePrompts(server);
     const text = await getPromptText(server, "share-file", { fileid: "f1" });
-    expect(text).toContain("drive_file_info");
-    expect(text).toContain("drive_file_permission");
-    expect(text).toContain("drive_file_acl_add");
-    expect(text).toContain("drive_file_share");
+    expect(text).toContain("drive_get_file_info");
+    expect(text).toContain("drive_get_file_permission");
+    expect(text).toContain("drive_add_file_acl");
+    expect(text).toContain("drive_share_file");
     expect(text).not.toMatch(/wecom_/);
   });
 
-  test("audit-permissions references drive_space_info / drive_file_list / drive_file_permission", async () => {
+  test("audit-permissions references drive_get_space_info / drive_list_files / drive_get_file_permission", async () => {
     const server = makeServer();
     registerDrivePrompts(server);
     const text = await getPromptText(server, "audit-permissions", { spaceid: "s1" });
-    expect(text).toContain("drive_space_info");
-    expect(text).toContain("drive_file_list");
-    expect(text).toContain("drive_file_permission");
+    expect(text).toContain("drive_get_space_info");
+    expect(text).toContain("drive_list_files");
+    expect(text).toContain("drive_get_file_permission");
     expect(text).not.toMatch(/wecom_/);
   });
 });

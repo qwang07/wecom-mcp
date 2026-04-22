@@ -14,7 +14,7 @@ export function registerSpaceTools(
   adminUserid?: string,
 ): void {
   server.registerTool(
-    "drive_space_create",
+    "drive_create_space",
     {
       description:
         "Create a new WeCom Drive space. The configured admin user is auto-added as space admin (type=1, auth=7).",
@@ -35,7 +35,7 @@ export function registerSpaceTools(
     wrapToolHandler((args) => {
       if (args.auth_info) {
         for (const entry of args.auth_info) {
-          validateAuthValue(entry.auth, AUTH_ALLOWED_SPACE_CREATE, "drive_space_create");
+          validateAuthValue(entry.auth, AUTH_ALLOWED_SPACE_CREATE, "drive_create_space");
         }
       }
       const authInfo = [...(args.auth_info ?? [])];
@@ -51,7 +51,7 @@ export function registerSpaceTools(
   );
 
   server.registerTool(
-    "drive_space_info",
+    "drive_get_space_info",
     {
       description:
         "Get WeCom Drive space info via the new_space_info endpoint. Returns members, permissions, and the full secure_setting object.",
@@ -66,7 +66,7 @@ export function registerSpaceTools(
   );
 
   server.registerTool(
-    "drive_space_rename",
+    "drive_rename_space",
     {
       description: "Rename a WeCom Drive space",
       inputSchema: {
@@ -81,7 +81,7 @@ export function registerSpaceTools(
   );
 
   server.registerTool(
-    "drive_space_dismiss",
+    "drive_dismiss_space",
     {
       description:
         "Delete/dismiss a WeCom Drive space. Irreversible — all files and membership data are removed.",

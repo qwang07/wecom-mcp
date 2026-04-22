@@ -133,7 +133,7 @@ export function registerDocManagementTools(
     "doc_share",
     {
       description:
-        "Get a shareable URL for a WeCom document / spreadsheet / smartsheet (docid) OR collection form (formid). Exactly ONE of docid or formid must be provided. Only accessible for entities created by the calling app. Response field is `share_url` (singular — matches drive_file_share; contrasts drive_space_share which uses `space_share_url`).",
+        "Get a shareable URL for a WeCom document / spreadsheet / smartsheet (docid) OR collection form (formid). Exactly ONE of docid or formid must be provided. Only accessible for entities created by the calling app. Response field is `share_url` (singular — matches drive_share_file; contrasts drive_share_space which uses `space_share_url`).",
       inputSchema: {
         docid: z
           .string()

@@ -17,7 +17,7 @@ import {
 function registerAndGet(api: FileApi): ToolView {
   const server = makeServer();
   registerFileTools(server, api);
-  return getRegisteredTool(server, "drive_file_move");
+  return getRegisteredTool(server, "drive_move_file");
 }
 const stubApi = (move: FileApi["move"]) => stubFileApi({ move });
 
@@ -45,7 +45,7 @@ const ok: FileMoveResponse = {
 
 const validArgs = { fatherid: "dest-folder", fileid: ["f-1"] };
 
-describe("drive_file_move — U1 success", () => {
+describe("drive_move_file — U1 success", () => {
   test("valid input forwards fields and returns moved file_list", async () => {
     const calls: FileMoveRequest[] = [];
     const { call } = registerAndGet(
@@ -80,7 +80,7 @@ describe("drive_file_move — U1 success", () => {
   });
 });
 
-describe("drive_file_move — U2/U3 zod input validation", () => {
+describe("drive_move_file — U2/U3 zod input validation", () => {
   test("U2: missing fatherid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({ fileid: ["f"] }).success).toBe(false);
@@ -116,7 +116,7 @@ describe("drive_file_move — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_file_move — U4/U6/U7 error handling", () => {
+describe("drive_move_file — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

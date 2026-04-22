@@ -23,12 +23,12 @@ const okResponse: SmartsheetContentPrivCreateRuleResponse = {
 function registerAndGet(api: SmartsheetApi): ToolView {
   const server = makeServer();
   registerSmartsheetTools(server, api);
-  return getRegisteredTool(server, "doc_smartsheet_content_priv_create_rule");
+  return getRegisteredTool(server, "doc_smartsheet_create_content_priv_rule");
 }
 const stubApi = (contentPrivCreateRule: SmartsheetApi["contentPrivCreateRule"]) =>
   stubSmartsheetApi({ contentPrivCreateRule });
 
-describe("doc_smartsheet_content_priv_create_rule — U1 success", () => {
+describe("doc_smartsheet_create_content_priv_rule — U1 success", () => {
   test("returns rule_id", async () => {
     const { call } = registerAndGet(stubApi(async () => okResponse));
     const res = await call({ docid: "d", name: "Custom" });
@@ -51,7 +51,7 @@ describe("doc_smartsheet_content_priv_create_rule — U1 success", () => {
   });
 });
 
-describe("doc_smartsheet_content_priv_create_rule — no annotation (write)", () => {
+describe("doc_smartsheet_create_content_priv_rule — no annotation (write)", () => {
   test("no readOnlyHint / destructiveHint", () => {
     const { annotations } = registerAndGet(stubApi(async () => okResponse));
     expect(annotations?.readOnlyHint).toBeUndefined();
@@ -59,7 +59,7 @@ describe("doc_smartsheet_content_priv_create_rule — no annotation (write)", ()
   });
 });
 
-describe("doc_smartsheet_content_priv_create_rule — U2/U3 zod validation", () => {
+describe("doc_smartsheet_create_content_priv_rule — U2/U3 zod validation", () => {
   test("U2: missing docid / name rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => okResponse));
     expect(inputSchema.safeParse({ name: "X" }).success).toBe(false);
@@ -77,7 +77,7 @@ describe("doc_smartsheet_content_priv_create_rule — U2/U3 zod validation", () 
   });
 });
 
-describe("doc_smartsheet_content_priv_create_rule — U4/U7 error handling", () => {
+describe("doc_smartsheet_create_content_priv_rule — U4/U7 error handling", () => {
   test("U4: non-zero errcode surfaces (e.g. duplicate or 20-rule cap)", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

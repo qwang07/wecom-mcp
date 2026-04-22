@@ -17,14 +17,14 @@ import {
 function registerAndGet(api: PermissionApi): ToolView {
   const server = makeServer();
   registerPermissionTools(server, api);
-  return getRegisteredTool(server, "drive_file_setting");
+  return getRegisteredTool(server, "drive_update_file_setting");
 }
 const stubApi = (fileSetting: PermissionApi["fileSetting"]) =>
   stubPermissionApi({ fileSetting });
 
 const ok: WeComBaseResponse = { errcode: 0, errmsg: "ok" };
 
-describe("drive_file_setting — U1 success", () => {
+describe("drive_update_file_setting — U1 success", () => {
   test("valid input forwards fields", async () => {
     const calls: FileSettingRequest[] = [];
     const { call } = registerAndGet(
@@ -52,7 +52,7 @@ describe("drive_file_setting — U1 success", () => {
   });
 });
 
-describe("drive_file_setting — auth_scope enum {1..5}", () => {
+describe("drive_update_file_setting — auth_scope enum {1..5}", () => {
   test("accepts 1..5", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     for (const v of [1, 2, 3, 4, 5]) {
@@ -67,7 +67,7 @@ describe("drive_file_setting — auth_scope enum {1..5}", () => {
   });
 });
 
-describe("drive_file_setting — auth enum {1,4} only", () => {
+describe("drive_update_file_setting — auth enum {1,4} only", () => {
   test("A2: auth=1 accepted", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(
@@ -111,7 +111,7 @@ describe("drive_file_setting — auth enum {1,4} only", () => {
   });
 });
 
-describe("drive_file_setting — U2/U3 zod validation", () => {
+describe("drive_update_file_setting — U2/U3 zod validation", () => {
   test("U2: missing fileid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({ auth_scope: 1 }).success).toBe(false);
@@ -128,7 +128,7 @@ describe("drive_file_setting — U2/U3 zod validation", () => {
   });
 });
 
-describe("drive_file_setting — U4/U6/U7 error handling", () => {
+describe("drive_update_file_setting — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

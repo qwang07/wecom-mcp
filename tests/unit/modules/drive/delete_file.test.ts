@@ -14,13 +14,13 @@ import {
 function registerAndGet(api: FileApi): ToolView {
   const server = makeServer();
   registerFileTools(server, api);
-  return getRegisteredTool(server, "drive_file_delete");
+  return getRegisteredTool(server, "drive_delete_file");
 }
 const stubApi = (del: FileApi["delete"]) => stubFileApi({ delete: del });
 
 const ok: WeComBaseResponse = { errcode: 0, errmsg: "ok" };
 
-describe("drive_file_delete — U1 success", () => {
+describe("drive_delete_file — U1 success", () => {
   test("valid input forwards fileid and returns MCP success", async () => {
     const calls: FileDeleteRequest[] = [];
     const { call } = registerAndGet(
@@ -42,14 +42,14 @@ describe("drive_file_delete — U1 success", () => {
   });
 });
 
-describe("drive_file_delete — D1 destructive annotation", () => {
+describe("drive_delete_file — D1 destructive annotation", () => {
   test("tool registered with destructiveHint: true", () => {
     const { annotations } = registerAndGet(stubApi(async () => ok));
     expect(annotations?.destructiveHint).toBe(true);
   });
 });
 
-describe("drive_file_delete — U2/U3 zod input validation", () => {
+describe("drive_delete_file — U2/U3 zod input validation", () => {
   test("U2: missing fileid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({}).success).toBe(false);
@@ -76,7 +76,7 @@ describe("drive_file_delete — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_file_delete — U4/U6/U7 error handling", () => {
+describe("drive_delete_file — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

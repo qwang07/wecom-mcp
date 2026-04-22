@@ -78,7 +78,7 @@ export interface DocGetInfoResponse extends WeComBaseResponse {
 
 // ============================================================================
 // doc_share (T-E.6) — XOR(docid, formid); returns share_url (singular, matches
-// drive_file_share; contrasts drive_space_share's space_share_url)
+// drive_share_file; contrasts drive_share_space's space_share_url)
 // ============================================================================
 
 export interface DocShareRequest {
@@ -655,7 +655,7 @@ export interface ContentRule {
 }
 
 // ============================================================================
-// doc_smartsheet_content_priv_get (T-E.32)
+// doc_smartsheet_get_content_priv (T-E.32)
 // ============================================================================
 
 export interface SmartsheetContentPrivGetRequest {
@@ -669,7 +669,7 @@ export interface SmartsheetContentPrivGetResponse extends WeComBaseResponse {
 }
 
 // ============================================================================
-// doc_smartsheet_content_priv_update (T-E.33) — set per-sheet privilege config
+// doc_smartsheet_update_content_priv (T-E.33) — set per-sheet privilege config
 // ============================================================================
 
 export interface SmartsheetContentPrivUpdateRequest {
@@ -683,7 +683,7 @@ export interface SmartsheetContentPrivUpdateRequest {
 export type SmartsheetContentPrivUpdateResponse = WeComBaseResponse;
 
 // ============================================================================
-// doc_smartsheet_content_priv_create_rule (T-E.34) — bootstrap empty extra rule
+// doc_smartsheet_create_content_priv_rule (T-E.34) — bootstrap empty extra rule
 // ============================================================================
 
 export interface SmartsheetContentPrivCreateRuleRequest {
@@ -696,7 +696,7 @@ export interface SmartsheetContentPrivCreateRuleResponse extends WeComBaseRespon
 }
 
 // ============================================================================
-// doc_smartsheet_content_priv_update_rule_members (T-E.35)
+// doc_smartsheet_update_content_priv_rule_members (T-E.35)
 // At-least-one of add_member_range/del_member_range; per-rule cap 50 members.
 // ============================================================================
 
@@ -710,7 +710,7 @@ export interface SmartsheetContentPrivUpdateRuleMembersRequest {
 export type SmartsheetContentPrivUpdateRuleMembersResponse = WeComBaseResponse;
 
 // ============================================================================
-// doc_smartsheet_content_priv_delete_rule (T-E.36) — batch delete extra rules
+// doc_smartsheet_delete_content_priv_rule (T-E.36) — batch delete extra rules
 // only (cannot delete the all-member rule type=1)
 // ============================================================================
 

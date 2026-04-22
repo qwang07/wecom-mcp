@@ -18,7 +18,7 @@ import {
 function registerAndGet(api: FileApi): ToolView {
   const server = makeServer();
   registerFileTools(server, api);
-  return getRegisteredTool(server, "drive_file_info");
+  return getRegisteredTool(server, "drive_get_file_info");
 }
 const stubApi = (info: FileApi["info"]) => stubFileApi({ info });
 
@@ -43,7 +43,7 @@ const ok: FileInfoResponse = {
   file_info: canonicalFileItem,
 };
 
-describe("drive_file_info — U1 success", () => {
+describe("drive_get_file_info — U1 success", () => {
   test("valid input forwards fileid and returns file_info", async () => {
     const calls: FileInfoRequest[] = [];
     const { call } = registerAndGet(
@@ -62,7 +62,7 @@ describe("drive_file_info — U1 success", () => {
   });
 });
 
-describe("drive_file_info — FileItem type does NOT include create_userid / update_userid", () => {
+describe("drive_get_file_info — FileItem type does NOT include create_userid / update_userid", () => {
   test("a spec-canonical FileItem object without deprecated userid fields type-checks", () => {
     // If FileItem still REQUIRED create_userid/update_userid, this literal would be rejected
     // by TypeScript and `bun test` would refuse to compile. Runtime check is trivial —
@@ -84,14 +84,14 @@ describe("drive_file_info — FileItem type does NOT include create_userid / upd
   });
 });
 
-describe("drive_file_info — annotations", () => {
+describe("drive_get_file_info — annotations", () => {
   test("registered with readOnlyHint: true", () => {
     const { annotations } = registerAndGet(stubApi(async () => ok));
     expect(annotations?.readOnlyHint).toBe(true);
   });
 });
 
-describe("drive_file_info — U2/U3 zod input validation", () => {
+describe("drive_get_file_info — U2/U3 zod input validation", () => {
   test("U2: missing fileid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({}).success).toBe(false);
@@ -103,7 +103,7 @@ describe("drive_file_info — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_file_info — U4/U6/U7 error handling", () => {
+describe("drive_get_file_info — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

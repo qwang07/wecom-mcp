@@ -16,7 +16,7 @@ import {
 function registerAndGet(api: PermissionApi): ToolView {
   const server = makeServer();
   registerPermissionTools(server, api);
-  return getRegisteredTool(server, "drive_file_permission");
+  return getRegisteredTool(server, "drive_get_file_permission");
 }
 const stubApi = (filePermission: PermissionApi["filePermission"]) =>
   stubPermissionApi({ filePermission });
@@ -24,7 +24,7 @@ const stubApi = (filePermission: PermissionApi["filePermission"]) =>
 const fileResponse = fileFixture as FilePermissionResponse;
 const folderResponse = folderFixture as FilePermissionResponse;
 
-describe("drive_file_permission — U1 success: file response shape", () => {
+describe("drive_get_file_permission — U1 success: file response shape", () => {
   test("returns share_range, secure_setting, inherit_father_auth, watermark, file_member_list, co_auth_list", async () => {
     const { call } = registerAndGet(stubApi(async () => fileResponse));
     const res = await call({ fileid: "f-1" });
@@ -46,7 +46,7 @@ describe("drive_file_permission — U1 success: file response shape", () => {
   });
 });
 
-describe("drive_file_permission — U1 success: folder response shape", () => {
+describe("drive_get_file_permission — U1 success: folder response shape", () => {
   test("returns member_list instead of file_member_list; no co_auth_list", async () => {
     const { call } = registerAndGet(stubApi(async () => folderResponse));
     const res = await call({ fileid: "folder-1" });
@@ -61,14 +61,14 @@ describe("drive_file_permission — U1 success: folder response shape", () => {
   });
 });
 
-describe("drive_file_permission — annotations", () => {
+describe("drive_get_file_permission — annotations", () => {
   test("registered with readOnlyHint: true", () => {
     const { annotations } = registerAndGet(stubApi(async () => fileResponse));
     expect(annotations?.readOnlyHint).toBe(true);
   });
 });
 
-describe("drive_file_permission — corp_internal_auth/corp_external_auth typed as number (not enum)", () => {
+describe("drive_get_file_permission — corp_internal_auth/corp_external_auth typed as number (not enum)", () => {
   test("accepts opaque corp_internal_auth=2 (value in docs without explanation)", async () => {
     const custom: FilePermissionResponse = {
       ...folderResponse,
@@ -82,7 +82,7 @@ describe("drive_file_permission — corp_internal_auth/corp_external_auth typed 
   });
 });
 
-describe("drive_file_permission — U2/U3 zod input validation", () => {
+describe("drive_get_file_permission — U2/U3 zod input validation", () => {
   test("U2: missing fileid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => fileResponse));
     expect(inputSchema.safeParse({}).success).toBe(false);
@@ -94,7 +94,7 @@ describe("drive_file_permission — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_file_permission — U4/U6/U7 error handling", () => {
+describe("drive_get_file_permission — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

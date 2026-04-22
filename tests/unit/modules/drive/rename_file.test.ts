@@ -14,7 +14,7 @@ import {
 function registerAndGet(api: FileApi): ToolView {
   const server = makeServer();
   registerFileTools(server, api);
-  return getRegisteredTool(server, "drive_file_rename");
+  return getRegisteredTool(server, "drive_rename_file");
 }
 const stubApi = (rename: FileApi["rename"]) => stubFileApi({ rename });
 
@@ -38,7 +38,7 @@ const ok: FileRenameResponse = {
 
 const validArgs = { fileid: "f-1", new_name: "renamed.doc" };
 
-describe("drive_file_rename — U1 success", () => {
+describe("drive_rename_file — U1 success", () => {
   test("returns updated file (Omit<FileItem, 'url'>)", async () => {
     const calls: FileRenameRequest[] = [];
     const { call } = registerAndGet(
@@ -58,7 +58,7 @@ describe("drive_file_rename — U1 success", () => {
   });
 });
 
-describe("drive_file_rename — FileRenameResponse type includes `file` field", () => {
+describe("drive_rename_file — FileRenameResponse type includes `file` field", () => {
   test("spec-canonical response object type-checks", () => {
     // Compile-time assertion: FileRenameResponse must include `file: Omit<FileItem, 'url'>`
     const resp: FileRenameResponse = ok;
@@ -66,7 +66,7 @@ describe("drive_file_rename — FileRenameResponse type includes `file` field", 
   });
 });
 
-describe("drive_file_rename — U2/U3 zod input validation", () => {
+describe("drive_rename_file — U2/U3 zod input validation", () => {
   test("U2: missing fileid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({ new_name: "x" }).success).toBe(false);
@@ -102,7 +102,7 @@ describe("drive_file_rename — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_file_rename — U4/U6/U7 error handling", () => {
+describe("drive_rename_file — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

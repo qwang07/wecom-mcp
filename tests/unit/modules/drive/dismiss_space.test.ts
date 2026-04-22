@@ -14,13 +14,13 @@ import {
 function registerAndGet(api: SpaceApi): ToolView {
   const server = makeServer();
   registerSpaceTools(server, api, undefined);
-  return getRegisteredTool(server, "drive_space_dismiss");
+  return getRegisteredTool(server, "drive_dismiss_space");
 }
 const stubApi = (dismiss: SpaceApi["dismiss"]) => stubSpaceApi({ dismiss });
 
 const ok: WeComBaseResponse = { errcode: 0, errmsg: "ok" };
 
-describe("drive_space_dismiss — U1 success", () => {
+describe("drive_dismiss_space — U1 success", () => {
   test("valid input forwards spaceid and returns MCP success", async () => {
     const calls: SpaceDismissRequest[] = [];
     const { call } = registerAndGet(
@@ -36,14 +36,14 @@ describe("drive_space_dismiss — U1 success", () => {
   });
 });
 
-describe("drive_space_dismiss — D1 destructive annotation", () => {
+describe("drive_dismiss_space — D1 destructive annotation", () => {
   test("tool is registered with destructiveHint: true", () => {
     const { annotations } = registerAndGet(stubApi(async () => ok));
     expect(annotations?.destructiveHint).toBe(true);
   });
 });
 
-describe("drive_space_dismiss — U2/U3 zod input validation", () => {
+describe("drive_dismiss_space — U2/U3 zod input validation", () => {
   test("U2: missing spaceid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse({}).success).toBe(false);
@@ -55,7 +55,7 @@ describe("drive_space_dismiss — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_space_dismiss — U4/U6/U7 error handling", () => {
+describe("drive_dismiss_space — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {

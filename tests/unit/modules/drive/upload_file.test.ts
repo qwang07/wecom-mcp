@@ -14,7 +14,7 @@ import {
 function registerAndGet(api: FileApi): ToolView {
   const server = makeServer();
   registerFileTools(server, api);
-  return getRegisteredTool(server, "drive_file_upload");
+  return getRegisteredTool(server, "drive_upload_file");
 }
 const stubApi = (upload: FileApi["upload"]) => stubFileApi({ upload });
 
@@ -28,7 +28,7 @@ const validArgs = {
   file_base64_content: rawB64,
 };
 
-describe("drive_file_upload — U1 success", () => {
+describe("drive_upload_file — U1 success", () => {
   test("valid input forwards fields and returns fileid", async () => {
     const calls: FileUploadRequest[] = [];
     const { call } = registerAndGet(
@@ -45,7 +45,7 @@ describe("drive_file_upload — U1 success", () => {
   });
 });
 
-describe("drive_file_upload — U2/U3 zod input validation", () => {
+describe("drive_upload_file — U2/U3 zod input validation", () => {
   test("U2: missing spaceid rejected", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     const { spaceid: _, ...rest } = validArgs;
@@ -90,7 +90,7 @@ describe("drive_file_upload — U2/U3 zod input validation", () => {
   });
 });
 
-describe("drive_file_upload — base64 format check", () => {
+describe("drive_upload_file — base64 format check", () => {
   test("raw base64 is accepted", () => {
     const { inputSchema } = registerAndGet(stubApi(async () => ok));
     expect(inputSchema.safeParse(validArgs).success).toBe(true);
@@ -121,7 +121,7 @@ describe("drive_file_upload — base64 format check", () => {
   });
 });
 
-describe("drive_file_upload — U4/U6/U7 error handling", () => {
+describe("drive_upload_file — U4/U6/U7 error handling", () => {
   test("U4: non-zero errcode surfaces as MCP error", async () => {
     const { call } = registerAndGet(
       stubApi(async () => {
