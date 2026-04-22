@@ -793,9 +793,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: batch (plural); `destructiveHint: true`
 - **Verify**: U1-U7 + D1
 
-### T-E.18 — [ ] doc_smartsheet_update_view
+### T-E.18 — [~] doc_smartsheet_update_view
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: PATCH semantics; `ViewColorCondition.id` discriminates create vs update per entry
 - **Verify**: U1-U7
 
