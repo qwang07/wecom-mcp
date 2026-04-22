@@ -216,3 +216,19 @@ export type ContentRecordOper = z.infer<typeof ContentRecordOperSchema>;
 
 export const OtherPrivSchema = z.union([z.literal(1), z.literal(2)]);
 export type OtherPriv = z.infer<typeof OtherPrivSchema>;
+
+// ============================================================================
+// View conditional-property shapes (spec §4.4 lines 4020-4030)
+// Both GanttViewProperty and CalendarViewProperty share the same shape
+// (start_date_field_id + end_date_field_id, both must reference
+// FIELD_TYPE_DATE_TIME fields — enforced server-side, pre-flight via
+// doc_smartsheet_get_fields).
+// ============================================================================
+
+export const DateRangeViewPropertySchema = z
+  .object({
+    start_date_field_id: z.string().min(1),
+    end_date_field_id: z.string().min(1),
+  })
+  .strict();
+export type DateRangeViewProperty = z.infer<typeof DateRangeViewPropertySchema>;

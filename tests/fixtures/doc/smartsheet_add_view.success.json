@@ -1,0 +1,9 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "view": {
+    "view_id": "v_123",
+    "view_title": "Timeline",
+    "view_type": "VIEW_TYPE_GANTT"
+  }
+}

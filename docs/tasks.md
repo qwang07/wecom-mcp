@@ -780,9 +780,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `need_all_type_sheet` default false; returns `SmartSheetListItem[]` (distinct from add-side SmartSheetProperties); `SmartSheetType` lenient for forward compat
 - **Verify**: U1-U7 + E1
 
-### T-E.16 — [~] doc_smartsheet_add_view
+### T-E.16 — [x] doc_smartsheet_add_view
 
-- **Status**: in_progress
+- **Status**: completed
 - **Spec anchors**: §4.4 `doc_smartsheet_add_view`
 - **Change**: conditional refinement — Gantt requires `property_gantt`, Calendar requires `property_calendar`, others forbid both
 - **Verify**: U1-U7 + C1-C2

@@ -5,6 +5,7 @@ import type {
   SheetUpdateRequest,
   UpdateRequest,
 } from "../../../schemas/doc";
+import type { ViewType } from "../../../schemas/smartsheet";
 export type { WeComBaseResponse };
 
 // ============================================================================
@@ -301,5 +302,42 @@ export interface SmartsheetGetSheetResponse extends WeComBaseResponse {
   sheet_list: SmartSheetListItem[];
 }
 
-// Per-tool request/response shapes for T-E.16..T-E.46 will be added as each
+// ============================================================================
+// Smartsheet View shared shapes (T-E.16..19)
+// ============================================================================
+
+export interface GanttViewProperty {
+  start_date_field_id: string;
+  end_date_field_id: string;
+}
+export type CalendarViewProperty = GanttViewProperty;
+
+// ViewProperty is the read-side/update-side property; shape depends on view
+// type. Passthrough at the type layer since it may carry many nested options
+// (filters, sorts, colors) that are opaque to the MCP layer.
+export interface SmartSheetView {
+  view_id: string;
+  view_title: string;
+  view_type: ViewType;
+  property?: Record<string, unknown>;
+}
+
+// ============================================================================
+// doc_smartsheet_add_view (T-E.16)
+// ============================================================================
+
+export interface SmartsheetAddViewRequest {
+  docid: string;
+  sheet_id: string;
+  view_title: string;
+  view_type: ViewType;
+  property_gantt?: GanttViewProperty;
+  property_calendar?: CalendarViewProperty;
+}
+
+export interface SmartsheetAddViewResponse extends WeComBaseResponse {
+  view: SmartSheetView;
+}
+
+// Per-tool request/response shapes for T-E.17..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

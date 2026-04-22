@@ -1,6 +1,10 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { wrapToolHandler } from "../../../errors";
+import {
+  DateRangeViewPropertySchema,
+  ViewTypeSchema,
+} from "../../../schemas/smartsheet";
 import type { SmartsheetApi } from "../api/smartsheet";
 
 export function registerSmartsheetTools(
@@ -103,5 +107,53 @@ export function registerSmartsheetTools(
         }),
       }),
     ),
+  );
+
+  // ── View operations (T-E.16..19) ──────────────────────────────────────
+  server.registerTool(
+    "doc_smartsheet_add_view",
+    {
+      description:
+        "Add a new view to a WeCom smartsheet sub-sheet. ViewType values: VIEW_TYPE_GRID / VIEW_TYPE_KANBAN / VIEW_TYPE_GALLERY / VIEW_TYPE_GANTT / VIEW_TYPE_CALENDAR. Conditional property rules (handler-enforced): GANTT requires property_gantt (and forbids property_calendar); CALENDAR requires property_calendar (and forbids property_gantt); Grid/Kanban/Gallery forbid BOTH. Gantt/Calendar start_date_field_id and end_date_field_id MUST point to FIELD_TYPE_DATE_TIME fields — preflight via doc_smartsheet_get_fields. Server-side limit: 200 views per sheet.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        view_title: z.string().min(1).describe("New view's title"),
+        view_type: ViewTypeSchema.describe("View kind — see description for 5 supported values"),
+        property_gantt: DateRangeViewPropertySchema.optional().describe(
+          "Required when view_type=VIEW_TYPE_GANTT; forbidden otherwise",
+        ),
+        property_calendar: DateRangeViewPropertySchema.optional().describe(
+          "Required when view_type=VIEW_TYPE_CALENDAR; forbidden otherwise",
+        ),
+      },
+    },
+    wrapToolHandler(async (args) => {
+      const hasGantt = args.property_gantt !== undefined;
+      const hasCal = args.property_calendar !== undefined;
+      if (args.view_type === "VIEW_TYPE_GANTT") {
+        if (!hasGantt) throw new Error("property_gantt is required when view_type=VIEW_TYPE_GANTT");
+        if (hasCal)
+          throw new Error("property_calendar must be omitted when view_type=VIEW_TYPE_GANTT");
+      } else if (args.view_type === "VIEW_TYPE_CALENDAR") {
+        if (!hasCal)
+          throw new Error("property_calendar is required when view_type=VIEW_TYPE_CALENDAR");
+        if (hasGantt)
+          throw new Error("property_gantt must be omitted when view_type=VIEW_TYPE_CALENDAR");
+      } else {
+        if (hasGantt || hasCal)
+          throw new Error(
+            `property_gantt and property_calendar must both be omitted when view_type=${args.view_type}`,
+          );
+      }
+      return smartsheetApi.addView({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        view_title: args.view_title,
+        view_type: args.view_type,
+        ...(hasGantt && { property_gantt: args.property_gantt }),
+        ...(hasCal && { property_calendar: args.property_calendar }),
+      });
+    }),
   );
 }
