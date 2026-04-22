@@ -557,5 +557,37 @@ export interface SmartsheetGetRecordsResponse extends WeComBaseResponse {
   ver: number;
 }
 
-// Per-tool request/response shapes for T-E.28..T-E.46 will be added as each
+// ============================================================================
+// Smartsheet Field Group shared shapes (T-E.28..31)
+// FieldGroup organizes fields into named collections within a sheet.
+// Constraints: ≤150 groups/sheet, ≤150 fields/group, exclusive membership
+// (a field belongs to at most ONE group at a time).
+// ============================================================================
+
+export interface FieldGroupMember {
+  field_id: string;
+}
+
+export interface FieldGroup {
+  field_group_id: string;
+  name: string;
+  children: FieldGroupMember[];
+}
+
+// ============================================================================
+// doc_smartsheet_add_field_group (T-E.28)
+// ============================================================================
+
+export interface SmartsheetAddFieldGroupRequest {
+  docid: string;
+  sheet_id: string;
+  name: string;
+  children?: FieldGroupMember[];
+}
+
+export interface SmartsheetAddFieldGroupResponse extends WeComBaseResponse {
+  field_group: FieldGroup;
+}
+
+// Per-tool request/response shapes for T-E.29..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

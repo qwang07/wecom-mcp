@@ -567,4 +567,30 @@ export function registerSmartsheetTools(
       });
     }),
   );
+
+  // ── Field group operations (T-E.28..31) ───────────────────────────────
+  server.registerTool(
+    "doc_smartsheet_add_field_group",
+    {
+      description:
+        "Create a WeCom smartsheet field group (named field collection within a sub-sheet). name MUST be unique within the sheet. Optional `children` pre-populates with member fields. Server-side caps: <=150 groups per sheet; <=150 fields per group. Exclusive membership: each field belongs to AT MOST one group — a field already in another group must be removed there first (preflight via doc_smartsheet_get_field_groups).",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        name: z.string().min(1).describe("Group name (must be unique within sheet)"),
+        children: z
+          .array(z.object({ field_id: z.string().min(1) }).strict())
+          .optional()
+          .describe("Optional initial members (each must NOT already be in another group)"),
+      },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.addFieldGroup({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        name: args.name,
+        ...(args.children !== undefined && { children: args.children }),
+      }),
+    ),
+  );
 }

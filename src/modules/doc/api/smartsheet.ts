@@ -16,6 +16,8 @@ import type {
   SmartsheetUpdateRecordsResponse,
   SmartsheetGetRecordsRequest,
   SmartsheetGetRecordsResponse,
+  SmartsheetAddFieldGroupRequest,
+  SmartsheetAddFieldGroupResponse,
   SmartsheetAddSheetRequest,
   SmartsheetAddSheetResponse,
   SmartsheetAddViewRequest,
@@ -63,7 +65,10 @@ export interface SmartsheetApi {
   getRecords(
     params: SmartsheetGetRecordsRequest,
   ): Promise<SmartsheetGetRecordsResponse>;
-  // T-E.28..36 (9 more smartsheet methods) will add here.
+  addFieldGroup(
+    params: SmartsheetAddFieldGroupRequest,
+  ): Promise<SmartsheetAddFieldGroupResponse>;
+  // T-E.29..36 (8 more smartsheet methods) will add here.
 }
 
 export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
@@ -100,5 +105,7 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
       client.post<SmartsheetUpdateRecordsResponse>("smartsheet/update_records", params),
     getRecords: (params) =>
       client.post<SmartsheetGetRecordsResponse>("smartsheet/get_records", params),
+    addFieldGroup: (params) =>
+      client.post<SmartsheetAddFieldGroupResponse>("smartsheet/add_field_group", params),
   };
 }
