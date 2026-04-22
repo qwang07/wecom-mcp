@@ -610,13 +610,25 @@ This keeps the TypeScript type and runtime schema in sync — modifying the sche
 
 | Entity | Convention | Example |
 |--------|-----------|---------|
-| Tool name | `<module>_<entity>_<action>` | `drive_space_create`, `doc_smartsheet_add_records` |
+| Tool name | See tool naming patterns below | See tool naming patterns below |
 | API function | camelCase | `createDoc`, `getApprovalDetail` |
 | Type/Interface | PascalCase | `SpaceCreateRequest`, `ApprovalDetail` |
 | File | kebab-case | `space-tools.ts`, `token-manager.ts` |
 | Constant | UPPER_SNAKE_CASE | `DRIVE_BASE_URL`, `SAFETY_MARGIN_MS` |
 | Factory function | `create<Name>` | `createApiClient`, `createSpaceApi` |
 | Register function | `register<Module>` | `registerContact`, `registerDrive` |
+
+**Tool naming patterns** — three acceptable shapes; pick the most specific that fits the module's entity structure and WeCom endpoint vocabulary:
+
+| Pattern | When to use | Example |
+|---------|-------------|---------|
+| `<module>_<entity>_<action>` | Module exposes explicit sub-entities (e.g. drive.space/file, doc.smartsheet with sheet/view/field/record/field_group/content_priv children) | `drive_space_create`, `drive_file_acl_add`, `doc_smartsheet_add_records`, `doc_smartsheet_content_priv_get` |
+| `<module>_<action>` | The module itself is the operand — no sub-entity | `doc_create`, `doc_rename`, `doc_delete`, `doc_share` |
+| `<module>_<action>_<target>` | Single-layer module where verb+target mirrors the WeCom endpoint better than forcing entity-first | `contact_get_user`, `approval_create_template`, `doc_get_form_info`, `doc_set_member`, `doc_upload_image` |
+
+**Selection rule**: prioritize alignment with the WeCom endpoint's verb/noun structure. Do NOT rewrite tool names just to make the entity-action shape uniform — `doc_get_form_info` is clearer than `doc_form_get_info` because `get_form_info` is the WeCom endpoint's own phrasing.
+
+**Stability**: tool names are part of the public MCP contract. Renames are breaking changes for any integrated MCP client. Add new tools under the patterns above rather than rename existing ones.
 
 ### §3.3 Tool Implementation Pattern
 

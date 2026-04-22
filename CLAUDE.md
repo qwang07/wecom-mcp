@@ -19,7 +19,11 @@
 - 提交格式：`type(scope): description`（feat/fix/refactor/test/docs/chore）
 
 ## 命名规则
-- Tool：`<module>_<entity>_<action>` — 如 `drive_space_create`、`doc_smartsheet_add_records`
+- Tool：按模块下实体结构择一，优先级从具体到一般：
+  - `<module>_<entity>_<action>` — 模块下有明确子实体（drive.space/file, doc.smartsheet）：`drive_space_create`、`doc_smartsheet_add_records`、`doc_smartsheet_content_priv_get`
+  - `<module>_<action>` — 操作对象即模块自身：`doc_create`、`doc_rename`、`doc_delete`、`doc_share`
+  - `<module>_<action>_<target>` — 单层模块 + WeCom API 动词对齐：`contact_get_user`、`approval_create_template`、`doc_get_form_info`、`doc_set_member`、`doc_upload_image`
+- 选用原则：优先对齐 WeCom 官方端点的动词/名词结构，避免为规则整齐而硬拗
 - 模块前缀：`contact_`、`approval_`、`drive_`、`doc_`
 - API 函数：camelCase — 如 `createDoc`、`getApprovalDetail`
 - 类型：PascalCase — 如 `SpaceCreateRequest`
