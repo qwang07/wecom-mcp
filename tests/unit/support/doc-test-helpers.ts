@@ -37,6 +37,7 @@ export function stubSmartsheetApi(overrides: Partial<SmartsheetApi> = {}): Smart
     addSheet: unmocked as SmartsheetApi["addSheet"],
     deleteSheet: unmocked as SmartsheetApi["deleteSheet"],
     updateSheet: unmocked as SmartsheetApi["updateSheet"],
+    getSheet: unmocked as SmartsheetApi["getSheet"],
     ...overrides,
   };
 }

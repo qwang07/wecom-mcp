@@ -73,4 +73,35 @@ export function registerSmartsheetTools(
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_smartsheet_get_sheet",
+    {
+      description:
+        "List sub-sheets of a WeCom smartsheet (doc_type=10). Despite the singular endpoint name, the API returns an ARRAY. By default only `type=smartsheet` items are returned; set need_all_type_sheet=true to include dashboards (type=dashboard) and external pages (type=external). Response shape differs from add_sheet: sheet_list items have is_visible + type but NO index.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z
+          .string()
+          .optional()
+          .describe("Optional sheet_id filter; omit to list all sheets"),
+        need_all_type_sheet: z
+          .boolean()
+          .optional()
+          .describe(
+            "When true, include dashboards and external pages; default false (smartsheet only)",
+          ),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.getSheet({
+        docid: args.docid,
+        ...(args.sheet_id !== undefined && { sheet_id: args.sheet_id }),
+        ...(args.need_all_type_sheet !== undefined && {
+          need_all_type_sheet: args.need_all_type_sheet,
+        }),
+      }),
+    ),
+  );
 }

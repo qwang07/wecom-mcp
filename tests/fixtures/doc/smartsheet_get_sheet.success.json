@@ -1,0 +1,9 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "sheet_list": [
+    { "sheet_id": "s001", "title": "Tasks", "is_visible": true, "type": "smartsheet" },
+    { "sheet_id": "s002", "title": "Overview", "is_visible": false, "type": "dashboard" },
+    { "sheet_id": "s003", "title": "Instructions", "is_visible": true, "type": "external" }
+  ]
+}

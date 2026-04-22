@@ -274,5 +274,32 @@ export interface SmartsheetUpdateSheetRequest {
 
 export type SmartsheetUpdateSheetResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.15..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_get_sheet (T-E.15) — lists sub-sheets (batch despite singular endpoint name)
+// ============================================================================
+
+// SmartSheetType is kept lenient at the TS layer — the tool handler does NOT
+// zod-validate the response, so forward-compat tolerates new sheet kinds
+// without a schema rev (spec §3.7 / line 3996).
+export type SmartSheetType = "smartsheet" | "dashboard" | "external" | (string & {});
+
+// Distinct from SmartSheetProperties: no `index`; adds is_visible + type.
+export interface SmartSheetListItem {
+  sheet_id: string;
+  title: string;
+  is_visible: boolean;
+  type: SmartSheetType;
+}
+
+export interface SmartsheetGetSheetRequest {
+  docid: string;
+  sheet_id?: string;
+  need_all_type_sheet?: boolean;
+}
+
+export interface SmartsheetGetSheetResponse extends WeComBaseResponse {
+  sheet_list: SmartSheetListItem[];
+}
+
+// Per-tool request/response shapes for T-E.16..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

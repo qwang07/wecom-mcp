@@ -774,9 +774,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: only `title` modifiable
 - **Verify**: U1-U7
 
-### T-E.15 — [~] doc_smartsheet_get_sheet
+### T-E.15 — [x] doc_smartsheet_get_sheet
 
-- **Status**: in_progress
+- **Status**: completed
 - **Change**: `need_all_type_sheet` default false; returns `SmartSheetListItem[]` (distinct from add-side SmartSheetProperties); `SmartSheetType` lenient for forward compat
 - **Verify**: U1-U7 + E1
 
