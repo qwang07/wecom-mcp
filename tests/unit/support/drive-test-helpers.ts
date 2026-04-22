@@ -67,11 +67,13 @@ type RegisteredToolInternals = {
   handler: (args: unknown, extra: unknown) => Promise<McpToolResult>;
   inputSchema: { safeParse: (data: unknown) => { success: boolean } };
   annotations?: ToolAnnotations;
+  description?: string;
 };
 
 export interface ToolView {
   inputSchema: RegisteredToolInternals["inputSchema"];
   annotations: ToolAnnotations | undefined;
+  description: string | undefined;
   call: (args: unknown) => Promise<McpToolResult>;
 }
 
@@ -84,6 +86,7 @@ export function getRegisteredTool(server: McpServer, name: string): ToolView {
   return {
     inputSchema: tool.inputSchema,
     annotations: tool.annotations,
+    description: tool.description,
     call: (args) => tool.handler(args, {}),
   };
 }

@@ -1,8 +1,10 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { wrapToolHandler } from "../../../errors";
+import { BATCH_LIMITS, chunkBatch } from "../../../util/batch";
 import { alignToDayEnd, alignToDayStart } from "../../../util/time";
 import type { FormApi } from "../api/form";
+import type { DocGetFormAnswerResponse, FormAnswer } from "../api/types";
 
 export function registerFormTools(server: McpServer, formApi: FormApi): void {
   server.registerTool(
@@ -154,5 +156,46 @@ export function registerFormTools(server: McpServer, formApi: FormApi): void {
       annotations: { readOnlyHint: true },
     },
     wrapToolHandler((args) => formApi.getFormInfo({ formid: args.formid })),
+  );
+
+  server.registerTool(
+    "doc_get_form_answer",
+    {
+      description:
+        "Fetch full answer details for WeCom form submissions. PREFLIGHT CHAIN: call doc_get_form_info to get question_id+reply_type per question, then doc_get_form_statistic (req_type=2) to collect answer_id list, then this tool. answer_ids are NOT derivable from form_info alone. Per-call WeCom cap is 100 (BATCH_LIMITS.getFormAnswer); this handler auto-chunks larger inputs and concatenates answer_list[] across sequential calls (order preserved). A mid-chunk failure aborts — partial results NOT returned. Response FormAnswer: identity fields (userid/tmp_external_userid/user_name) ALL absent for anonymous submissions; answer_status=3 marks removed/deleted entries (callers should skip or flag these). reply.items[] populates exactly ONE *_reply field per question based on its reply_type (text/option/file/department/member/duration variants) — passthrough at MCP layer for forward-compat with unknown reply_type.",
+      inputSchema: {
+        repeated_id: z
+          .string()
+          .min(1)
+          .describe("Cycle ID (from doc_get_form_info.repeated_id)"),
+        answer_ids: z
+          .array(z.number().int())
+          .min(1)
+          .describe(
+            "Answer IDs from doc_get_form_statistic (req_type=2) FormSubmitUser.answer_id. Handler auto-chunks at 100 per API call; no MCP-side cap",
+          ),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler(async (args) => {
+      const chunks = chunkBatch(args.answer_ids, BATCH_LIMITS.getFormAnswer);
+      const merged: FormAnswer[] = [];
+      let last: DocGetFormAnswerResponse | undefined;
+      for (const chunk of chunks) {
+        const res = await formApi.getFormAnswer({
+          repeated_id: args.repeated_id,
+          answer_ids: chunk,
+        });
+        merged.push(...res.answer.answer_list);
+        last = res;
+      }
+      // Preserve last response envelope (errcode/errmsg) but with merged list.
+      // chunks is guaranteed non-empty because answer_ids is zod-enforced min(1),
+      // so `last` is always assigned.
+      return {
+        ...(last as DocGetFormAnswerResponse),
+        answer: { answer_list: merged },
+      };
+    }),
   );
 }

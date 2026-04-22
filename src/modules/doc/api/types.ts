@@ -820,5 +820,51 @@ export interface DocGetFormStatisticResponse extends WeComBaseResponse {
   cursor?: number;
 }
 
-// Per-tool request/response shapes for T-E.41..T-E.46 will be added as each
+// ============================================================================
+// doc_get_form_answer (T-E.41) — fetch per-submission answer details
+// spec §4.4 lines 5636-5751. Handler auto-chunks when answer_ids.length > 100
+// (BATCH_LIMITS.getFormAnswer) and concatenates answer_list[] across calls.
+// ============================================================================
+
+export interface DocGetFormAnswerRequest {
+  repeated_id: string;
+  answer_ids: number[]; // <= 100 per API call; handler chunks larger inputs
+}
+
+export type FormAnswerStatus =
+  | 1 // 正常 (normal)
+  | 3; // 统计者移除或删除 (removed/deleted — callers skip or flag)
+
+/**
+ * Per-question answer — exactly ONE *_reply field populated per item, keyed
+ * by the question's reply_type (caller knows from doc_get_form_info).
+ * Passthrough at MCP layer for forward-compat with unknown reply_type variants.
+ */
+export type FormReplyItem = {
+  question_id: number;
+} & Record<string, unknown>;
+
+/**
+ * Single FormAnswer. Identity fields (userid / tmp_external_userid /
+ * user_name) are ALL absent for anonymous submissions — only answer_id,
+ * ctime, mtime, reply, and answer_status are guaranteed.
+ */
+export interface FormAnswer {
+  answer_id: number;
+  userid?: string;
+  tmp_external_userid?: string;
+  user_name?: string;
+  ctime: number;
+  mtime: number;
+  reply: { items: FormReplyItem[] };
+  answer_status: FormAnswerStatus;
+}
+
+export interface DocGetFormAnswerResponse extends WeComBaseResponse {
+  answer: {
+    answer_list: FormAnswer[];
+  };
+}
+
+// Per-tool request/response shapes for T-E.42..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
