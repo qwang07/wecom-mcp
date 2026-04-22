@@ -1018,9 +1018,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 ## Phase F — Bootstrap, Config & Docs (depends on all modules)
 
-### T-F.1 — [ ] Update src/index.ts bootstrap
+### T-F.1 — [x] Update src/index.ts bootstrap
 
-- **Status**: pending
+- **Status**: completed
 - **Files**: `src/index.ts`
 - **Spec anchors**: §2.3
 - **Change**: rewrite to call `registerContact / registerApproval / registerDrive / registerDoc` in that order; pass shared `tokenManager`
