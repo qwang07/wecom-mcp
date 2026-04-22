@@ -415,4 +415,28 @@ export function registerSmartsheetTools(
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_smartsheet_delete_records",
+    {
+      description:
+        "Delete one or more records (rows) from a WeCom smartsheet sub-sheet. IRREVERSIBLE — all cell data in each deleted record is permanently removed. Server soft cap: 500 records per call.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        record_ids: z
+          .array(z.string().min(1))
+          .min(1)
+          .describe("One or more record IDs to delete (min 1)"),
+      },
+      annotations: { destructiveHint: true },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.deleteRecords({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        record_ids: args.record_ids,
+      }),
+    ),
+  );
 }

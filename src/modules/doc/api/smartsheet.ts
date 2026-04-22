@@ -10,6 +10,8 @@ import type {
   SmartsheetGetFieldsResponse,
   SmartsheetAddRecordsRequest,
   SmartsheetAddRecordsResponse,
+  SmartsheetDeleteRecordsRequest,
+  SmartsheetDeleteRecordsResponse,
   SmartsheetAddSheetRequest,
   SmartsheetAddSheetResponse,
   SmartsheetAddViewRequest,
@@ -48,7 +50,10 @@ export interface SmartsheetApi {
   addRecords(
     params: SmartsheetAddRecordsRequest,
   ): Promise<SmartsheetAddRecordsResponse>;
-  // T-E.25..36 (12 more smartsheet methods) will add here.
+  deleteRecords(
+    params: SmartsheetDeleteRecordsRequest,
+  ): Promise<SmartsheetDeleteRecordsResponse>;
+  // T-E.26..36 (11 more smartsheet methods) will add here.
 }
 
 export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
@@ -79,5 +84,7 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
       client.post<SmartsheetGetFieldsResponse>("smartsheet/get_fields", params),
     addRecords: (params) =>
       client.post<SmartsheetAddRecordsResponse>("smartsheet/add_records", params),
+    deleteRecords: (params) =>
+      client.post<SmartsheetDeleteRecordsResponse>("smartsheet/delete_records", params),
   };
 }

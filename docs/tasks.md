@@ -837,9 +837,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: batch ≤ 500 (`BATCH_LIMITS.recordAdd`) + `chunkBatch`; forbidden field types (CREATED_TIME/MODIFIED_TIME/CREATED_USER/MODIFIED_USER/FORMULA/REFERENCE/WWGROUP/AUTONUMBER); `CellValue` 10 variants; preflight `doc_smartsheet_get_fields`
 - **Verify**: U1-U7 + B1-B3 + F1-F2
 
-### T-E.25 — [~] doc_smartsheet_delete_records
+### T-E.25 — [x] doc_smartsheet_delete_records
 
-- **Status**: in_progress
+- **Status**: completed
 - **Change**: batch ≤ 500; `destructiveHint: true`
 - **Verify**: U1-U7 + B1-B3 + D1
 
