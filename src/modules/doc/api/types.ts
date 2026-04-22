@@ -866,5 +866,93 @@ export interface DocGetFormAnswerResponse extends WeComBaseResponse {
   };
 }
 
-// Per-tool request/response shapes for T-E.42..T-E.46 will be added as each
+// ============================================================================
+// Doc Permission shared shapes (T-E.42..45)
+// spec §4.4 lines 5757-6020. Doc-side permission types are DISTINCT from
+// Drive's (different enum values, different field names, supports external
+// users via tmp_external_userid). Only app-own documents are accessible.
+// ============================================================================
+
+export type DocAuth = 1 | 2 | 7; // 1=readonly, 2=read-write, 7=admin
+export type DocCorpAuth = 1 | 2; // 1=readonly, 2=read-write (access-rule enum)
+
+export interface DocAccessRule {
+  enable_corp_internal: boolean;
+  corp_internal_auth: DocCorpAuth;
+  enable_corp_external: boolean;
+  corp_external_auth: DocCorpAuth;
+  corp_internal_approve_only_by_admin: boolean;
+  corp_external_approve_only_by_admin: boolean;
+  ban_share_external: boolean;
+}
+
+/**
+ * Watermark config — each field independently patchable via doc_set_security.
+ * margin_type: 1 = 稀疏 (sparse), 2 = 紧密 (dense). text may be empty but always present.
+ */
+export interface DocWatermark {
+  margin_type: 1 | 2;
+  show_visitor_name: boolean;
+  show_text: boolean;
+  text: string;
+}
+
+export interface DocSecureSetting {
+  enable_readonly_copy: boolean;
+  /**
+   * Visible on read (doc_get_permission) but NOT writable via doc_set_security —
+   * admin-UI only. API-created docs default to disallowing readonly comments.
+   */
+  enable_readonly_comment: boolean;
+  watermark: DocWatermark;
+}
+
+/**
+ * Member list read entry. XOR userid / tmp_external_userid per entry.
+ */
+export interface DocMemberReadEntry {
+  type: 1;
+  auth: DocAuth;
+  userid?: string;
+  tmp_external_userid?: string;
+}
+
+export interface DocDeptAuthReadEntry {
+  type: 2;
+  departmentid: number;
+  auth: DocCorpAuth;
+}
+
+// Write-side member entry (upsert) — same XOR, requires auth
+export interface DocMemberUpdateEntry {
+  type: 1;
+  auth: DocAuth;
+  userid?: string;
+  tmp_external_userid?: string;
+}
+
+// Delete entry — no auth field
+export interface DocMemberDeleteEntry {
+  type: 1;
+  userid?: string;
+  tmp_external_userid?: string;
+}
+
+// ============================================================================
+// doc_get_permission (T-E.42) — spec §4.4 lines 5831-5874
+// docid only (no formid); Doc-side permission shape distinct from Drive
+// ============================================================================
+
+export interface DocGetPermissionRequest {
+  docid: string;
+}
+
+export interface DocGetPermissionResponse extends WeComBaseResponse {
+  access_rule: DocAccessRule;
+  secure_setting: DocSecureSetting;
+  doc_member_list: DocMemberReadEntry[];
+  co_auth_list: DocDeptAuthReadEntry[];
+}
+
+// Per-tool request/response shapes for T-E.43..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

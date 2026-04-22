@@ -1,10 +1,19 @@
 import type { ApiClient } from "../../../api/client";
+import type {
+  DocGetPermissionRequest,
+  DocGetPermissionResponse,
+} from "./types";
 
 export interface DocPermissionApi {
-  // Populated by T-E.42..45: get_permission / set_join_rule / set_member / set_security.
-  readonly _client: ApiClient;
+  getPermission(
+    params: DocGetPermissionRequest,
+  ): Promise<DocGetPermissionResponse>;
+  // T-E.43..45: setJoinRule / setMember / setSecurity.
 }
 
 export function createDocPermissionApi(client: ApiClient): DocPermissionApi {
-  return { _client: client };
+  return {
+    getPermission: (params) =>
+      client.post<DocGetPermissionResponse>("doc_get_auth", params),
+  };
 }

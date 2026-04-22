@@ -77,7 +77,10 @@ export function stubFormApi(overrides: Partial<FormApi> = {}): FormApi {
 export function stubDocPermissionApi(
   overrides: Partial<DocPermissionApi> = {},
 ): DocPermissionApi {
-  return { _client: {} as never, ...overrides };
+  return {
+    getPermission: unmocked as DocPermissionApi["getPermission"],
+    ...overrides,
+  };
 }
 
 export function stubImageApi(overrides: Partial<ImageApi> = {}): ImageApi {
