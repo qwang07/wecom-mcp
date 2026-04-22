@@ -997,6 +997,16 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 ### T-E.49 — [x] audit: consolidate Doc auth schemas / remove dead constants
 
 - **Status**: completed
+
+### T-E.50 — [~] audit: unify tool naming to verb-first across all modules
+
+- **Status**: in_progress
+- **Kind**: audit
+- **Spec anchors**: §3.2 Naming (rewritten to strict verb-first)
+- **Supersedes**: T-A.* (drive tools), T-E.32, T-E.33, T-E.34, T-E.35, T-E.36 (smartsheet content_priv)
+- **Files**: `CLAUDE.md`, `docs/specs.md`, `docs/tasks.md`, `src/modules/drive/tools/*.ts`, `src/modules/doc/tools/smartsheet-tools.ts`, `tests/unit/modules/drive/*.test.ts` (21 renamed), `tests/unit/modules/doc/smartsheet_content_priv_*.test.ts` (5 renamed)
+- **Change**: Rename 26 tools to `<module>_[<sub-module>_]<verb>_<target>` shape. 21 drive tools (entity-action → verb-target with `get_` prefix for info queries, plural for list results, `update_` prefix for settings); 5 smartsheet content_priv tools (entity last → verb-first). Rewrite specs.md §3.2 + CLAUDE.md naming rule to single strict pattern. Pre-client dev phase — breaking renames acceptable.
+- **Verify**: all 1244 tests green; typecheck clean; grep confirms zero pre-rename strings remain in `src/` or `tests/`
 - **Kind**: audit
 - **Spec anchors**: §3 conventions (single-source-of-truth for shared schemas)
 - **Supersedes**: T-E.42, T-E.44, T-E.45
