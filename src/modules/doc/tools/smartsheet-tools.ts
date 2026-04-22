@@ -769,4 +769,39 @@ export function registerSmartsheetTools(
       }),
     ),
   );
+
+  server.registerTool(
+    "doc_smartsheet_content_priv_update_rule_members",
+    {
+      description:
+        "Add and/or remove members on a WeCom smartsheet extra-permission rule. Batch-capable in both directions. PER-RULE CAP: <=50 members (sum of pre-existing + added - removed must stay within cap; preflight via content_priv_get to count). At least one of add_member_range/del_member_range must be provided (handler-enforced). No annotation (write).",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        rule_id: z.number().int().nonnegative().describe("Target extra rule ID"),
+        add_member_range: z
+          .object({ userid_list: z.array(z.string().min(1)).optional() })
+          .strict()
+          .optional()
+          .describe("Members to add (userid_list)"),
+        del_member_range: z
+          .object({ userid_list: z.array(z.string().min(1)).optional() })
+          .strict()
+          .optional()
+          .describe("Members to remove (userid_list)"),
+      },
+    },
+    wrapToolHandler(async (args) => {
+      if (args.add_member_range === undefined && args.del_member_range === undefined) {
+        throw new Error(
+          "at least one of add_member_range or del_member_range must be provided",
+        );
+      }
+      return smartsheetApi.contentPrivUpdateRuleMembers({
+        docid: args.docid,
+        rule_id: args.rule_id,
+        ...(args.add_member_range !== undefined && { add_member_range: args.add_member_range }),
+        ...(args.del_member_range !== undefined && { del_member_range: args.del_member_range }),
+      });
+    }),
+  );
 }

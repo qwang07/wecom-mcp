@@ -898,9 +898,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `name` uniqueness; 20-rule cap
 - **Verify**: U1-U7
 
-### T-E.35 — [~] doc_smartsheet_content_priv_update_rule_members
+### T-E.35 — [x] doc_smartsheet_content_priv_update_rule_members
 
-- **Status**: in_progress
+- **Status**: completed
 - **Change**: per-rule 50-member cap
 - **Verify**: U1-U7
 

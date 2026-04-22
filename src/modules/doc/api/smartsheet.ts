@@ -30,6 +30,8 @@ import type {
   SmartsheetContentPrivUpdateResponse,
   SmartsheetContentPrivCreateRuleRequest,
   SmartsheetContentPrivCreateRuleResponse,
+  SmartsheetContentPrivUpdateRuleMembersRequest,
+  SmartsheetContentPrivUpdateRuleMembersResponse,
   SmartsheetAddSheetRequest,
   SmartsheetAddSheetResponse,
   SmartsheetAddViewRequest,
@@ -98,7 +100,10 @@ export interface SmartsheetApi {
   contentPrivCreateRule(
     params: SmartsheetContentPrivCreateRuleRequest,
   ): Promise<SmartsheetContentPrivCreateRuleResponse>;
-  // T-E.35..36 (2 more smartsheet methods) will add here.
+  contentPrivUpdateRuleMembers(
+    params: SmartsheetContentPrivUpdateRuleMembersRequest,
+  ): Promise<SmartsheetContentPrivUpdateRuleMembersResponse>;
+  // T-E.36 (1 more smartsheet method) will add here.
 }
 
 export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
@@ -165,6 +170,11 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
     contentPrivCreateRule: (params) =>
       client.post<SmartsheetContentPrivCreateRuleResponse>(
         "smartsheet/content_priv/create_rule",
+        params,
+      ),
+    contentPrivUpdateRuleMembers: (params) =>
+      client.post<SmartsheetContentPrivUpdateRuleMembersResponse>(
+        "smartsheet/content_priv/update_rule_members",
         params,
       ),
   };

@@ -695,5 +695,19 @@ export interface SmartsheetContentPrivCreateRuleResponse extends WeComBaseRespon
   rule_id: number;
 }
 
-// Per-tool request/response shapes for T-E.35..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_content_priv_update_rule_members (T-E.35)
+// At-least-one of add_member_range/del_member_range; per-rule cap 50 members.
+// ============================================================================
+
+export interface SmartsheetContentPrivUpdateRuleMembersRequest {
+  docid: string;
+  rule_id: number;
+  add_member_range?: { userid_list?: string[] };
+  del_member_range?: { userid_list?: string[] };
+}
+
+export type SmartsheetContentPrivUpdateRuleMembersResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.36..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
