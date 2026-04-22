@@ -938,9 +938,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: `req_type` 1|2|3; conditional start_time/end_time (required when req_type=2, day-aligned); pagination
 - **Verify**: U1-U7 + C1-C2 + T1-T2 (day alignment) + G1-G3
 
-### T-E.41 — [ ] doc_get_form_answer
+### T-E.41 — [~] doc_get_form_answer
 
-- **Status**: pending
+- **Status**: in_progress
 - **Change**: batch ≤ 100; preflight chain `doc_get_form_info` → `doc_get_form_statistic`; `FormReplyItem` 8 *_reply variants; anonymous submissions omit identity fields
 - **Verify**: U1-U7 + B1-B3 + F1-F2
 
