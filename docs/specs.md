@@ -9,15 +9,15 @@
 
 ### Scope
 
-Four modules, ~76 tools total, single server process:
+Four modules, ~75 tools total, single server process:
 
 | Module | Tools | Status |
 |--------|-------|--------|
-| Contact | 4 | Done |
+| Contact | 3 | Done |
 | Approval | 6 | Done |
 | Drive | 21 | Done |
 | Doc | 45 | Done |
-| **Total** | **76** | |
+| **Total** | **75** | |
 
 ### Design Philosophy
 
@@ -26,7 +26,7 @@ Four modules, ~76 tools total, single server process:
 - **Zero state** — MCP server holds no persistent state. Token caching is the sole in-memory state. LLM queries fresh data each invocation.
 - **Type safety** — TypeScript strict mode, zod schemas for all tool inputs, no `any` escapes.
 - **WeCom API fidelity** — Parameter names match WeCom API docs exactly (snake_case). Response types extend `WeComBaseResponse`.
-- **Single deployment** — All ~76 tools registered in one server process. No module toggle or multi-process split.
+- **Single deployment** — All ~75 tools registered in one server process. No module toggle or multi-process split.
 
 ---
 
@@ -294,7 +294,7 @@ class WeComApiError extends Error {
 
 ### §2.8 Shared Utilities
 
-Cross-module helpers that save repeated code across the 76 tools. All utilities live under `src/util/` with one file per concern.
+Cross-module helpers that save repeated code across the 75 tools. All utilities live under `src/util/` with one file per concern.
 
 #### §2.8.1 Pagination (`src/util/pagination.ts`)
 
@@ -766,14 +766,13 @@ A tool with **no checklist deviations** simply notes "Standard pattern" — shor
 **Status**: Done (T-C.5 integration pending live creds)
 **Scope policy**: This module exposes only basic organizational fields (userid, name, department, leadership, status). Privacy-sensitive and HR fields (mobile, email, avatar, gender, position, telephone, address, qr_code, extattr, external_profile, etc.) are intentionally NOT exposed, even when the underlying WeCom API returns them. The MCP tool handler strips these fields from responses.
 
-#### Tools (4, all `readOnlyHint: true`)
+#### Tools (3, all `readOnlyHint: true`)
 
 | Tool Name | HTTP | Endpoint | Description |
 |-----------|------|----------|-------------|
 | `contact_list_departments` | GET | `department/list?id={id}` | List department and all descendants with full info (id, name, parentid, leader, order) |
 | `contact_list_users` | GET | `user/list?department_id={id}` | List direct members of a department with org details (does NOT recurse into sub-departments) |
 | `contact_get_user` | GET | `user/get?userid={userid}` | Get single user detail by userid |
-| `contact_list_user_ids` | POST | `user/list_id` | Cursor-paginated roster of ALL userid+department pairs across the corp (up to 10000 per page). Use this to enumerate the full org; loop `contact_get_user` per id for details |
 
 #### Input Schemas
 
@@ -782,7 +781,6 @@ A tool with **no checklist deviations** simply notes "Standard pattern" — shor
 | `contact_list_departments` | `id?: number` (root dept to traverse from; omit for full org tree) |
 | `contact_list_users` | `department_id: number` (sub-departments NOT included; call `contact_list_departments` and recurse manually if needed) |
 | `contact_get_user` | `userid: string` |
-| `contact_list_user_ids` | `cursor?: string` (omit on first page), `limit?: number` (1..10000, default 10000) |
 
 #### Key Types
 
@@ -822,10 +820,6 @@ interface DepartmentApi {
 interface UserApi {
   listUsers(params: { department_id: number }): Promise<{ userlist: User[] }>;
   getUser(params: { userid: string }): Promise<User>;
-  listUserIds(params: { cursor?: string; limit?: number }): Promise<{
-    next_cursor?: string;
-    dept_user: Array<{ userid: string; department: number }>;
-  }>;
 }
 ```
 
@@ -929,50 +923,6 @@ interface ContactGetUserResponse extends WeComBaseResponse {
 - Expected errors: `40014`/`42001` / `60111` (userid not found or invisible)
 - Handler strategy: raw passthrough AFTER privacy stripping
 - **Unit test**: feed a mock response with `mobile`/`email`/`avatar`/etc. populated, assert they are absent from the handler's output
-
----
-
-#### Tool: `contact_list_user_ids`
-
-Returns the full corp-wide roster of `{userid, department}` pairs via `user/list_id`. Cursor-paginated. **Use this when you need to enumerate every user across the organization** — `contact_list_users` is department-scoped and does NOT recurse into sub-departments.
-
-**Request/Response:**
-
-```typescript
-interface ContactListUserIdsRequest {
-  cursor?: string;                    // Omit on first page; pass response `next_cursor` for subsequent pages
-  limit?: number;                     // 1..10000 (default 10000 if omitted)
-}
-
-interface ContactListUserIdsResponse extends WeComBaseResponse {
-  next_cursor?: string;               // Absent or empty string on last page
-  dept_user: Array<{
-    userid: string;                   // 企业成员的userid
-    department: number;               // A single department id the user belongs to (one entry per (userid, department) pair)
-  }>;
-}
-```
-
-**Notes:**
-- A user belonging to multiple departments produces **multiple entries** in `dept_user` — one per (userid, department) pair.
-- Values in `dept_user` are **just identifiers** — no name, mobile, email. To fetch details, loop `contact_get_user(userid)` per unique userid.
-- Exhaust pagination by calling with `cursor = prev.next_cursor` until `next_cursor` is absent or empty string.
-
-**Constraints:**
-- HTTP method is **POST** (unlike the other three contact tools which are GET). Body is `{cursor?, limit?}`.
-- `limit` range: 1..10000. Default (omitted) = 10000.
-- App visibility rules apply: only users within the app's visible scope are returned.
-
-**Implementation Checklist:**
-- HTTP: POST via `ApiClient.post()` — body not query string
-- Input validation: `cursor: z.string().optional()`, `limit: z.number().int().min(1).max(10000).optional()`
-- Preflight: none
-- Response post-processing: none (no PII in `dept_user` — userid + department only)
-- Expected errors: `40014`/`42001` (token auto-retry)
-- Handler strategy: raw passthrough
-- Annotation: `readOnlyHint: true`
-- **Unit test categories**: U1 success + forwarding; U2/U3 zod (limit bounds 0/10001 reject, negative cursor if typed string skipped); G1/G2/G3 cursor pagination (first page no cursor, follow-up forwards cursor, exhausted returns no next_cursor); U4/U7 errcode
-- **Integration test**: live corp smoke returns > 0 entries with expected shape
 
 ---
 
@@ -6187,7 +6137,7 @@ TEST_APPROVAL_TEMPLATE_ID=...          # Pre-created [MCP-TEST] template in WeCo
 
 Every tool MUST have tests covering the following scenarios. The "unit" column is the bar for unit-only verification; "integration" is the bar for live WeCom validation. The goal: if all listed cases pass, the tool is considered implementation-complete.
 
-**Universal cases (apply to ALL 76 tools):**
+**Universal cases (apply to ALL 75 tools):**
 
 | # | Scenario | Layer | How to test |
 |---|----------|-------|-------------|
