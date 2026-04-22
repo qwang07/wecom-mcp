@@ -994,9 +994,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: correct 3 content_priv endpoint paths to match spec table — `get`→`get_sheet_priv`, `update`→`update_sheet_priv`, `update_rule_members`→`mod_rule_member`. Trust spec (pre-written against WeCom official docs); empirical verification deferred to T-E.47 with live credentials. `create_rule` and `delete_rule` already correct — no change.
 - **Verify**: typecheck + 1244 existing tests still green (stubs bypass path); grep confirms 3 corrected paths
 
-### T-E.49 — [~] audit: consolidate Doc auth schemas / remove dead constants
+### T-E.49 — [x] audit: consolidate Doc auth schemas / remove dead constants
 
-- **Status**: in_progress
+- **Status**: completed
 - **Kind**: audit
 - **Spec anchors**: §3 conventions (single-source-of-truth for shared schemas)
 - **Supersedes**: T-E.42, T-E.44, T-E.45

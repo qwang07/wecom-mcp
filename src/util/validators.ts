@@ -4,8 +4,10 @@ export const AUTH_ALLOWED_SPACE_CREATE = [1, 4, 7] as const;
 export const AUTH_ALLOWED_SPACE_ACL_ADD = [1, 7] as const;
 export const AUTH_ALLOWED_FILE_ACL_ADD = [1] as const;
 export const AUTH_ALLOWED_FILE_SETTING = [1, 4] as const;
-export const AUTH_ALLOWED_DOC_MEMBER = [1, 2, 7] as const;
-export const AUTH_ALLOWED_DOC_DEPT = [1, 2] as const;
+// Note: Doc-side auth enums (DocAuth {1,2,7} / DocCorpAuth {1,2}) live in
+// src/schemas/auth.ts as zod unions (DocAuthSchema / DocCorpAuthSchema) — Phase E
+// tool handlers consume the schemas directly instead of going through
+// validateAuthValue. No AUTH_ALLOWED_DOC_* constants here.
 
 // null counts as "field provided" — only undefined / missing counts as absent.
 // See spec §2.8.3 "Null vs undefined semantics".

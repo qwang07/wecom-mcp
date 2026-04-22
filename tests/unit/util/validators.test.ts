@@ -1,8 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { z } from "zod";
 import {
-  AUTH_ALLOWED_DOC_DEPT,
-  AUTH_ALLOWED_DOC_MEMBER,
   AUTH_ALLOWED_FILE_ACL_ADD,
   AUTH_ALLOWED_FILE_SETTING,
   AUTH_ALLOWED_SPACE_ACL_ADD,
@@ -51,8 +49,8 @@ describe("auth matrices", () => {
     expect([...AUTH_ALLOWED_SPACE_ACL_ADD]).toEqual([1, 7]);
     expect([...AUTH_ALLOWED_FILE_ACL_ADD]).toEqual([1]);
     expect([...AUTH_ALLOWED_FILE_SETTING]).toEqual([1, 4]);
-    expect([...AUTH_ALLOWED_DOC_MEMBER]).toEqual([1, 2, 7]);
-    expect([...AUTH_ALLOWED_DOC_DEPT]).toEqual([1, 2]);
+    // Doc-side auth matrices moved to src/schemas/auth.ts (DocAuthSchema /
+    // DocCorpAuthSchema zod unions) — see auth-schemas.test.ts.
   });
 });
 

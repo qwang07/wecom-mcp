@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { wrapToolHandler } from "../../../errors";
+import { DocAuthSchema, DocCorpAuthSchema } from "../../../schemas/auth";
 import { BATCH_LIMITS } from "../../../util/batch";
 import { xorRefinement } from "../../../util/validators";
 import type { DocPermissionApi } from "../api/permission";
@@ -21,15 +22,14 @@ const WatermarkPatch = z
   })
   .partial();
 
-const DocCorpAuth = z.union([z.literal(1), z.literal(2)]);
+// DocAuth {1,2,7} and DocCorpAuth {1,2} imported from src/schemas/auth.ts —
+// single source of truth for Doc-side auth enums (used by T-E.42..45).
 
 const DeptAuthEntry = z.object({
   type: z.literal(2),
   departmentid: z.number().int().nonnegative(),
-  auth: DocCorpAuth,
+  auth: DocCorpAuthSchema,
 });
-
-const DocAuth = z.union([z.literal(1), z.literal(2), z.literal(7)]);
 
 // Upsert entry — type:1 (member), XOR userid / tmp_external_userid, requires auth
 const MemberUpdateEntry = z
@@ -37,7 +37,7 @@ const MemberUpdateEntry = z
     type: z.literal(1),
     userid: z.string().min(1).optional(),
     tmp_external_userid: z.string().min(1).optional(),
-    auth: DocAuth,
+    auth: DocAuthSchema,
   })
   .superRefine(xorRefinement(["userid", "tmp_external_userid"]));
 
@@ -81,14 +81,14 @@ export function registerDocPermissionTools(
           .boolean()
           .optional()
           .describe("Allow internal (corp) members"),
-        corp_internal_auth: DocCorpAuth.optional().describe(
+        corp_internal_auth: DocCorpAuthSchema.optional().describe(
           "Default auth for internal: 1=readonly, 2=read-write",
         ),
         enable_corp_external: z
           .boolean()
           .optional()
           .describe("Allow external users"),
-        corp_external_auth: DocCorpAuth.optional().describe(
+        corp_external_auth: DocCorpAuthSchema.optional().describe(
           "Default auth for external: 1=readonly, 2=read-write",
         ),
         corp_internal_approve_only_by_admin: z
