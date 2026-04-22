@@ -912,9 +912,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 ### Form (5 tools): T-E.37 .. T-E.41
 
-### T-E.37 — [~] doc_create_form
+### T-E.37 — [x] doc_create_form
 
-- **Status**: in_progress
+- **Status**: completed
 - **Spec anchors**: §4.4 `doc_create_form`
 - **Change**: 14 `FormReplyType` variants with 11 `QuestionExtendSetting` variants; 200-question cap; `fill_in_range` required when timed_repeat; `timed_finish` vs `timed_repeat_info` mutually exclusive
 - **Verify**: U1-U7 + C1-C2

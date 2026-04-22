@@ -721,5 +721,30 @@ export interface SmartsheetContentPrivDeleteRuleRequest {
 
 export type SmartsheetContentPrivDeleteRuleResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.37..T-E.46 will be added as each
+// ============================================================================
+// Form shared shapes (T-E.37..41)
+// FormInfo carries form_title + form_question.items[] (<=200 questions, each
+// is FormQuestionItem) + optional form_setting. Inner Question/FormSetting
+// shapes live in src/schemas/form.ts (T-E.1) but full discriminated zod
+// enforcement is deferred to caller — MCP handler treats form_info as
+// passthrough Record at the wire layer to avoid triple-validating a deeply
+// nested oneof structure WeCom validates server-side.
+// ============================================================================
+
+// ============================================================================
+// doc_create_form (T-E.37) — formid distinct from docid (see ID taxonomy
+// in spec §4.4 doc_rename note)
+// ============================================================================
+
+export interface DocCreateFormRequest {
+  spaceid?: string;
+  fatherid?: string;
+  form_info: Record<string, unknown>;
+}
+
+export interface DocCreateFormResponse extends WeComBaseResponse {
+  formid: string;
+}
+
+// Per-tool request/response shapes for T-E.38..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

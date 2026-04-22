@@ -64,7 +64,10 @@ export function stubSmartsheetApi(overrides: Partial<SmartsheetApi> = {}): Smart
 }
 
 export function stubFormApi(overrides: Partial<FormApi> = {}): FormApi {
-  return { _client: {} as never, ...overrides };
+  return {
+    createForm: unmocked as FormApi["createForm"],
+    ...overrides,
+  };
 }
 
 export function stubDocPermissionApi(
