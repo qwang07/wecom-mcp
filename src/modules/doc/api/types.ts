@@ -442,5 +442,25 @@ export interface SmartsheetUpdateFieldsResponse extends WeComBaseResponse {
   fields: SmartSheetField[];
 }
 
-// Per-tool request/response shapes for T-E.23..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_get_fields (T-E.23) — offset pagination WITHOUT has_more/next
+// (compute next page as offset + fields.length < total per spec L4626)
+// ============================================================================
+
+export interface SmartsheetGetFieldsRequest {
+  docid: string;
+  sheet_id: string;
+  view_id?: string;
+  field_ids?: string[];
+  field_titles?: string[];
+  offset?: number;
+  limit?: number;
+}
+
+export interface SmartsheetGetFieldsResponse extends WeComBaseResponse {
+  total: number;
+  fields: SmartSheetField[];
+}
+
+// Per-tool request/response shapes for T-E.24..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

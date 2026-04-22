@@ -1,0 +1,25 @@
+{
+  "errcode": 0,
+  "errmsg": "ok",
+  "total": 3,
+  "fields": [
+    { "field_id": "f001", "field_title": "Task", "field_type": "FIELD_TYPE_TEXT" },
+    {
+      "field_id": "f002",
+      "field_title": "Amount",
+      "field_type": "FIELD_TYPE_NUMBER",
+      "property_number": { "decimal_places": "DECIMAL_PLACES_2", "use_separate": true }
+    },
+    {
+      "field_id": "f003",
+      "field_title": "Status",
+      "field_type": "FIELD_TYPE_SINGLE_SELECT",
+      "property_single_select": {
+        "options": [
+          { "id": "o1", "text": "Open" },
+          { "id": "o2", "text": "Done" }
+        ]
+      }
+    }
+  ]
+}

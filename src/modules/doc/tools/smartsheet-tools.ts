@@ -335,4 +335,50 @@ export function registerSmartsheetTools(
       });
     }),
   );
+
+  server.registerTool(
+    "doc_smartsheet_get_fields",
+    {
+      description:
+        "Retrieve fields for a WeCom smartsheet sub-sheet. Optional filters: view_id (fields visible in a specific view), field_ids (restrict by IDs), field_titles (restrict by titles). Offset-paginated but WITHOUT has_more/next — compute next page as `offset + fields.length < total` (distinct from get_views). Response fields[] items may include per-type property_* subtree (full configuration, unlike add/update responses which only echo basics).",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        view_id: z
+          .string()
+          .optional()
+          .describe("Optional: restrict to fields visible in this view"),
+        field_ids: z
+          .array(z.string().min(1))
+          .optional()
+          .describe("Optional: filter by field IDs"),
+        field_titles: z
+          .array(z.string().min(1))
+          .optional()
+          .describe("Optional: filter by field titles"),
+        offset: z.number().int().nonnegative().optional().describe("Pagination offset; default 0"),
+        limit: z
+          .number()
+          .int()
+          .min(0)
+          .max(1000)
+          .optional()
+          .describe(
+            "Page size 0..1000. When 0/omitted WeCom returns min(total, 1000).",
+          ),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.getFields({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        ...(args.view_id !== undefined && { view_id: args.view_id }),
+        ...(args.field_ids !== undefined && { field_ids: args.field_ids }),
+        ...(args.field_titles !== undefined && { field_titles: args.field_titles }),
+        ...(args.offset !== undefined && { offset: args.offset }),
+        ...(args.limit !== undefined && { limit: args.limit }),
+      }),
+    ),
+  );
 }
