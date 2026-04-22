@@ -804,4 +804,26 @@ export function registerSmartsheetTools(
       });
     }),
   );
+
+  server.registerTool(
+    "doc_smartsheet_content_priv_delete_rule",
+    {
+      description:
+        "Delete one or more EXTRA-permission rules (type=2) from a WeCom smartsheet in batch. CANNOT delete the all-member rule (type=1). IRREVERSIBLE — rule definitions and member rosters are permanently removed; per-sheet privileges that depended on these rules revert.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        rule_id_list: z
+          .array(z.number().int().nonnegative())
+          .min(1)
+          .describe("Extra rule IDs to delete (min 1; only type=2 rules)"),
+      },
+      annotations: { destructiveHint: true },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.contentPrivDeleteRule({
+        docid: args.docid,
+        rule_id_list: args.rule_id_list,
+      }),
+    ),
+  );
 }

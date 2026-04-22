@@ -32,6 +32,8 @@ import type {
   SmartsheetContentPrivCreateRuleResponse,
   SmartsheetContentPrivUpdateRuleMembersRequest,
   SmartsheetContentPrivUpdateRuleMembersResponse,
+  SmartsheetContentPrivDeleteRuleRequest,
+  SmartsheetContentPrivDeleteRuleResponse,
   SmartsheetAddSheetRequest,
   SmartsheetAddSheetResponse,
   SmartsheetAddViewRequest,
@@ -103,7 +105,10 @@ export interface SmartsheetApi {
   contentPrivUpdateRuleMembers(
     params: SmartsheetContentPrivUpdateRuleMembersRequest,
   ): Promise<SmartsheetContentPrivUpdateRuleMembersResponse>;
-  // T-E.36 (1 more smartsheet method) will add here.
+  contentPrivDeleteRule(
+    params: SmartsheetContentPrivDeleteRuleRequest,
+  ): Promise<SmartsheetContentPrivDeleteRuleResponse>;
+  // Smartsheet 25-tool group complete (T-E.12..36).
 }
 
 export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
@@ -175,6 +180,11 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
     contentPrivUpdateRuleMembers: (params) =>
       client.post<SmartsheetContentPrivUpdateRuleMembersResponse>(
         "smartsheet/content_priv/update_rule_members",
+        params,
+      ),
+    contentPrivDeleteRule: (params) =>
+      client.post<SmartsheetContentPrivDeleteRuleResponse>(
+        "smartsheet/content_priv/delete_rule",
         params,
       ),
   };

@@ -58,6 +58,7 @@ export function stubSmartsheetApi(overrides: Partial<SmartsheetApi> = {}): Smart
     contentPrivUpdate: unmocked as SmartsheetApi["contentPrivUpdate"],
     contentPrivCreateRule: unmocked as SmartsheetApi["contentPrivCreateRule"],
     contentPrivUpdateRuleMembers: unmocked as SmartsheetApi["contentPrivUpdateRuleMembers"],
+    contentPrivDeleteRule: unmocked as SmartsheetApi["contentPrivDeleteRule"],
     ...overrides,
   };
 }

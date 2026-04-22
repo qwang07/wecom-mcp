@@ -709,5 +709,17 @@ export interface SmartsheetContentPrivUpdateRuleMembersRequest {
 
 export type SmartsheetContentPrivUpdateRuleMembersResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.36..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_content_priv_delete_rule (T-E.36) — batch delete extra rules
+// only (cannot delete the all-member rule type=1)
+// ============================================================================
+
+export interface SmartsheetContentPrivDeleteRuleRequest {
+  docid: string;
+  rule_id_list: number[];
+}
+
+export type SmartsheetContentPrivDeleteRuleResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.37..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
