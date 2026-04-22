@@ -990,5 +990,21 @@ export interface DocSetMemberRequest {
 
 export type DocSetMemberResponse = WeComBaseResponse;
 
-// Per-tool request/response shapes for T-E.45..T-E.46 will be added as each
-// tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.
+// ============================================================================
+// doc_set_security (T-E.45) — spec §4.4 lines 5986-6022
+// PATCH semantics (all fields optional); watermark sub-fields individually
+// patchable. Endpoint path `mod_doc_safty_setting` preserves WeCom typo
+// (safty not safety — do NOT auto-correct). enable_readonly_comment is
+// visible via doc_get_permission but NOT writable here (admin-UI only).
+// ============================================================================
+
+export interface DocSetSecurityRequest {
+  docid: string;
+  enable_readonly_copy?: boolean;
+  watermark?: Partial<DocWatermark>;
+}
+
+export type DocSetSecurityResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.46 will be added as the tool
+// lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

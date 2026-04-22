@@ -4,7 +4,22 @@ import { wrapToolHandler } from "../../../errors";
 import { BATCH_LIMITS } from "../../../util/batch";
 import { xorRefinement } from "../../../util/validators";
 import type { DocPermissionApi } from "../api/permission";
-import type { DocSetJoinRuleRequest, DocSetMemberRequest } from "../api/types";
+import type {
+  DocSetJoinRuleRequest,
+  DocSetMemberRequest,
+  DocSetSecurityRequest,
+} from "../api/types";
+
+// Watermark sub-fields independently patchable (Partial<DocWatermark>).
+// margin_type ∈ {1,2} per spec §4.4 line 5798 (1=sparse, 2=dense).
+const WatermarkPatch = z
+  .object({
+    margin_type: z.union([z.literal(1), z.literal(2)]),
+    show_visitor_name: z.boolean(),
+    show_text: z.boolean(),
+    text: z.string(),
+  })
+  .partial();
 
 const DocCorpAuth = z.union([z.literal(1), z.literal(2)]);
 
@@ -207,5 +222,33 @@ export function registerDocPermissionTools(
     }),
   );
 
-  // T-E.45: doc_set_security.
+  server.registerTool(
+    "doc_set_security",
+    {
+      description:
+        "Update a WeCom document's security settings: read-only-copy toggle and watermark configuration. PATCH semantics — all top-level and nested watermark fields optional. Sending watermark: {text: 'NEW'} updates only text; other watermark sub-fields (margin_type, show_visitor_name, show_text) retain prior values. watermark.margin_type ∈ {1=sparse, 2=dense}. READ/WRITE ASYMMETRY: `enable_readonly_comment` is VISIBLE via doc_get_permission but NOT writable here (admin-UI only per spec §4.4) — if a caller sends it, the MCP layer silently drops it (matching WeCom's server-side behavior). API-created documents default to disallowing readonly members from commenting; admins must enable via the web UI. ENDPOINT TYPO: WeCom uses `mod_doc_safty_setting` (safty, not safety) — preserved as-is. Only operates on documents created by the calling app.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Document ID (doc/sheet/smartsheet)"),
+        enable_readonly_copy: z
+          .boolean()
+          .optional()
+          .describe("Allow read-only members to export/copy/print/download"),
+        watermark: WatermarkPatch.optional().describe(
+          "Partial watermark patch — each sub-field independently overwrites prior value. margin_type: 1=sparse, 2=dense",
+        ),
+      },
+    },
+    wrapToolHandler((args) => {
+      const body: DocSetSecurityRequest = {
+        docid: args.docid,
+        ...(args.enable_readonly_copy !== undefined && {
+          enable_readonly_copy: args.enable_readonly_copy,
+        }),
+        ...(args.watermark !== undefined && { watermark: args.watermark }),
+      };
+      // enable_readonly_comment is intentionally NOT in inputSchema; extras are
+      // stripped by zod, so any caller attempt is silently dropped (spec §4.4).
+      return permissionApi.setSecurity(body);
+    }),
+  );
 }
