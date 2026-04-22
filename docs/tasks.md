@@ -787,9 +787,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: conditional refinement — Gantt requires `property_gantt`, Calendar requires `property_calendar`, others forbid both
 - **Verify**: U1-U7 + C1-C2
 
-### T-E.17 — [~] doc_smartsheet_delete_views
+### T-E.17 — [x] doc_smartsheet_delete_views
 
-- **Status**: in_progress
+- **Status**: completed
 - **Change**: batch (plural); `destructiveHint: true`
 - **Verify**: U1-U7 + D1
 

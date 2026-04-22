@@ -339,5 +339,17 @@ export interface SmartsheetAddViewResponse extends WeComBaseResponse {
   view: SmartSheetView;
 }
 
-// Per-tool request/response shapes for T-E.17..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_delete_views (T-E.17) — plural endpoint; batch of view IDs
+// ============================================================================
+
+export interface SmartsheetDeleteViewsRequest {
+  docid: string;
+  sheet_id: string;
+  view_ids: string[];
+}
+
+export type SmartsheetDeleteViewsResponse = WeComBaseResponse;
+
+// Per-tool request/response shapes for T-E.18..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

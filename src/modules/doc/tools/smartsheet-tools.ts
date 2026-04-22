@@ -156,4 +156,28 @@ export function registerSmartsheetTools(
       });
     }),
   );
+
+  server.registerTool(
+    "doc_smartsheet_delete_views",
+    {
+      description:
+        "Delete one or more views from a WeCom smartsheet sub-sheet. Plural endpoint (delete_views) — always a batch. IRREVERSIBLE: view configs (sort/filter/group/color) are permanently removed. The underlying data (records/fields) is NOT affected.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        view_ids: z
+          .array(z.string().min(1))
+          .min(1)
+          .describe("One or more view IDs to delete (min 1)"),
+      },
+      annotations: { destructiveHint: true },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.deleteViews({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        view_ids: args.view_ids,
+      }),
+    ),
+  );
 }
