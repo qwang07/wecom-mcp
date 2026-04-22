@@ -5,7 +5,14 @@ import type {
   SheetUpdateRequest,
   UpdateRequest,
 } from "../../../schemas/doc";
-import type { AddField, UpdateField, ViewType } from "../../../schemas/smartsheet";
+import type {
+  AddField,
+  AddRecord,
+  CellValueKeyType,
+  CommonRecord,
+  UpdateField,
+  ViewType,
+} from "../../../schemas/smartsheet";
 export type { WeComBaseResponse };
 
 // ============================================================================
@@ -462,5 +469,21 @@ export interface SmartsheetGetFieldsResponse extends WeComBaseResponse {
   fields: SmartSheetField[];
 }
 
-// Per-tool request/response shapes for T-E.24..T-E.46 will be added as each
+// ============================================================================
+// doc_smartsheet_add_records (T-E.24) — batch insert; CellValue construction
+// threaded from doc_smartsheet_get_fields (preflight required)
+// ============================================================================
+
+export interface SmartsheetAddRecordsRequest {
+  docid: string;
+  sheet_id: string;
+  key_type?: CellValueKeyType;
+  records: AddRecord[];
+}
+
+export interface SmartsheetAddRecordsResponse extends WeComBaseResponse {
+  records: CommonRecord[];
+}
+
+// Per-tool request/response shapes for T-E.25..T-E.46 will be added as each
 // tool lands. Shared node/cell/form types live in src/schemas/{doc,smartsheet,form}.ts.

@@ -8,6 +8,8 @@ import type {
   SmartsheetUpdateFieldsResponse,
   SmartsheetGetFieldsRequest,
   SmartsheetGetFieldsResponse,
+  SmartsheetAddRecordsRequest,
+  SmartsheetAddRecordsResponse,
   SmartsheetAddSheetRequest,
   SmartsheetAddSheetResponse,
   SmartsheetAddViewRequest,
@@ -43,7 +45,10 @@ export interface SmartsheetApi {
     params: SmartsheetUpdateFieldsRequest,
   ): Promise<SmartsheetUpdateFieldsResponse>;
   getFields(params: SmartsheetGetFieldsRequest): Promise<SmartsheetGetFieldsResponse>;
-  // T-E.24..36 (13 more smartsheet methods) will add here.
+  addRecords(
+    params: SmartsheetAddRecordsRequest,
+  ): Promise<SmartsheetAddRecordsResponse>;
+  // T-E.25..36 (12 more smartsheet methods) will add here.
 }
 
 export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
@@ -72,5 +77,7 @@ export function createSmartsheetApi(client: ApiClient): SmartsheetApi {
       client.post<SmartsheetUpdateFieldsResponse>("smartsheet/update_fields", params),
     getFields: (params) =>
       client.post<SmartsheetGetFieldsResponse>("smartsheet/get_fields", params),
+    addRecords: (params) =>
+      client.post<SmartsheetAddRecordsResponse>("smartsheet/add_records", params),
   };
 }

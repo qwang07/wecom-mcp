@@ -106,6 +106,30 @@ export function hasAnyFieldMutation(entry: Record<string, unknown>): boolean {
 }
 
 // ============================================================================
+// Smartsheet record batch limits (spec §4.4 lines 4658-4661)
+// ============================================================================
+
+export const SMARTSHEET_RECORD_BATCH_SOFT_LIMIT = 500;
+
+// Add-side record: no record_id (server assigns). values is keyed by field
+// title or field_id per the owning request's key_type. The inner shape is
+// Record<string, unknown> — CellValue variants are spec §4.4 lines 3752-3849
+// with the discriminator sitting OUTSIDE the payload (on the owning field's
+// field_type) so we cannot runtime-validate shape consistency at the MCP
+// layer; WeCom validates server-side.
+export const AddRecordSchema = z.object({
+  values: z.record(z.unknown()),
+});
+export type AddRecord = z.infer<typeof AddRecordSchema>;
+
+// Update-side record: has record_id; same values semantics as AddRecord.
+export const CommonRecordSchema = z.object({
+  record_id: z.string().min(1),
+  values: z.record(z.unknown()),
+});
+export type CommonRecord = z.infer<typeof CommonRecordSchema>;
+
+// ============================================================================
 // ViewType (5 values, specs.md §4.4 line 4013)
 // ============================================================================
 

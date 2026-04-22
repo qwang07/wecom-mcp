@@ -3,6 +3,8 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { wrapToolHandler } from "../../../errors";
 import {
   AddFieldSchema,
+  AddRecordSchema,
+  CellValueKeyTypeSchema,
   DateRangeViewPropertySchema,
   UpdateFieldSchema,
   ViewTypeSchema,
@@ -378,6 +380,38 @@ export function registerSmartsheetTools(
         ...(args.field_titles !== undefined && { field_titles: args.field_titles }),
         ...(args.offset !== undefined && { offset: args.offset }),
         ...(args.limit !== undefined && { limit: args.limit }),
+      }),
+    ),
+  );
+
+  // ── Record operations (T-E.24..27) ────────────────────────────────────
+  server.registerTool(
+    "doc_smartsheet_add_records",
+    {
+      description:
+        "Add one or more records (rows) to a WeCom smartsheet sub-sheet. PREFLIGHT REQUIRED: call doc_smartsheet_get_fields first to resolve each field's field_type so you can construct correctly-shaped CellValue per the spec §4.4 cell-value-variant table. key_type (default CELL_VALUE_KEY_TYPE_FIELD_TITLE) applies to BOTH the values map keys AND the response format. FORBIDDEN value fields: CREATED_TIME / MODIFIED_TIME / CREATED_USER / MODIFIED_USER / FORMULA / REFERENCE / WWGROUP / AUTONUMBER (server computes or ignores). Server soft cap: 500 rows per call. Sheet-wide hard caps: 100k rows total, 15M cells total.",
+      inputSchema: {
+        docid: z.string().min(1).describe("Smartsheet ID (doc_type=10)"),
+        sheet_id: z.string().min(1).describe("Target sheet ID"),
+        key_type: CellValueKeyTypeSchema
+          .optional()
+          .describe(
+            "Key basis for values map + response format; default CELL_VALUE_KEY_TYPE_FIELD_TITLE",
+          ),
+        records: z
+          .array(AddRecordSchema)
+          .min(1)
+          .describe(
+            "AddRecord[] — each has values keyed by field_title or field_id per key_type; construct CellValue per field_type (see get_fields)",
+          ),
+      },
+    },
+    wrapToolHandler((args) =>
+      smartsheetApi.addRecords({
+        docid: args.docid,
+        sheet_id: args.sheet_id,
+        ...(args.key_type !== undefined && { key_type: args.key_type }),
+        records: args.records,
       }),
     ),
   );
