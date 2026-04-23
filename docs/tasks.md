@@ -664,14 +664,23 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: template lifecycle (create/update/get/delete via UI); self-approval loop (get_template → apply_event with creator=approver=TEST_USERID → get_detail); list_instances with filters
 - **Verify**: all integration tests pass against live WeCom with `TEST_APPROVAL_TEMPLATE_ID` pre-configured
 
-### T-D.9 — [~] feat: approval template registry via MCP Resources
+### T-D.9 — [x] feat: approval template registry via MCP Resources
 
-- **Status**: in_progress
+- **Status**: completed
 - **Kind**: feature
 - **Spec anchors**: §4.2 Approval (new subsection "Resources"), §2.3 cache directory convention
 - **Files**: `docs/specs.md`, `CLAUDE.md`, `src/modules/approval/cache.ts` (new), `src/modules/approval/resources.ts` (new), `src/modules/approval/register.ts` (wire resources), `src/modules/approval/tools/template-tools.ts` (write-through), `tests/unit/modules/approval/cache.test.ts` (new), `tests/unit/modules/approval/resources.test.ts` (new), `tests/unit/modules/approval/template-tools.test.ts` (assert write-through), `tests/integration/smoke.test.ts` (assert approval resources registered)
-- **Change**: Reopens the "stateless approval" decision (prior claude-mem #5404). WeCom has no list_templates API, so LLMs can't discover templates created in past sessions. Solution: MCP Resources protocol (the standard MCP primitive for addressable state) backed by a local JSON cache at `~/.wecom-mcp/<corp_id>/approval-templates.json`. Three resources: (1) `wecom-approval://templates` — list all cached templates; (2) `wecom-approval://templates/{template_id}` — single template metadata + cached definition. Write-through: `approval_create_template` auto-writes cache on success; `approval_update_template` refreshes cache; `approval_get_template` opportunistically upserts. Cache stores `{template_id, name, created_at, last_fetched_at, definition?}` — definition is optional (heavy) and populated only when `get_template` was called. Per-corp isolation via filename keyed by corp_id. Stateless server principle softened (documented in spec as explicit trade-off).
+- **Change**: Reopens the "stateless approval" decision (prior claude-mem #5404). WeCom has no list_templates API, so LLMs can't discover templates created in past sessions. Solution: MCP Resources protocol (the standard MCP primitive for addressable state) backed by a local JSON cache at `~/.wecom-mcp/<corp_id>/approval-templates.json`. Three resources: (1) `wecom-approval://templates` — list all cached templates; (2) `wecom-approval://templates/{template_id}` — single template metadata + cached definition. Write-through: `approval_create_template` auto-writes cache on success; `approval_update_template` refreshes cache; `approval_get_template` opportunistically upserts. Cache stores `{template_id, name, created_at, last_fetched_at, definition?}` — definition is optional (heavy) and populated only when `get_template` was called. Per-corp isolation via filename keyed by corp_id. Stateless server principle softened (documented in spec as explicit trade-off). Reviewer findings C1 (path traversal guard on corpId), I1 (atomic rename + per-instance write serialization), I2 (best-effort cache — failures swallowed so LLM doesn't retry duplicates) addressed in fix commit e737e95.
 - **Verify**: U1-U7 for cache operations (read/write/list/upsert); MCP Resources registered and enumerable; write-through path tested at tool handler level; integration smoke asserts 3 resources registered under approval
+
+### T-D.10 — [ ] refactor: cap or evict cached template definitions
+
+- **Status**: pending
+- **Kind**: refactor
+- **Supersedes**: T-D.9 (addresses reviewer finding I3)
+- **Files**: `src/modules/approval/cache.ts`, `docs/specs.md` §4.2, tests
+- **Change**: `recordFetch` currently stores the FULL `approval_get_template` response body in the local cache. A corp with many templates × many controls can balloon the JSON file; every read/write rewrites the whole file. Options to consider: (a) drop `definition` entirely — resources return only metadata, LLM calls `approval_get_template` to fetch body on demand (simpler, recommended); (b) cap to a max total size / LRU evict; (c) TTL on `definition` only. Requires spec amendment first (§4.2 currently documents `definition` as an intentional field).
+- **Verify**: cache file size bounded under stress; existing write-through tests stay green.
 
 ### T-E.0 — [x] Scaffold src/modules/doc/
 
