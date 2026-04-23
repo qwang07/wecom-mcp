@@ -673,6 +673,16 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: Reopens the "stateless approval" decision (prior claude-mem #5404). WeCom has no list_templates API, so LLMs can't discover templates created in past sessions. Solution: MCP Resources protocol (the standard MCP primitive for addressable state) backed by a local JSON cache at `~/.wecom-mcp/<corp_id>/approval-templates.json`. Three resources: (1) `wecom-approval://templates` — list all cached templates; (2) `wecom-approval://templates/{template_id}` — single template metadata + cached definition. Write-through: `approval_create_template` auto-writes cache on success; `approval_update_template` refreshes cache; `approval_get_template` opportunistically upserts. Cache stores `{template_id, name, created_at, last_fetched_at, definition?}` — definition is optional (heavy) and populated only when `get_template` was called. Per-corp isolation via filename keyed by corp_id. Stateless server principle softened (documented in spec as explicit trade-off). Reviewer findings C1 (path traversal guard on corpId), I1 (atomic rename + per-instance write serialization), I2 (best-effort cache — failures swallowed so LLM doesn't retry duplicates) addressed in fix commit e737e95.
 - **Verify**: U1-U7 for cache operations (read/write/list/upsert); MCP Resources registered and enumerable; write-through path tested at tool handler level; integration smoke asserts 3 resources registered under approval
 
+### T-D.11 — [~] bugfix: GetTemplateResponse shape mismatches WeCom API
+
+- **Status**: in_progress
+- **Kind**: bugfix
+- **Supersedes**: T-D.4 (`approval_get_template` implementation), T-D.9 (name extraction in template-tools write-through)
+- **Spec anchors**: §4.2 `approval_get_template` Request/Response
+- **Files**: `src/modules/approval/api/types.ts`, `src/modules/approval/tools/template-tools.ts`, `tests/fixtures/approval/get_template.success.json`, `tests/unit/modules/approval/get_template.test.ts`, `docs/specs.md` §4.2
+- **Change**: Live test against corp `ww1a4ab26cac30f5dd` template `3WNgn5gpCjhfaLA89J4aq3vVFxZGG6UrqQfeZtnC` revealed WeCom's `gettemplatedetail` response has `template_names` and `template_content` at the RESPONSE ROOT, NOT wrapped inside `template_detail`. Our TypeScript type declared `GetTemplateResponse { template_detail: TemplateDetail }`; fixture matched the wrong shape; assertions verified the wrong shape; write-through extraction in T-D.9 read from the wrong path — so `name_from_api` was always undefined in practice. RED test first: update fixture to reality, existing `data.template_detail.*` assertions must go red. Then flatten type, adjust handler extraction, re-run live script to confirm zh_CN name is now captured.
+- **Verify**: fixture updated to live-captured shape; GetTemplateResponse type extends WeComBaseResponse + TemplateDetail directly; 13 existing get_template unit tests updated to flat shape all green; live `bun run scripts/cache-template.ts <id>` reports `cached as "<zh_CN name>"` not `(no zh_CN name)`; spec §4.2 clarifies the flat-response shape explicitly.
+
 ### T-D.10 — [ ] refactor: cap or evict cached template definitions
 
 - **Status**: pending
