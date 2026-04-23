@@ -1135,9 +1135,9 @@ Motivation: three resource types (Drive space, Doc document, Doc form) have the 
 - **Change**: write-through on `drive_create_space` / `drive_get_space_info` / `drive_rename_space`; auto-evict on `drive_dismiss_space` success; new LLM-callable tool `drive_evict_space_cache` for cache-sync cases. Drive tool count 21 → 22.
 - **Verify**: cache unit tests, resource registration, tool U1/U2/U3; live smoke against `s.ww1a4ab26cac30f5dd.776924943IxI` re-populates cache; dismiss reflects in cache.
 
-### T-H.2 — [ ] feat: Doc form cache + `wecom-doc://forms` resource
+### T-H.2 — [~] feat: Doc form cache + `wecom-doc://forms` resource
 
-- **Status**: pending
+- **Status**: in_progress
 - **Kind**: feature
 - **Blocked-by**: T-H.0
 - **Spec anchors**: §4.4 Doc → Resources + Form Tools (6)
