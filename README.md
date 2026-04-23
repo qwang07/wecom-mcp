@@ -53,7 +53,7 @@ Or with Bun:
 }
 ```
 
-Restart your MCP client. The 76 tools + 5 resources will be available immediately.
+Restart your MCP client. The 79 tools + 8 resources will be available immediately.
 
 ## Required environment variables
 
@@ -100,10 +100,10 @@ All marked `destructiveHint: true`, all LOCAL-ONLY (never touch WeCom).
 git clone <this-repo>
 cd wecom-mcp
 bun install
-cp .env.example .env  # fill in the three required vars
-bun run start         # stdio MCP server
-bun test              # 1347 unit tests
-bun run test:integration  # 10 smoke tests (no live API)
+# create .env with the three required vars (see "Required environment variables" above)
+bun run start             # stdio MCP server
+bun test                  # all unit tests
+bun run test:integration  # smoke tests (no live API)
 bun run typecheck
 ```
 
