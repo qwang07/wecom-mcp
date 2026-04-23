@@ -74,8 +74,10 @@ export function stubFormApi(overrides: Partial<FormApi> = {}): FormApi {
   };
 }
 
-// T-H.2 FormCache stubs
+// T-H.2/T-H.3 Doc cache stubs
 import type {
+  DocumentCache,
+  DocumentCacheEntry,
   FormCache,
   FormCacheEntry,
 } from "../../../src/modules/doc/cache";
@@ -138,6 +140,98 @@ export function stubFormCache(
 }
 
 export function throwingFormCache(errMsg = "disk full"): FormCache {
+  const fail = async (): Promise<void> => {
+    throw new Error(errMsg);
+  };
+  return {
+    async list() {
+      return [];
+    },
+    async get() {
+      return undefined;
+    },
+    recordCreate: fail,
+    recordUpdate: fail,
+    recordFetch: fail,
+    async evict() {
+      throw new Error(errMsg);
+    },
+  };
+}
+
+// T-H.3 DocumentCache stubs
+
+export interface StubDocumentCache extends DocumentCache {
+  callLog: Array<
+    | {
+        method: "recordCreate";
+        docid: string;
+        doc_name: string;
+        doc_type: number;
+      }
+    | { method: "recordUpdate"; docid: string; doc_name: string }
+    | {
+        method: "recordFetch";
+        docid: string;
+        doc_name?: string;
+        doc_type?: number;
+        snapshot: unknown;
+      }
+    | { method: "evict"; docid: string; existed: boolean }
+  >;
+}
+
+export function stubDocumentCache(
+  initial: Record<string, DocumentCacheEntry> = {},
+): StubDocumentCache {
+  const store: Record<string, DocumentCacheEntry> = { ...initial };
+  const callLog: StubDocumentCache["callLog"] = [];
+  return {
+    callLog,
+    async list() {
+      return Object.values(store);
+    },
+    async get(docid) {
+      return store[docid];
+    },
+    async recordCreate({ docid, doc_name, doc_type }) {
+      callLog.push({ method: "recordCreate", docid, doc_name, doc_type });
+      const existing = store[docid];
+      store[docid] = {
+        ...existing,
+        docid,
+        doc_name,
+        doc_type,
+        created_at: existing?.created_at ?? Date.now(),
+      };
+    },
+    async recordUpdate({ docid, doc_name }) {
+      callLog.push({ method: "recordUpdate", docid, doc_name });
+      const existing = store[docid];
+      store[docid] = { ...existing, docid, doc_name };
+    },
+    async recordFetch({ docid, doc_name, doc_type, snapshot }) {
+      callLog.push({ method: "recordFetch", docid, doc_name, doc_type, snapshot });
+      const existing = store[docid];
+      store[docid] = {
+        ...existing,
+        docid,
+        ...(doc_name !== undefined && { doc_name }),
+        ...(doc_type !== undefined && { doc_type }),
+        snapshot,
+        last_fetched_at: Date.now(),
+      };
+    },
+    async evict(docid) {
+      const existed = docid in store;
+      callLog.push({ method: "evict", docid, existed });
+      if (existed) delete store[docid];
+      return existed;
+    },
+  };
+}
+
+export function throwingDocumentCache(errMsg = "disk full"): DocumentCache {
   const fail = async (): Promise<void> => {
     throw new Error(errMsg);
   };

@@ -9,7 +9,12 @@ import { createDocumentApi } from "./api/document";
 import { createFormApi } from "./api/form";
 import { createImageApi } from "./api/image";
 import { createSmartsheetApi } from "./api/smartsheet";
-import { createFormCache, type FormCache } from "./cache";
+import {
+  createDocumentCache,
+  createFormCache,
+  type DocumentCache,
+  type FormCache,
+} from "./cache";
 import { registerDocResources } from "./resources";
 import { registerDocContentTools } from "./tools/doc-content-tools";
 import { registerDocManagementTools } from "./tools/doc-management-tools";
@@ -22,7 +27,11 @@ export function registerDoc(
   server: McpServer,
   tokenManager: TokenManager,
   corpId: string,
-  options: { cacheDir?: string; formCache?: FormCache } = {},
+  options: {
+    cacheDir?: string;
+    formCache?: FormCache;
+    documentCache?: DocumentCache;
+  } = {},
 ): void {
   const client = createApiClient(tokenManager, { baseUrl: DOC_BASE_URL });
   const documentApi = createDocumentApi(client);
@@ -31,17 +40,15 @@ export function registerDoc(
   const formApi = createFormApi(client);
   const permissionApi = createDocPermissionApi(client);
   const imageApi = createImageApi(client);
-  const formCache =
-    options.formCache ??
-    createFormCache({
-      corpId,
-      cacheDir: options.cacheDir ?? join(homedir(), ".wecom-mcp"),
-    });
-  registerDocManagementTools(server, documentApi);
+  const cacheDir = options.cacheDir ?? join(homedir(), ".wecom-mcp");
+  const formCache = options.formCache ?? createFormCache({ corpId, cacheDir });
+  const documentCache =
+    options.documentCache ?? createDocumentCache({ corpId, cacheDir });
+  registerDocManagementTools(server, documentApi, documentCache, formCache);
   registerDocContentTools(server, contentApi);
   registerSmartsheetTools(server, smartsheetApi);
   registerFormTools(server, formApi, formCache);
   registerDocPermissionTools(server, permissionApi);
   registerImageTools(server, imageApi);
-  registerDocResources(server, formCache);
+  registerDocResources(server, formCache, documentCache);
 }

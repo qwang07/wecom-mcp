@@ -11,6 +11,8 @@ import {
   getRegisteredTool,
   makeServer,
   stubDocumentApi,
+  stubDocumentCache,
+  stubFormCache,
   type ToolView,
 } from "../../support/doc-test-helpers";
 import fixture from "../../../fixtures/doc/doc_get_info.success.json";
@@ -19,7 +21,7 @@ const canonicalResponse = fixture as DocGetInfoResponse;
 
 function registerAndGet(api: DocumentApi): ToolView {
   const server = makeServer();
-  registerDocManagementTools(server, api);
+  registerDocManagementTools(server, api, stubDocumentCache(), stubFormCache());
   return getRegisteredTool(server, "doc_get_info");
 }
 const stubApi = (getDocInfo: DocumentApi["getDocInfo"]) => stubDocumentApi({ getDocInfo });

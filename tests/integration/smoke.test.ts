@@ -54,9 +54,10 @@ const EXPECTED_TOOLS = {
     "drive_upload_file",
   ],
   doc: [
-    // management (5)
+    // management (6)
     "doc_create",
     "doc_delete",
+    "doc_evict_document_cache",
     "doc_get_info",
     "doc_rename",
     "doc_share",
@@ -113,8 +114,8 @@ const EXPECTED_COUNT = {
   contact: 3,
   approval: 7,
   drive: 22,
-  doc: 46,
-  total: 78,
+  doc: 47,
+  total: 79,
 } as const;
 
 function buildServer(): McpServer {
@@ -156,7 +157,7 @@ describe("Phase F smoke — full tool surface", () => {
     expect(names).toHaveLength(EXPECTED_COUNT.total);
   });
 
-  test("per-module tool counts match spec §1 (3/7/22/46)", () => {
+  test("per-module tool counts match spec §1 (3/7/22/47)", () => {
     const names = new Set(listTools(buildServer()));
     expect(EXPECTED_TOOLS.contact).toHaveLength(EXPECTED_COUNT.contact);
     expect(EXPECTED_TOOLS.approval).toHaveLength(EXPECTED_COUNT.approval);
@@ -237,8 +238,9 @@ describe("Phase F smoke — MCP Resources surface", () => {
     expect(resources).toContain("wecom-drive://spaces");
   });
 
-  test("doc module registers wecom-doc://forms list resource (T-H.2)", () => {
+  test("doc module registers wecom-doc://forms + wecom-doc://documents (T-H.2/H.3)", () => {
     const resources = listResources(buildServer());
     expect(resources).toContain("wecom-doc://forms");
+    expect(resources).toContain("wecom-doc://documents");
   });
 });

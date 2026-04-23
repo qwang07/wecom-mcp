@@ -11,6 +11,8 @@ import {
   getRegisteredTool,
   makeServer,
   stubDocumentApi,
+  stubDocumentCache,
+  stubFormCache,
   type ToolView,
 } from "../../support/doc-test-helpers";
 
@@ -22,7 +24,7 @@ const canonicalResponse: DocShareResponse = {
 
 function registerAndGet(api: DocumentApi): ToolView {
   const server = makeServer();
-  registerDocManagementTools(server, api);
+  registerDocManagementTools(server, api, stubDocumentCache(), stubFormCache());
   return getRegisteredTool(server, "doc_share");
 }
 const stubApi = (shareDoc: DocumentApi["shareDoc"]) => stubDocumentApi({ shareDoc });
