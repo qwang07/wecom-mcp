@@ -1097,6 +1097,21 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 ---
 
+---
+
+## Phase G — Distribution & Publishing
+
+### T-G.1 — [~] feat: publish to npm as v0.1.0 (bunx + npx compatible)
+
+- **Status**: in_progress
+- **Kind**: feature
+- **Spec anchors**: new §7 Distribution (to be added)
+- **Files**: `package.json`, `src/index.ts` (shebang), `README.md` (new), `LICENSE` (new), new `build` script using `bun build`, `.npmignore` or `files` field
+- **Change**: Package currently runs from source via `bun run start`. For `bunx wecom-mcp-*` / `npx wecom-mcp-*` distribution: (1) compile TS → single `dist/index.js` via `bun build --target node`; (2) rewrite shebang to `#!/usr/bin/env node` in output (npx uses node, not bun); (3) set `bin` → `dist/index.js`; (4) `files: ["dist", "README.md", "LICENSE"]` controls publish scope (excludes `src/`, `tests/`, `docs/`, `scripts/`); (5) add `prepublishOnly`: typecheck + test + build; (6) add `repository`, `author`, `license`, `keywords`, `homepage`, `bugs`; (7) write `README.md` with install instructions (MCP client config `env:`), required env vars, quick-start; (8) create `LICENSE` (MIT); (9) package NAME needs change — `wecom-mcp` is taken on npm (v1.0.2, different project). Pick new name with user (TBD: scoped `@user/wecom-mcp` or unique `wecom-mcp-server`/`wecom-work-mcp`/similar). Version: 0.1.0 (first publish).
+- **Verify**: `bun run build` produces `dist/index.js` with `#!/usr/bin/env node` shebang; `node dist/index.js` starts the server (runs but blocks on stdin — that's correct for stdio MCP); `npm pack --dry-run` preview shows only intended files; README describes config in `claude_desktop_config.json` with `env:` block.
+
+---
+
 ## Task Count Summary
 
 | Phase | Tasks | Prerequisite |
