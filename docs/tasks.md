@@ -1155,9 +1155,9 @@ Motivation: three resource types (Drive space, Doc document, Doc form) have the 
 - **Change**: Doc management tool count 5 → 6.
 - **Verify**: unit tests + smoke on a throwaway `doc_create` → `doc_rename` → `doc_delete` cycle.
 
-### T-H.4 — [~] chore: republish as 0.2.0 with Phase H resources
+### T-H.4 — [x] chore: republish as 0.2.0 with Phase H resources
 
-- **Status**: in_progress
+- **Status**: completed
 - **Kind**: feature
 - **Blocked-by**: T-H.0, T-H.1, T-H.2, T-H.3
 - **Files**: `package.json` version bump, `README.md` (doc new resources), `docs/tasks.md` finalize, changelog entry if adopted
