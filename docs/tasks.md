@@ -1101,9 +1101,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 ## Phase G — Distribution & Publishing
 
-### T-G.1 — [~] feat: publish to npm as v0.1.0 (bunx + npx compatible)
+### T-G.1 — [x] feat: publish to npm as v0.1.0 (bunx + npx compatible)
 
-- **Status**: in_progress
+- **Status**: completed
 - **Kind**: feature
 - **Spec anchors**: new §7 Distribution (to be added)
 - **Files**: `package.json`, `src/index.ts` (shebang), `README.md` (new), `LICENSE` (new), new `build` script using `bun build`, `.npmignore` or `files` field
