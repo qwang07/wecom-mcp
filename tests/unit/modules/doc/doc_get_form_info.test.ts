@@ -11,6 +11,7 @@ import {
   getRegisteredTool,
   makeServer,
   stubFormApi,
+  stubFormCache,
   type ToolView,
 } from "../../support/doc-test-helpers";
 import fixture from "../../../fixtures/doc/get_form_info.success.json";
@@ -19,7 +20,7 @@ const canonicalResponse = fixture as DocGetFormInfoResponse;
 
 function registerAndGet(api: FormApi): ToolView {
   const server = makeServer();
-  registerFormTools(server, api);
+  registerFormTools(server, api, stubFormCache());
   return getRegisteredTool(server, "doc_get_form_info");
 }
 const stubApi = (getFormInfo: FormApi["getFormInfo"]) => stubFormApi({ getFormInfo });

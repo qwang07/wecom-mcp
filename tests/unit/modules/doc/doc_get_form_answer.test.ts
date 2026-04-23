@@ -12,6 +12,7 @@ import {
   getRegisteredTool,
   makeServer,
   stubFormApi,
+  stubFormCache,
   type ToolView,
 } from "../../support/doc-test-helpers";
 
@@ -38,7 +39,7 @@ function mkResponse(answers: FormAnswer[]): DocGetFormAnswerResponse {
 
 function registerAndGet(api: FormApi): ToolView {
   const server = makeServer();
-  registerFormTools(server, api);
+  registerFormTools(server, api, stubFormCache());
   return getRegisteredTool(server, "doc_get_form_answer");
 }
 const stubApi = (getFormAnswer: FormApi["getFormAnswer"]) =>

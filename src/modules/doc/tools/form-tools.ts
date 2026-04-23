@@ -4,14 +4,50 @@ import { wrapToolHandler } from "../../../errors";
 import { BATCH_LIMITS, chunkBatch } from "../../../util/batch";
 import { alignToDayEnd, alignToDayStart } from "../../../util/time";
 import type { FormApi } from "../api/form";
+import type { FormCache } from "../cache";
 import type { DocGetFormAnswerResponse, FormAnswer } from "../api/types";
 
-export function registerFormTools(server: McpServer, formApi: FormApi): void {
+/**
+ * Safely extract `form_title` (a plain string) from a passthrough form_info
+ * payload. Returns undefined if missing or not a string — cache writes
+ * tolerate undefined.
+ */
+function extractFormTitle(formInfo: Record<string, unknown> | undefined): string | undefined {
+  if (!formInfo) return undefined;
+  const t = formInfo.form_title;
+  return typeof t === "string" ? t : undefined;
+}
+
+/**
+ * Cache writes are best-effort (I2 pattern from T-D.9). If the cache I/O
+ * fails AFTER the WeCom API call succeeded, the LLM MUST still see the
+ * success envelope — otherwise it retries and produces duplicates.
+ */
+async function safeCacheWrite(
+  label: string,
+  formid: string,
+  write: () => Promise<void>,
+): Promise<void> {
+  try {
+    await write();
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error(
+      `[doc-form-cache] WARN: ${label} failed for formid=${formid}: ${msg}. Cache may be stale; API call itself succeeded.`,
+    );
+  }
+}
+
+export function registerFormTools(
+  server: McpServer,
+  formApi: FormApi,
+  formCache: FormCache,
+): void {
   server.registerTool(
     "doc_create_form",
     {
       description:
-        "Create a new WeCom collection form. Returns formid (DISTINCT from docid — see ID taxonomy in doc_rename note; doc_get_info / doc_edit_content do NOT accept formid; forms have dedicated get/stat/answer endpoints). form_info shape (passthrough at MCP layer; WeCom validates server-side): form_title required; form_question.items[] up to 200; FormReplyType per question (1/2/3/5/9/10/11/14/15/16/17/18/19/22 — 14 values with gaps); for select/multi/dropdown (reply_type 2/3/15) option_item required; for image/file caps count<=9 size<=3000MB; FormSetting: when timed_repeat_info.enable=true fill_in_range REQUIRED; timed_finish vs timed_repeat_info mutually exclusive (repeat wins). Location pairing: omit both spaceid/fatherid for default location; if one provided the other must be too.",
+        "Create a new WeCom collection form. Returns formid (DISTINCT from docid — see ID taxonomy in doc_rename note; doc_get_info / doc_edit_content do NOT accept formid; forms have dedicated get/stat/answer endpoints). form_info shape (passthrough at MCP layer; WeCom validates server-side): form_title required; form_question.items[] up to 200; FormReplyType per question (1/2/3/5/9/10/11/14/15/16/17/18/19/22 — 14 values with gaps); for select/multi/dropdown (reply_type 2/3/15) option_item required; for image/file caps count<=9 size<=3000MB; FormSetting: when timed_repeat_info.enable=true fill_in_range REQUIRED; timed_finish vs timed_repeat_info mutually exclusive (repeat wins). Location pairing: omit both spaceid/fatherid for default location; if one provided the other must be too. Write-through: the new formid is cached locally and becomes enumerable via wecom-doc://forms.",
       inputSchema: {
         spaceid: z.string().optional().describe("Target space (paired with fatherid)"),
         fatherid: z
@@ -33,11 +69,19 @@ export function registerFormTools(server: McpServer, formApi: FormApi): void {
           `spaceid and fatherid must both be set or both omitted (got spaceid=${hasSpace}, fatherid=${hasFather})`,
         );
       }
-      return formApi.createForm({
+      const res = await formApi.createForm({
         ...(args.spaceid !== undefined && { spaceid: args.spaceid }),
         ...(args.fatherid !== undefined && { fatherid: args.fatherid }),
         form_info: args.form_info,
       });
+      const title = extractFormTitle(args.form_info);
+      await safeCacheWrite("recordCreate", res.formid, () =>
+        formCache.recordCreate({
+          formid: res.formid,
+          form_title: title ?? "",
+        }),
+      );
+      return res;
     }),
   );
 
@@ -45,7 +89,7 @@ export function registerFormTools(server: McpServer, formApi: FormApi): void {
     "doc_modify_form",
     {
       description:
-        "Modify a WeCom collection form. Discriminated by oper: oper=1 replaces ALL questions (form_question.items[]) and patches form_title/form_desc/form_header (omitted = unchanged); oper=2 replaces form_setting. Don't mix questions and settings — use two separate calls. Mark deleted questions/options with status:2 (do NOT omit). Read/write asymmetry on fill_out_auth: create accepts {0,1,4} but oper=2 modify accepts only {0,1} (cannot set 4 family-school); forms created with fill_out_auth=4 cannot have it modified at all (server-enforced). form_info passthrough at MCP layer; WeCom validates discriminated shape per spec §4.4 lines 5487-5500. No annotation (write).",
+        "Modify a WeCom collection form. Discriminated by oper: oper=1 replaces ALL questions (form_question.items[]) and patches form_title/form_desc/form_header (omitted = unchanged); oper=2 replaces form_setting. Don't mix questions and settings — use two separate calls. Mark deleted questions/options with status:2 (do NOT omit). Read/write asymmetry on fill_out_auth: create accepts {0,1,4} but oper=2 modify accepts only {0,1} (cannot set 4 family-school); forms created with fill_out_auth=4 cannot have it modified at all (server-enforced). form_info passthrough at MCP layer; WeCom validates discriminated shape per spec §4.4 lines 5487-5500. Write-through: on oper=1 success, cached form_title is refreshed when the payload contains a new form_title.",
       inputSchema: {
         oper: z
           .union([z.literal(1), z.literal(2)])
@@ -59,13 +103,23 @@ export function registerFormTools(server: McpServer, formApi: FormApi): void {
           ),
       },
     },
-    wrapToolHandler((args) =>
-      formApi.modifyForm({
+    wrapToolHandler(async (args) => {
+      const res = await formApi.modifyForm({
         oper: args.oper,
         formid: args.formid,
         ...(args.form_info !== undefined && { form_info: args.form_info }),
-      }),
-    ),
+      });
+      // oper=1 may update title; oper=2 doesn't touch title.
+      if (args.oper === 1) {
+        const title = extractFormTitle(args.form_info);
+        if (title !== undefined) {
+          await safeCacheWrite("recordUpdate", args.formid, () =>
+            formCache.recordUpdate({ formid: args.formid, form_title: title }),
+          );
+        }
+      }
+      return res;
+    }),
   );
 
   server.registerTool(
@@ -149,13 +203,26 @@ export function registerFormTools(server: McpServer, formApi: FormApi): void {
     "doc_get_form_info",
     {
       description:
-        "Get a WeCom collection form's full configuration: title/desc/header, questions, settings, and any repetition-cycle IDs (repeated_id[]). Read-side adds: formid, repeated_id (cycle IDs from timed_repeat_info; non-empty when repetition enabled — feed into doc_get_form_answer), and rule_ctime/rule_mtime inside timed_repeat_info. Note read/write asymmetry on fill_out_auth: get returns {0,1,4} but doc_modify_form oper=2 only accepts {0,1}. Response form_info passthrough at MCP layer.",
+        "Get a WeCom collection form's full configuration: title/desc/header, questions, settings, and any repetition-cycle IDs (repeated_id[]). Read-side adds: formid, repeated_id (cycle IDs from timed_repeat_info; non-empty when repetition enabled — feed into doc_get_form_answer), and rule_ctime/rule_mtime inside timed_repeat_info. Note read/write asymmetry on fill_out_auth: get returns {0,1,4} but doc_modify_form oper=2 only accepts {0,1}. Response form_info passthrough at MCP layer. Write-through: the form is cached locally under wecom-doc://forms/{formid} for cross-session discovery.",
       inputSchema: {
         formid: z.string().min(1).describe("Form ID (from doc_create_form)"),
       },
       annotations: { readOnlyHint: true },
     },
-    wrapToolHandler((args) => formApi.getFormInfo({ formid: args.formid })),
+    wrapToolHandler(async (args) => {
+      const res = await formApi.getFormInfo({ formid: args.formid });
+      // Response.form_info is a passthrough Record; extract title if present.
+      const formInfo = (res as { form_info?: Record<string, unknown> }).form_info;
+      const title = extractFormTitle(formInfo);
+      await safeCacheWrite("recordFetch", args.formid, () =>
+        formCache.recordFetch({
+          formid: args.formid,
+          ...(title !== undefined && { form_title: title }),
+          snapshot: res,
+        }),
+      );
+      return res;
+    }),
   );
 
   server.registerTool(
@@ -196,6 +263,25 @@ export function registerFormTools(server: McpServer, formApi: FormApi): void {
         ...(last as DocGetFormAnswerResponse),
         answer: { answer_list: merged },
       };
+    }),
+  );
+
+  server.registerTool(
+    "doc_evict_form_cache",
+    {
+      description:
+        "Remove a single form entry from the LOCAL MCP cache (wecom-doc://forms resource). Use after the user has manually deleted the form via the WeCom admin UI — WeCom does NOT expose a delete_form API, so this is the only way to keep the cache in sync. LOCAL-ONLY: does NOT touch the WeCom server. Returns {existed: true} if a cached entry was removed, {existed: false} otherwise (idempotent — calling twice is safe).",
+      inputSchema: {
+        formid: z
+          .string()
+          .min(1)
+          .describe("Form ID to remove from the local cache."),
+      },
+      annotations: { destructiveHint: true },
+    },
+    wrapToolHandler(async (args) => {
+      const existed = await formCache.evict(args.formid);
+      return { existed };
     }),
   );
 }

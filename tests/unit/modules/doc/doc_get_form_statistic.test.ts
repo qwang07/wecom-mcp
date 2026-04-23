@@ -11,6 +11,7 @@ import {
   getRegisteredTool,
   makeServer,
   stubFormApi,
+  stubFormCache,
   type ToolView,
 } from "../../support/doc-test-helpers";
 
@@ -58,7 +59,7 @@ const reqTypeThreeResponse: DocGetFormStatisticResponse = {
 
 function registerAndGet(api: FormApi): ToolView {
   const server = makeServer();
-  registerFormTools(server, api);
+  registerFormTools(server, api, stubFormCache());
   return getRegisteredTool(server, "doc_get_form_statistic");
 }
 const stubApi = (getFormStatistic: FormApi["getFormStatistic"]) =>

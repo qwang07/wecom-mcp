@@ -92,8 +92,9 @@ const EXPECTED_TOOLS = {
     "doc_smartsheet_update_records",
     "doc_smartsheet_update_sheet",
     "doc_smartsheet_update_view",
-    // form (5)
+    // form (6)
     "doc_create_form",
+    "doc_evict_form_cache",
     "doc_get_form_answer",
     "doc_get_form_info",
     "doc_get_form_statistic",
@@ -112,8 +113,8 @@ const EXPECTED_COUNT = {
   contact: 3,
   approval: 7,
   drive: 22,
-  doc: 45,
-  total: 77,
+  doc: 46,
+  total: 78,
 } as const;
 
 function buildServer(): McpServer {
@@ -127,7 +128,7 @@ function buildServer(): McpServer {
   const corpId = process.env.WECOM_CORP_ID ?? "stub-corp-id";
   const cacheDir = `${process.env.TMPDIR ?? "/tmp"}/wecom-smoke-cache`;
   registerApproval(server, tm, corpId, { cacheDir });
-  registerDoc(server, tm);
+  registerDoc(server, tm, corpId, { cacheDir });
   registerDrive(server, tm, corpId, process.env.WECOM_ADMIN_USERID, { cacheDir });
   return server;
 }
@@ -155,7 +156,7 @@ describe("Phase F smoke — full tool surface", () => {
     expect(names).toHaveLength(EXPECTED_COUNT.total);
   });
 
-  test("per-module tool counts match spec §1 (3/7/22/45)", () => {
+  test("per-module tool counts match spec §1 (3/7/22/46)", () => {
     const names = new Set(listTools(buildServer()));
     expect(EXPECTED_TOOLS.contact).toHaveLength(EXPECTED_COUNT.contact);
     expect(EXPECTED_TOOLS.approval).toHaveLength(EXPECTED_COUNT.approval);
@@ -234,5 +235,10 @@ describe("Phase F smoke — MCP Resources surface", () => {
     expect(resources).toContain("file-list");
     expect(resources).toContain("file-info");
     expect(resources).toContain("wecom-drive://spaces");
+  });
+
+  test("doc module registers wecom-doc://forms list resource (T-H.2)", () => {
+    const resources = listResources(buildServer());
+    expect(resources).toContain("wecom-doc://forms");
   });
 });

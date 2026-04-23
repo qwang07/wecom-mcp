@@ -11,6 +11,7 @@ import {
   getRegisteredTool,
   makeServer,
   stubFormApi,
+  stubFormCache,
   type ToolView,
 } from "../../support/doc-test-helpers";
 
@@ -18,7 +19,7 @@ const okResponse: DocModifyFormResponse = { errcode: 0, errmsg: "ok" };
 
 function registerAndGet(api: FormApi): ToolView {
   const server = makeServer();
-  registerFormTools(server, api);
+  registerFormTools(server, api, stubFormCache());
   return getRegisteredTool(server, "doc_modify_form");
 }
 const stubApi = (modifyForm: FormApi["modifyForm"]) => stubFormApi({ modifyForm });

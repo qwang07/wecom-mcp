@@ -74,6 +74,89 @@ export function stubFormApi(overrides: Partial<FormApi> = {}): FormApi {
   };
 }
 
+// T-H.2 FormCache stubs
+import type {
+  FormCache,
+  FormCacheEntry,
+} from "../../../src/modules/doc/cache";
+
+export interface StubFormCache extends FormCache {
+  callLog: Array<
+    | { method: "recordCreate"; formid: string; form_title: string }
+    | { method: "recordUpdate"; formid: string; form_title: string }
+    | { method: "recordFetch"; formid: string; form_title?: string; snapshot: unknown }
+    | { method: "evict"; formid: string; existed: boolean }
+  >;
+}
+
+export function stubFormCache(
+  initial: Record<string, FormCacheEntry> = {},
+): StubFormCache {
+  const store: Record<string, FormCacheEntry> = { ...initial };
+  const callLog: StubFormCache["callLog"] = [];
+  return {
+    callLog,
+    async list() {
+      return Object.values(store);
+    },
+    async get(formid) {
+      return store[formid];
+    },
+    async recordCreate({ formid, form_title }) {
+      callLog.push({ method: "recordCreate", formid, form_title });
+      const existing = store[formid];
+      store[formid] = {
+        ...existing,
+        formid,
+        form_title,
+        created_at: existing?.created_at ?? Date.now(),
+      };
+    },
+    async recordUpdate({ formid, form_title }) {
+      callLog.push({ method: "recordUpdate", formid, form_title });
+      const existing = store[formid];
+      store[formid] = { ...existing, formid, form_title };
+    },
+    async recordFetch({ formid, form_title, snapshot }) {
+      callLog.push({ method: "recordFetch", formid, form_title, snapshot });
+      const existing = store[formid];
+      store[formid] = {
+        ...existing,
+        formid,
+        ...(form_title !== undefined && { form_title }),
+        snapshot,
+        last_fetched_at: Date.now(),
+      };
+    },
+    async evict(formid) {
+      const existed = formid in store;
+      callLog.push({ method: "evict", formid, existed });
+      if (existed) delete store[formid];
+      return existed;
+    },
+  };
+}
+
+export function throwingFormCache(errMsg = "disk full"): FormCache {
+  const fail = async (): Promise<void> => {
+    throw new Error(errMsg);
+  };
+  return {
+    async list() {
+      return [];
+    },
+    async get() {
+      return undefined;
+    },
+    recordCreate: fail,
+    recordUpdate: fail,
+    recordFetch: fail,
+    async evict() {
+      throw new Error(errMsg);
+    },
+  };
+}
+
 export function stubDocPermissionApi(
   overrides: Partial<DocPermissionApi> = {},
 ): DocPermissionApi {
