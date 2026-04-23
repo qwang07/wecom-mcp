@@ -1125,9 +1125,9 @@ Motivation: three resource types (Drive space, Doc document, Doc form) have the 
 - **Change**: extract the 4 invariants (traversal guard, atomic rename, writeChain serialize, malformed-file tolerance) into one generic `createResourceCache<E>({corpId, cacheDir, filename})`. Approval `TemplateCache` becomes a typed wrapper (name/name_from_api/created_at/definition etc.) around the generic cache. NO behavior change; all 1288 existing unit tests must stay green.
 - **Verify**: full test suite green pre/post refactor; new `tests/unit/util/resource-cache.test.ts` with matrix of invariant tests that approval cache currently has.
 
-### T-H.1 — [ ] feat: Drive space cache + `wecom-drive://spaces` resource
+### T-H.1 — [~] feat: Drive space cache + `wecom-drive://spaces` resource
 
-- **Status**: pending
+- **Status**: in_progress
 - **Kind**: feature
 - **Blocked-by**: T-H.0
 - **Spec anchors**: §4.3 Drive → Resources + Tools (5)
