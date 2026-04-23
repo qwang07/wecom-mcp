@@ -1116,9 +1116,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 Motivation: three resource types (Drive space, Doc document, Doc form) have the same gap as approval templates — WeCom exposes no list API, so LLMs can't rediscover them across sessions. Solution reuses the T-D.9 pattern via a shared `src/util/resource-cache.ts` factory. Spec locked (commit TBD); 76 tools → 79, 5 resources → 8.
 
-### T-H.0 — [~] refactor: extract generic ResourceCache factory
+### T-H.0 — [x] refactor: extract generic ResourceCache factory
 
-- **Status**: in_progress
+- **Status**: completed
 - **Kind**: refactor
 - **Spec anchors**: §2.9 Resource Cache
 - **Files**: new `src/util/resource-cache.ts`, migrate `src/modules/approval/cache.ts` to thin facade over it, update imports, keep existing approval tests green
