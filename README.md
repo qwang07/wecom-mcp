@@ -1,4 +1,4 @@
-# wecom-mcp
+# @qwang007/wecom-mcp
 
 WeCom (企业微信) MCP server. Exposes 76 WeCom tools and 5 MCP resources for use with [Claude Desktop](https://claude.ai/download), [Claude Code](https://claude.com/claude-code), or any other MCP client.
 
@@ -26,7 +26,7 @@ Edit `claude_desktop_config.json` (Mac: `~/Library/Application Support/Claude/cl
   "mcpServers": {
     "wecom": {
       "command": "npx",
-      "args": ["-y", "wecom-mcp"],
+      "args": ["-y", "@qwang007/wecom-mcp"],
       "env": {
         "WECOM_CORP_ID": "ww1234567890abcdef",
         "WECOM_CORP_SECRET": "your-self-built-app-secret",
@@ -44,7 +44,7 @@ Or with Bun:
   "mcpServers": {
     "wecom": {
       "command": "bunx",
-      "args": ["-y", "wecom-mcp"],
+      "args": ["-y", "@qwang007/wecom-mcp"],
       "env": { /* same as above */ }
     }
   }

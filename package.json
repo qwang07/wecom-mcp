@@ -1,6 +1,9 @@
 {
-  "name": "wecom-mcp",
+  "name": "@qwang007/wecom-mcp",
   "version": "0.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "WeCom (企业微信) MCP server — exposes Contact, Approval, Drive, and Doc/Smartsheet/Form modules as Model Context Protocol tools and resources for use with Claude Desktop / Claude Code.",
   "type": "module",
   "main": "dist/index.js",
