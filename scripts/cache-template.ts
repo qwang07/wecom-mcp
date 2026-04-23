@@ -52,9 +52,8 @@ for (const template_id of ids) {
   process.stdout.write(`[${template_id}] fetching... `);
   try {
     const res = await templateApi.getTemplateDetail({ template_id });
-    const names = (res as {
-      template_detail?: { template_names?: Array<{ lang: string; text: string }> };
-    }).template_detail?.template_names ?? [];
+    // template_names lives at the response root (T-D.11 verified).
+    const names = res.template_names ?? [];
     const nameZh = names.find((n) => n.lang === "zh_CN")?.text ?? names[0]?.text;
     await cache.recordFetch({
       template_id,

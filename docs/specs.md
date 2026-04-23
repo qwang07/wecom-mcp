@@ -1218,12 +1218,18 @@ interface GetTemplateRequest {
   template_id: string;
 }
 
+// TemplateDetail fields sit at the RESPONSE ROOT — there is NO
+// `template_detail` wrapper (verified against live WeCom API 2026-04-23;
+// see T-D.11 bugfix). The response shape is effectively:
+//   WeComBaseResponse & TemplateDetail
 interface TemplateDetail {
   template_names: LangText[];         // NOTE: plural (template_names), NOT template_name as in create/update
   template_content: {
     controls: TemplateControlDefinition[];
   };
 }
+
+type GetTemplateResponse = WeComBaseResponse & TemplateDetail;
 ```
 
 **Read-side vs write-side asymmetry** — the response uses a `TemplateControlDefinition` shape that is NOT identical to `ControlDefinition`:

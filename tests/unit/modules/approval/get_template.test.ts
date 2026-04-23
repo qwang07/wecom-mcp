@@ -59,13 +59,13 @@ describe("approval_get_template — T-D.9 cache write-through", () => {
 });
 
 describe("approval_get_template — U1 success", () => {
-  test("valid request returns template_detail with read-side extras", async () => {
+  test("valid request returns template_names + template_content at response root", async () => {
     const { call } = registerAndGet(stubApi(async () => canonicalResponse));
     const res = await call({ template_id: "tpl_abc" });
     assertMcpSuccess(res, (data: GetTemplateResponse) => {
-      expect(data.template_detail.template_names).toHaveLength(2);
-      expect(data.template_detail.template_names[0]?.text).toBe("请假申请");
-      expect(data.template_detail.template_content.controls).toHaveLength(3);
+      expect(data.template_names).toHaveLength(2);
+      expect(data.template_names[0]?.text).toBe("请假申请");
+      expect(data.template_content.controls).toHaveLength(3);
     });
   });
 
@@ -85,7 +85,7 @@ describe("approval_get_template — U1 success", () => {
     const { call } = registerAndGet(stubApi(async () => canonicalResponse));
     const res = await call({ template_id: "tpl_abc" });
     assertMcpSuccess(res, (data: GetTemplateResponse) => {
-      const selector = data.template_detail.template_content.controls[1];
+      const selector = data.template_content.controls[1];
       const sel = (selector?.config as { selector: { options: Array<{ value: Array<{ text: string }> }> } }).selector;
       expect(Array.isArray(sel.options[0]?.value)).toBe(true);
       expect(sel.options[0]?.value[0]?.text).toBe("年假");
@@ -96,7 +96,7 @@ describe("approval_get_template — U1 success", () => {
     const { call } = registerAndGet(stubApi(async () => canonicalResponse));
     const res = await call({ template_id: "tpl_abc" });
     assertMcpSuccess(res, (data: GetTemplateResponse) => {
-      const vac = data.template_detail.template_content.controls[2];
+      const vac = data.template_content.controls[2];
       const vl = (vac?.config as { vacation_list: { item: Array<{ id: number }> } }).vacation_list;
       expect(vl.item).toHaveLength(2);
       expect(vl.item[0]?.id).toBe(1);
@@ -135,26 +135,24 @@ describe("approval_get_template — E1/E2 forward compat (response passthrough)"
     const futureResponse = {
       errcode: 0,
       errmsg: "ok",
-      template_detail: {
-        template_names: [{ text: "x", lang: "zh_CN" }],
-        template_content: {
-          controls: [
-            {
-              property: {
-                control: "MultiLevelSelector",
-                id: "MLS-01",
-                title: [{ text: "级联", lang: "zh_CN" }],
-              },
-              config: { multi_level: { levels: 3 } },
+      template_names: [{ text: "x", lang: "zh_CN" }],
+      template_content: {
+        controls: [
+          {
+            property: {
+              control: "MultiLevelSelector",
+              id: "MLS-01",
+              title: [{ text: "级联", lang: "zh_CN" }],
             },
-          ],
-        },
+            config: { multi_level: { levels: 3 } },
+          },
+        ],
       },
     } as unknown as GetTemplateResponse;
     const { call } = registerAndGet(stubApi(async () => futureResponse));
     const res = await call({ template_id: "tpl" });
     assertMcpSuccess(res, (data) => {
-      const c = (data as GetTemplateResponse).template_detail.template_content.controls[0];
+      const c = (data as GetTemplateResponse).template_content.controls[0];
       // @ts-expect-error intentionally unknown variant at runtime
       expect(c?.property.control).toBe("MultiLevelSelector");
     });
@@ -165,36 +163,32 @@ describe("approval_get_template — E1/E2 forward compat (response passthrough)"
     const augmented = {
       errcode: 0,
       errmsg: "ok",
-      template_detail: {
-        template_names: [{ text: "x", lang: "zh_CN" }],
-        template_content: {
-          controls: [
-            {
-              property: {
-                control: "Text",
-                id: "Text-01",
-                title: [{ text: "t", lang: "zh_CN" }],
-                new_server_side_hint: "xyz",
-              },
-              config: {},
-              unknown_sibling_field: { foo: "bar" },
+      template_names: [{ text: "x", lang: "zh_CN" }],
+      template_content: {
+        controls: [
+          {
+            property: {
+              control: "Text",
+              id: "Text-01",
+              title: [{ text: "t", lang: "zh_CN" }],
+              new_server_side_hint: "xyz",
             },
-          ],
-        },
-        extra_top_level_field: 42,
+            config: {},
+            unknown_sibling_field: { foo: "bar" },
+          },
+        ],
       },
+      extra_top_level_field: 42,
     } as unknown as GetTemplateResponse;
     const { call } = registerAndGet(stubApi(async () => augmented));
     const res = await call({ template_id: "tpl" });
     assertMcpSuccess(res, (data) => {
       const raw = data as unknown as {
-        template_detail: {
-          template_content: { controls: Array<Record<string, unknown>> };
-          extra_top_level_field?: number;
-        };
+        template_content: { controls: Array<Record<string, unknown>> };
+        extra_top_level_field?: number;
       };
-      expect(raw.template_detail.extra_top_level_field).toBe(42);
-      const c = raw.template_detail.template_content.controls[0] as Record<string, unknown>;
+      expect(raw.extra_top_level_field).toBe(42);
+      const c = raw.template_content.controls[0] as Record<string, unknown>;
       expect(c?.unknown_sibling_field).toEqual({ foo: "bar" });
       const prop = c?.property as Record<string, unknown>;
       expect(prop.new_server_side_hint).toBe("xyz");

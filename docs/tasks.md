@@ -673,9 +673,9 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: Reopens the "stateless approval" decision (prior claude-mem #5404). WeCom has no list_templates API, so LLMs can't discover templates created in past sessions. Solution: MCP Resources protocol (the standard MCP primitive for addressable state) backed by a local JSON cache at `~/.wecom-mcp/<corp_id>/approval-templates.json`. Three resources: (1) `wecom-approval://templates` — list all cached templates; (2) `wecom-approval://templates/{template_id}` — single template metadata + cached definition. Write-through: `approval_create_template` auto-writes cache on success; `approval_update_template` refreshes cache; `approval_get_template` opportunistically upserts. Cache stores `{template_id, name, created_at, last_fetched_at, definition?}` — definition is optional (heavy) and populated only when `get_template` was called. Per-corp isolation via filename keyed by corp_id. Stateless server principle softened (documented in spec as explicit trade-off). Reviewer findings C1 (path traversal guard on corpId), I1 (atomic rename + per-instance write serialization), I2 (best-effort cache — failures swallowed so LLM doesn't retry duplicates) addressed in fix commit e737e95.
 - **Verify**: U1-U7 for cache operations (read/write/list/upsert); MCP Resources registered and enumerable; write-through path tested at tool handler level; integration smoke asserts 3 resources registered under approval
 
-### T-D.11 — [~] bugfix: GetTemplateResponse shape mismatches WeCom API
+### T-D.11 — [x] bugfix: GetTemplateResponse shape mismatches WeCom API
 
-- **Status**: in_progress
+- **Status**: completed
 - **Kind**: bugfix
 - **Supersedes**: T-D.4 (`approval_get_template` implementation), T-D.9 (name extraction in template-tools write-through)
 - **Spec anchors**: §4.2 `approval_get_template` Request/Response

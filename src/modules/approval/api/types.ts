@@ -39,14 +39,17 @@ export interface GetTemplateRequest {
   template_id: string;
 }
 
+/**
+ * Read-side template shape. WeCom places these fields at the RESPONSE ROOT
+ * — there is no `template_detail` wrapper despite what the WeCom docs page
+ * layout might suggest. Verified against live corp API 2026-04-23 (T-D.11).
+ */
 export interface TemplateDetail {
   template_names: LangText[];
   template_content: { controls: TemplateControlDefinition[] };
 }
 
-export interface GetTemplateResponse extends WeComBaseResponse {
-  template_detail: TemplateDetail;
-}
+export type GetTemplateResponse = WeComBaseResponse & TemplateDetail;
 
 // --- approval_apply_event ---
 

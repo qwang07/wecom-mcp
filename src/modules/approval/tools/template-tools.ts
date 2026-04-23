@@ -89,12 +89,10 @@ export function registerTemplateTools(
     },
     wrapToolHandler(async (args) => {
       const res = await templateApi.getTemplateDetail({ template_id: args.template_id });
-      // Extract canonical server-side name if present for cache storage.
-      // GetTemplateResponse nests names at template_detail.template_names.
-      const rec = res as {
-        template_detail?: { template_names?: Array<{ lang: string; text: string }> };
-      };
-      const names = rec.template_detail?.template_names ?? [];
+      // Extract canonical server-side name for cache storage.
+      // GetTemplateResponse has template_names at the RESPONSE ROOT
+      // (verified live 2026-04-23; no template_detail wrapper — see T-D.11).
+      const names = res.template_names ?? [];
       const nameZh = names.find((t) => t.lang === "zh_CN")?.text ?? names[0]?.text;
       await safeCacheWrite("recordFetch", args.template_id, () =>
         cache.recordFetch({
