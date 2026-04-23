@@ -19,7 +19,7 @@ const server = new McpServer({
 registerApproval(server, tokenManager, config.corpId);
 registerContact(server, tokenManager);
 registerDoc(server, tokenManager);
-registerDrive(server, tokenManager, config.adminUserid);
+registerDrive(server, tokenManager, config.corpId, config.adminUserid);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);

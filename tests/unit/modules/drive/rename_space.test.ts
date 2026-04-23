@@ -8,12 +8,13 @@ import {
   getRegisteredTool,
   makeServer,
   stubSpaceApi,
+  stubSpaceCache,
   type ToolView,
 } from "../../support/drive-test-helpers";
 
 function registerAndGet(api: SpaceApi): ToolView {
   const server = makeServer();
-  registerSpaceTools(server, api, undefined);
+  registerSpaceTools(server, api, stubSpaceCache(), undefined);
   return getRegisteredTool(server, "drive_rename_space");
 }
 const stubApi = (rename: SpaceApi["rename"]) => stubSpaceApi({ rename });

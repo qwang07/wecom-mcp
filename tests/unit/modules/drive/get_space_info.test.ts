@@ -11,6 +11,7 @@ import {
   getRegisteredTool,
   makeServer,
   stubSpaceApi,
+  stubSpaceCache,
   type ToolView,
 } from "../../support/drive-test-helpers";
 import fixture from "../../../fixtures/drive/space_info.success.json";
@@ -19,7 +20,7 @@ const canonicalResponse = fixture as SpaceInfoResponse;
 
 function registerAndGet(api: SpaceApi): ToolView {
   const server = makeServer();
-  registerSpaceTools(server, api, undefined);
+  registerSpaceTools(server, api, stubSpaceCache(), undefined);
   return getRegisteredTool(server, "drive_get_space_info");
 }
 const stubApi = (info: SpaceApi["info"]) => stubSpaceApi({ info });

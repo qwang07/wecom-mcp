@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { FileApi } from "../../../src/modules/drive/api/file";
 import type { PermissionApi } from "../../../src/modules/drive/api/permission";
 import type { SpaceApi } from "../../../src/modules/drive/api/space";
+import type { SpaceCache, SpaceCacheEntry } from "../../../src/modules/drive/cache";
 import type { McpToolResult } from "../../../src/errors";
 
 /**
@@ -40,6 +41,83 @@ export function stubFileApi(overrides: Partial<FileApi>): FileApi {
     uploadInit: unmocked as FileApi["uploadInit"],
     uploadPart: unmocked as FileApi["uploadPart"],
     ...overrides,
+  };
+}
+
+export interface StubSpaceCache extends SpaceCache {
+  callLog: Array<
+    | { method: "recordCreate"; spaceid: string; space_name: string }
+    | { method: "recordUpdate"; spaceid: string; space_name: string }
+    | { method: "recordFetch"; spaceid: string; space_name?: string; snapshot: unknown }
+    | { method: "evict"; spaceid: string; existed: boolean }
+  >;
+}
+
+export function stubSpaceCache(
+  initial: Record<string, SpaceCacheEntry> = {},
+): StubSpaceCache {
+  const store: Record<string, SpaceCacheEntry> = { ...initial };
+  const callLog: StubSpaceCache["callLog"] = [];
+  return {
+    callLog,
+    async list() {
+      return Object.values(store);
+    },
+    async get(spaceid) {
+      return store[spaceid];
+    },
+    async recordCreate({ spaceid, space_name }) {
+      callLog.push({ method: "recordCreate", spaceid, space_name });
+      const existing = store[spaceid];
+      store[spaceid] = {
+        ...existing,
+        spaceid,
+        space_name,
+        created_at: existing?.created_at ?? Date.now(),
+      };
+    },
+    async recordUpdate({ spaceid, space_name }) {
+      callLog.push({ method: "recordUpdate", spaceid, space_name });
+      const existing = store[spaceid];
+      store[spaceid] = { ...existing, spaceid, space_name };
+    },
+    async recordFetch({ spaceid, space_name, snapshot }) {
+      callLog.push({ method: "recordFetch", spaceid, space_name, snapshot });
+      const existing = store[spaceid];
+      store[spaceid] = {
+        ...existing,
+        spaceid,
+        ...(space_name !== undefined && { space_name }),
+        snapshot,
+        last_fetched_at: Date.now(),
+      };
+    },
+    async evict(spaceid) {
+      const existed = spaceid in store;
+      callLog.push({ method: "evict", spaceid, existed });
+      if (existed) delete store[spaceid];
+      return existed;
+    },
+  };
+}
+
+export function throwingSpaceCache(errMsg = "disk full"): SpaceCache {
+  const fail = async (): Promise<void> => {
+    throw new Error(errMsg);
+  };
+  return {
+    async list() {
+      return [];
+    },
+    async get() {
+      return undefined;
+    },
+    recordCreate: fail,
+    recordUpdate: fail,
+    recordFetch: fail,
+    async evict() {
+      throw new Error(errMsg);
+    },
   };
 }
 

@@ -39,6 +39,7 @@ const EXPECTED_TOOLS = {
     "drive_delete_space_acl",
     "drive_dismiss_space",
     "drive_download_file",
+    "drive_evict_space_cache",
     "drive_get_file_info",
     "drive_get_file_permission",
     "drive_get_space_info",
@@ -110,9 +111,9 @@ const EXPECTED_TOOLS = {
 const EXPECTED_COUNT = {
   contact: 3,
   approval: 7,
-  drive: 21,
+  drive: 22,
   doc: 45,
-  total: 76,
+  total: 77,
 } as const;
 
 function buildServer(): McpServer {
@@ -123,11 +124,11 @@ function buildServer(): McpServer {
   });
   const server = new McpServer({ name: "wecom-mcp-smoke", version: "0.0.0" });
   registerContact(server, tm);
-  registerApproval(server, tm, process.env.WECOM_CORP_ID ?? "stub-corp-id", {
-    cacheDir: `${process.env.TMPDIR ?? "/tmp"}/wecom-smoke-cache`,
-  });
+  const corpId = process.env.WECOM_CORP_ID ?? "stub-corp-id";
+  const cacheDir = `${process.env.TMPDIR ?? "/tmp"}/wecom-smoke-cache`;
+  registerApproval(server, tm, corpId, { cacheDir });
   registerDoc(server, tm);
-  registerDrive(server, tm, process.env.WECOM_ADMIN_USERID);
+  registerDrive(server, tm, corpId, process.env.WECOM_ADMIN_USERID, { cacheDir });
   return server;
 }
 
@@ -154,7 +155,7 @@ describe("Phase F smoke — full tool surface", () => {
     expect(names).toHaveLength(EXPECTED_COUNT.total);
   });
 
-  test("per-module tool counts match spec §1 (3/7/21/45)", () => {
+  test("per-module tool counts match spec §1 (3/7/22/45)", () => {
     const names = new Set(listTools(buildServer()));
     expect(EXPECTED_TOOLS.contact).toHaveLength(EXPECTED_COUNT.contact);
     expect(EXPECTED_TOOLS.approval).toHaveLength(EXPECTED_COUNT.approval);
@@ -227,11 +228,11 @@ describe("Phase F smoke — MCP Resources surface", () => {
     expect(resources).toContain("approval-template-detail");
   });
 
-  test("drive module registers 3 resources (existing)", () => {
+  test("drive module registers 4 resources (3 templated + 1 list)", () => {
     const resources = listResources(buildServer());
-    // Drive uses ResourceTemplate for all three, keyed by name.
     expect(resources).toContain("space-info");
     expect(resources).toContain("file-list");
     expect(resources).toContain("file-info");
+    expect(resources).toContain("wecom-drive://spaces");
   });
 });

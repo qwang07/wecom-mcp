@@ -8,16 +8,23 @@ import {
   makeServer,
   stubFileApi,
   stubSpaceApi,
+  stubSpaceCache,
 } from "../../support/drive-test-helpers";
 
 describe("drive resources — registration", () => {
-  test("registers 3 resource templates under wecom-drive:// scheme", () => {
+  test("registers 3 templated resources + 1 list resource under wecom-drive:// scheme", () => {
     const server = makeServer();
-    registerDriveResources(server, stubSpaceApi({}), stubFileApi({}));
+    registerDriveResources(server, stubSpaceApi({}), stubFileApi({}), stubSpaceCache());
     const names = Object.keys(getRegisteredResourceTemplates(server));
     expect(names).toContain("space-info");
     expect(names).toContain("file-list");
     expect(names).toContain("file-info");
+    // List resource is keyed by URI (static, not ResourceTemplate)
+    const staticResources = Object.keys(
+      (server as unknown as { _registeredResources: Record<string, unknown> })
+        ._registeredResources,
+    );
+    expect(staticResources).toContain("wecom-drive://spaces");
   });
 });
 

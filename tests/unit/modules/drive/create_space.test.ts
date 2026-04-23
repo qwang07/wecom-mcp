@@ -11,12 +11,13 @@ import {
   getRegisteredTool,
   makeServer,
   stubSpaceApi,
+  stubSpaceCache,
   type ToolView,
 } from "../../support/drive-test-helpers";
 
 function registerAndGet(api: SpaceApi, adminUserid?: string): ToolView {
   const server = makeServer();
-  registerSpaceTools(server, api, adminUserid);
+  registerSpaceTools(server, api, stubSpaceCache(), adminUserid);
   return getRegisteredTool(server, "drive_create_space");
 }
 const stubApi = (create: SpaceApi["create"]) => stubSpaceApi({ create });
