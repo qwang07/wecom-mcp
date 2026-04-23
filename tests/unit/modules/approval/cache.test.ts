@@ -174,6 +174,57 @@ describe("createTemplateCache — persistence across factory calls", () => {
   });
 });
 
+describe("createTemplateCache — evict (T-D.12)", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = newTmpDir();
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test("evict on existing id returns true and removes the entry", async () => {
+    const cache = createTemplateCache({ corpId: "corp_a", cacheDir: dir });
+    await cache.recordCreate({ template_id: "tpl_1", name: "Leave" });
+    await cache.recordCreate({ template_id: "tpl_2", name: "Travel" });
+    const removed = await cache.evict("tpl_1");
+    expect(removed).toBe(true);
+    expect(await cache.get("tpl_1")).toBeUndefined();
+    expect((await cache.list()).map((e) => e.template_id)).toEqual(["tpl_2"]);
+  });
+
+  test("evict on unknown id returns false (idempotent — no error)", async () => {
+    const cache = createTemplateCache({ corpId: "corp_a", cacheDir: dir });
+    await cache.recordCreate({ template_id: "tpl_1", name: "Leave" });
+    const removed = await cache.evict("never_existed");
+    expect(removed).toBe(false);
+    // Existing entry untouched
+    expect(await cache.get("tpl_1")).toBeDefined();
+  });
+
+  test("evict serialized with concurrent writes (no lost updates)", async () => {
+    const cache = createTemplateCache({ corpId: "corp_a", cacheDir: dir });
+    await cache.recordCreate({ template_id: "tpl_keep", name: "Keep" });
+    // Fire evict + 5 unrelated recordCreates in parallel.
+    await Promise.all([
+      cache.evict("tpl_keep"),
+      cache.recordCreate({ template_id: "tpl_1", name: "T1" }),
+      cache.recordCreate({ template_id: "tpl_2", name: "T2" }),
+      cache.recordCreate({ template_id: "tpl_3", name: "T3" }),
+      cache.recordCreate({ template_id: "tpl_4", name: "T4" }),
+      cache.recordCreate({ template_id: "tpl_5", name: "T5" }),
+    ]);
+    const list = await cache.list();
+    // Either evict ran first (5 entries: tpl_1..tpl_5) or evict ran after a
+    // recordCreate of tpl_keep (still 5 since we never re-create it). Either
+    // way: tpl_keep gone + 5 others present.
+    expect(await cache.get("tpl_keep")).toBeUndefined();
+    expect(list).toHaveLength(5);
+    const ids = new Set(list.map((e) => e.template_id));
+    for (let i = 1; i <= 5; i++) expect(ids.has(`tpl_${i}`)).toBe(true);
+  });
+});
+
 describe("createTemplateCache — corpId path-traversal guard (C1)", () => {
   let dir: string;
   beforeEach(() => {

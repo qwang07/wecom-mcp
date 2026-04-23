@@ -45,7 +45,7 @@ src/
   util/     — batch, http, pagination, privacy, time, validators
   modules/
     contact/   — 3 tools（readOnly）
-    approval/  — 6 tools
+    approval/  — 7 tools (incl. local cache management)
     drive/     — 21 tools + 3 resources + 3 prompts
     doc/       — 45 tools（management/content/smartsheet/form/permission/image）
 tests/
@@ -68,10 +68,10 @@ tests/
 | 模块 | Base URL | Tools | 状态 |
 |------|----------|-------|------|
 | Contact | `/cgi-bin` | 3 | Done |
-| Approval | `/cgi-bin/oa` | 6 | Done |
+| Approval | `/cgi-bin/oa` | 7 | Done |
 | Drive | `/cgi-bin/wedrive` | 21 | Done |
 | Doc | `/cgi-bin/wedoc` | 45 | Done |
-| **合计** | | **75** | |
+| **合计** | | **76** | |
 
 - 各模块完整工具列表和接口定义见 [specs.md §4](docs/specs.md#§4-module-specifications)
 - 测试策略见 [specs.md §5](docs/specs.md#§5-testing-strategy)

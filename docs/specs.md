@@ -9,15 +9,15 @@
 
 ### Scope
 
-Four modules, ~75 tools total, single server process:
+Four modules, ~76 tools total, single server process:
 
 | Module | Tools | Status |
 |--------|-------|--------|
 | Contact | 3 | Done |
-| Approval | 6 | Done |
+| Approval | 7 | Done |
 | Drive | 21 | Done |
 | Doc | 45 | Done |
-| **Total** | **75** | |
+| **Total** | **76** | |
 
 ### Design Philosophy
 
@@ -26,7 +26,7 @@ Four modules, ~75 tools total, single server process:
 - **Near-zero state** — MCP server holds no persistent state except where a WeCom API gap makes a stateless design impossible. Documented exception: `src/modules/approval/cache.ts` persists a `{template_id, name}` registry at `~/.wecom-mcp/<corp_id>/approval-templates.json` because WeCom has no `list_templates` endpoint (see §4.2 Approval → Resources). No other module adds persistent state. Token caching remains the only in-memory state.
 - **Type safety** — TypeScript strict mode, zod schemas for all tool inputs, no `any` escapes.
 - **WeCom API fidelity** — Parameter names match WeCom API docs exactly (snake_case). Response types extend `WeComBaseResponse`.
-- **Single deployment** — All ~75 tools registered in one server process. No module toggle or multi-process split.
+- **Single deployment** — All ~76 tools registered in one server process. No module toggle or multi-process split.
 
 ---
 
@@ -294,7 +294,7 @@ class WeComApiError extends Error {
 
 ### §2.8 Shared Utilities
 
-Cross-module helpers that save repeated code across the 75 tools. All utilities live under `src/util/` with one file per concern.
+Cross-module helpers that save repeated code across the 76 tools. All utilities live under `src/util/` with one file per concern.
 
 #### §2.8.1 Pagination (`src/util/pagination.ts`)
 
@@ -936,7 +936,7 @@ interface ContactGetUserResponse extends WeComBaseResponse {
 - Self-built app must be configured in "审批 - 可调用接口的应用" in the WeCom admin console
 - Since 2023-12-01, newly created apps cannot call approval endpoints using the system app secret (must use self-built or proxy-developed app secret). Existing enterprises are grandfathered.
 
-#### Tools (6)
+#### Tools (7)
 
 | Tool Name | Endpoint | Description | Annotations |
 |-----------|----------|-------------|-------------|
@@ -946,6 +946,7 @@ interface ContactGetUserResponse extends WeComBaseResponse {
 | `approval_get_template` | `gettemplatedetail` | Get template structure (controls, workflow) | `readOnlyHint` |
 | `approval_create_template` | `approval/create_template` | Create a new approval template | — |
 | `approval_update_template` | `approval/update_template` | Update an existing approval template | — |
+| `approval_evict_template_cache` | (local — no API call) | Remove a template entry from the LOCAL MCP cache | `destructiveHint` |
 
 **Tool UX note**: `approval_apply_event` description must state: "Call `approval_get_template` first to understand the template structure before constructing `apply_data.contents`."
 
@@ -6167,7 +6168,7 @@ TEST_APPROVAL_TEMPLATE_ID=...          # Pre-created [MCP-TEST] template in WeCo
 
 Every tool MUST have tests covering the following scenarios. The "unit" column is the bar for unit-only verification; "integration" is the bar for live WeCom validation. The goal: if all listed cases pass, the tool is considered implementation-complete.
 
-**Universal cases (apply to ALL 75 tools):**
+**Universal cases (apply to ALL 76 tools):**
 
 | # | Scenario | Layer | How to test |
 |---|----------|-------|-------------|

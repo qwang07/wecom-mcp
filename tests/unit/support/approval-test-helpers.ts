@@ -38,6 +38,7 @@ export interface StubTemplateCache extends TemplateCache {
     | { method: "recordCreate"; template_id: string; name: string }
     | { method: "recordUpdate"; template_id: string; name: string }
     | { method: "recordFetch"; template_id: string; name_from_api?: string; definition: unknown }
+    | { method: "evict"; template_id: string; existed: boolean }
   >;
 }
 
@@ -59,6 +60,9 @@ export function throwingTemplateCache(errMsg = "disk full"): TemplateCache {
     recordCreate: fail,
     recordUpdate: fail,
     recordFetch: fail,
+    async evict() {
+      throw new Error(errMsg);
+    },
   };
 }
 
@@ -100,6 +104,12 @@ export function stubTemplateCache(
         definition,
         last_fetched_at: Date.now(),
       };
+    },
+    async evict(template_id) {
+      const existed = template_id in store;
+      callLog.push({ method: "evict", template_id, existed });
+      if (existed) delete store[template_id];
+      return existed;
     },
   };
 }

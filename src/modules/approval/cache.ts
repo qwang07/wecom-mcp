@@ -54,6 +54,15 @@ export interface TemplateCache {
     name_from_api?: string;
     definition: unknown;
   }): Promise<void>;
+  /**
+   * Remove an entry from the cache. Returns true iff an entry existed.
+   * Idempotent: calling twice returns true then false.
+   *
+   * NOTE: this only affects the local cache file. WeCom has no
+   * delete_template API — the corresponding template still exists
+   * server-side until removed via the WeCom admin UI.
+   */
+  evict(template_id: string): Promise<boolean>;
 }
 
 export interface TemplateCacheOptions {
@@ -174,6 +183,16 @@ export function createTemplateCache(opts: TemplateCacheOptions): TemplateCache {
           last_fetched_at: Date.now(),
         };
         await writeCacheFile(opts, file);
+      });
+    },
+
+    evict(template_id) {
+      return serialize(async () => {
+        const file = await readCacheFile(opts);
+        if (!(template_id in file)) return false;
+        delete file[template_id];
+        await writeCacheFile(opts, file);
+        return true;
       });
     },
   };

@@ -138,4 +138,25 @@ export function registerTemplateTools(
       return res;
     }),
   );
+
+  server.registerTool(
+    "approval_evict_template_cache",
+    {
+      description:
+        "Remove a single approval template entry from the LOCAL MCP cache (wecom-approval://templates resource). Use after the user has manually deleted the template via the WeCom admin UI — WeCom does NOT expose a delete_template API, so this is the only way to keep the cache in sync. This is a LOCAL-ONLY operation: it does NOT touch the WeCom server, does NOT contact any WeCom endpoint, and CANNOT undo or recreate. Returns {existed: true} if a cached entry was removed, {existed: false} if the template_id was not in the cache (idempotent — calling twice is safe).",
+      inputSchema: {
+        template_id: z
+          .string()
+          .min(1)
+          .describe(
+            "Template ID to remove from the local cache. Format: WeCom template_id string (1+ chars).",
+          ),
+      },
+      annotations: { destructiveHint: true },
+    },
+    wrapToolHandler(async (args) => {
+      const existed = await cache.evict(args.template_id);
+      return { existed };
+    }),
+  );
 }

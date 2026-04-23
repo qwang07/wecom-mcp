@@ -23,6 +23,7 @@ const EXPECTED_TOOLS = {
   approval: [
     "approval_apply_event",
     "approval_create_template",
+    "approval_evict_template_cache",
     "approval_get_detail",
     "approval_get_template",
     "approval_list_instances",
@@ -108,10 +109,10 @@ const EXPECTED_TOOLS = {
 
 const EXPECTED_COUNT = {
   contact: 3,
-  approval: 6,
+  approval: 7,
   drive: 21,
   doc: 45,
-  total: 75,
+  total: 76,
 } as const;
 
 function buildServer(): McpServer {
@@ -153,7 +154,7 @@ describe("Phase F smoke — full tool surface", () => {
     expect(names).toHaveLength(EXPECTED_COUNT.total);
   });
 
-  test("per-module tool counts match spec §1 (3/6/21/45)", () => {
+  test("per-module tool counts match spec §1 (3/7/21/45)", () => {
     const names = new Set(listTools(buildServer()));
     expect(EXPECTED_TOOLS.contact).toHaveLength(EXPECTED_COUNT.contact);
     expect(EXPECTED_TOOLS.approval).toHaveLength(EXPECTED_COUNT.approval);
@@ -205,6 +206,7 @@ describe("Phase F smoke — full tool surface", () => {
       "modify",
       "apply",
       "edit",
+      "evict",
     ]);
     for (const name of names) {
       const parts = name.split("_");
