@@ -9,24 +9,24 @@
 
 ### Scope
 
-Four modules, ~76 tools total, single server process:
+Four modules, ~79 tools total, single server process:
 
-| Module | Tools | Status |
-|--------|-------|--------|
-| Contact | 3 | Done |
-| Approval | 7 | Done |
-| Drive | 21 | Done |
-| Doc | 45 | Done |
-| **Total** | **76** | |
+| Module | Tools | Resources | Status |
+|--------|-------|-----------|--------|
+| Contact | 3 | 0 | Done |
+| Approval | 7 | 2 | Done |
+| Drive | 22 | 4 | Done |
+| Doc | 47 | 2 | Done |
+| **Total** | **79** | **8** | |
 
 ### Design Philosophy
 
 - **Pure functional** — Factory functions, dependency injection, composition. No classes except `WeComApiError`.
 - **Module isolation** — Modules never import from each other. Shared infrastructure is `src/auth/` and `src/api/client.ts` only.
-- **Near-zero state** — MCP server holds no persistent state except where a WeCom API gap makes a stateless design impossible. Documented exception: `src/modules/approval/cache.ts` persists a `{template_id, name}` registry at `~/.wecom-mcp/<corp_id>/approval-templates.json` because WeCom has no `list_templates` endpoint (see §4.2 Approval → Resources). No other module adds persistent state. Token caching remains the only in-memory state.
+- **Near-zero state** — MCP server holds no persistent state except where a WeCom API gap makes a stateless design impossible. **Documented exception**: a per-corp registry of top-level resources whose existence is NOT discoverable via any WeCom list-API. Lives under `~/.wecom-mcp/<corp_id>/*.json`, one file per resource type (approval-templates / drive-spaces / doc-documents / doc-forms). Backed by the shared `src/util/resource-cache.ts` factory (§2.9). Registered via MCP Resources so LLMs can enumerate across sessions. Criterion for adding a new cache: the resource is user-addressable by a stable ID, creation returns that ID only once, and WeCom exposes no list endpoint. Sub-resources enumerable through their parent (smartsheet views/fields/records/field_groups via `doc_smartsheet_get_*`, drive files via `drive_list_files`) are NOT cached — they live under their parent's cached ID. Token caching remains the only in-memory state.
 - **Type safety** — TypeScript strict mode, zod schemas for all tool inputs, no `any` escapes.
 - **WeCom API fidelity** — Parameter names match WeCom API docs exactly (snake_case). Response types extend `WeComBaseResponse`.
-- **Single deployment** — All ~76 tools registered in one server process. No module toggle or multi-process split.
+- **Single deployment** — All ~79 tools registered in one server process. No module toggle or multi-process split.
 
 ---
 
@@ -294,7 +294,7 @@ class WeComApiError extends Error {
 
 ### §2.8 Shared Utilities
 
-Cross-module helpers that save repeated code across the 76 tools. All utilities live under `src/util/` with one file per concern.
+Cross-module helpers that save repeated code across the 79 tools. All utilities live under `src/util/` with one file per concern.
 
 #### §2.8.1 Pagination (`src/util/pagination.ts`)
 
@@ -556,7 +556,55 @@ function formatMcpError(err: unknown): McpToolResult;
 //   { isError: true, content: [{ type: "text", text: "<errmsg> (errcode=<N>): <message>. Suggestion: <hint>" }] }
 ```
 
-### §2.9 Shared Schemas (`src/schemas/`)
+### §2.9 Resource Cache (`src/util/resource-cache.ts`)
+
+Generic factory for the "Near-zero state" exception documented in §1 Design Philosophy. Each cache holds a `{id, name, ...}` index of top-level WeCom resources that lack a list-API. Four modules instantiate the factory with their own id type and filename:
+
+| Module | Filename (under `~/.wecom-mcp/<corp_id>/`) | ID type |
+|---|---|---|
+| Approval | `approval-templates.json` | `template_id` |
+| Drive | `drive-spaces.json` | `spaceid` |
+| Doc (docs) | `doc-documents.json` | `docid` |
+| Doc (forms) | `doc-forms.json` | `formid` |
+
+**Factory shape:**
+
+```typescript
+interface ResourceCache<Entry extends { id: string }> {
+  list(): Promise<Entry[]>;
+  get(id: string): Promise<Entry | undefined>;
+  upsert(entry: Entry): Promise<void>;
+  /** Remove entry; returns true iff it existed. Idempotent. */
+  evict(id: string): Promise<boolean>;
+}
+
+interface ResourceCacheOptions {
+  corpId: string;
+  cacheDir: string;
+  filename: string;              // e.g. "drive-spaces.json"
+}
+
+function createResourceCache<E extends { id: string }>(
+  opts: ResourceCacheOptions,
+): ResourceCache<E>;
+```
+
+**Invariants (shared across all four caches — enforced once in this util, verified in T-D.9):**
+- `corpId` validated against `/^[A-Za-z0-9_-]+$/` (path-traversal guard).
+- Reads tolerate ENOENT / malformed JSON (return empty cache).
+- Writes are atomic: JSON.stringify → `.tmp-<pid>-<ts>-<rand>` → `rename(2)`.
+- Per-instance `writeChain` serializes `upsert` / `evict` so concurrent tool invocations don't lose updates.
+- No in-memory cache — every call reads/writes the file. Assumed scale: few hundred entries per type per corp.
+
+**Module wrappers.** Each module keeps a thin typed facade (e.g. `TemplateCache`, `SpaceCache`) that adds write-through semantics appropriate to its lifecycle:
+- `recordCreate` — sets `created_at`
+- `recordUpdate` — preserves `created_at`, refreshes `name`
+- `recordFetch` — opportunistic upsert on successful get_*; stores optional `definition` / fetched snapshot
+- `evict` — exposed by the generic cache directly
+
+**Write-through is best-effort.** Tool handlers wrap cache writes in a `safeCacheWrite` helper that catches and logs to stderr (not stdout, per MCP stdio contract) — cache I/O errors MUST NOT bubble up after a successful WeCom API call, or the LLM will retry and create duplicates (T-D.9 reviewer finding I2).
+
+### §2.10 Shared Schemas (`src/schemas/`)
 
 Reusable zod schemas for types that appear across multiple tools. One file per subject:
 
@@ -2042,14 +2090,15 @@ interface TemplateApi {
 
 #### Tools (21)
 
-**Space tools (4):**
+**Space tools (5):**
 
 | Tool Name | Endpoint | Description | Annotations |
 |-----------|----------|-------------|-------------|
-| `drive_create_space` | `space_create` | Create a new Drive space (auto-injects admin as space admin) | — |
-| `drive_get_space_info` | `new_space_info` | Get space info including members, permissions, and secure settings | `readOnlyHint` |
-| `drive_rename_space` | `space_rename` | Rename a Drive space | — |
-| `drive_dismiss_space` | `space_dismiss` | Delete a Drive space (irreversible) | `destructiveHint` |
+| `drive_create_space` | `space_create` | Create a new Drive space (auto-injects admin as space admin). **Write-through**: caches `spaceid + space_name + created_at`. | — |
+| `drive_get_space_info` | `new_space_info` | Get space info including members, permissions, and secure settings. **Write-through**: opportunistic cache upsert with fetched metadata. | `readOnlyHint` |
+| `drive_rename_space` | `space_rename` | Rename a Drive space. **Write-through**: updates cached `space_name`. | — |
+| `drive_dismiss_space` | `space_dismiss` | Delete a Drive space (irreversible). **Auto-evicts** from cache on success (server really deleted it; unlike approval templates where eviction is manual). | `destructiveHint` |
+| `drive_evict_space_cache` | (local — no API call) | Remove a space entry from the LOCAL MCP cache. Use only if the cache is somehow out of sync (e.g. a space was dismissed outside this MCP instance). | `destructiveHint` |
 
 **File tools (8):**
 
@@ -2078,13 +2127,21 @@ interface TemplateApi {
 | `drive_update_file_setting` | `file_setting` | Configure file sharing scope | — |
 | `drive_share_file` | `file_share` | Get file share URL | `readOnlyHint` |
 
-#### Resources (3)
+#### Resources (4)
 
-| Name | URI Template | Description |
-|------|-------------|-------------|
-| `space-info` | `wecom-drive://spaces/{spaceid}` | Space info and membership |
-| `file-list` | `wecom-drive://spaces/{spaceid}/files/{fatherid}` | File listing in a folder |
-| `file-info` | `wecom-drive://files/{fileid}` | File metadata |
+| Name | URI Template | Backing | Description |
+|------|-------------|---------|-------------|
+| `drive-spaces-list` | `wecom-drive://spaces` | local cache | List of spaces this MCP has observed (created/fetched/renamed through its tools). Per-corp scope. |
+| `space-info` | `wecom-drive://spaces/{spaceid}` | live API | Space info and membership |
+| `file-list` | `wecom-drive://spaces/{spaceid}/files/{fatherid}` | live API | File listing in a folder |
+| `file-info` | `wecom-drive://files/{fileid}` | live API | File metadata |
+
+**Cache schema** (`~/.wecom-mcp/<corp_id>/drive-spaces.json`, one object keyed by `spaceid`):
+- `spaceid` — required
+- `space_name` — latest observed name (from create payload or fetched info)
+- `created_at` — Unix ms, set on first `recordCreate`
+- `last_fetched_at` — Unix ms, set/refreshed on `recordFetch`
+- `snapshot?` — full `drive_get_space_info` response body (populated only on fetch)
 
 #### Prompts (3)
 
@@ -2830,6 +2887,17 @@ If watermark modification becomes necessary, a future `drive_file_secure_setting
 **Base URL**: `https://qyapi.weixin.qq.com/cgi-bin/wedoc`
 **Status**: New
 
+#### Resources (2)
+
+Both resources are backed by **local caches** (`~/.wecom-mcp/<corp_id>/`) because WeCom exposes no list-API for either entity type. See §2.9 for the shared factory + §1 for the "Near-zero state" policy.
+
+| Name | URI Template | Backing file | Contents |
+|------|-------------|--------------|----------|
+| `doc-documents-list` | `wecom-doc://documents` | `doc-documents.json` | Known documents: `{docid, doc_name, doc_type, created_at?, last_fetched_at?, snapshot?}` |
+| `doc-forms-list` | `wecom-doc://forms` | `doc-forms.json` | Known forms: `{formid, form_title, created_at?, last_fetched_at?, snapshot?}` |
+
+Detail resources (`wecom-doc://documents/{docid}` / `wecom-doc://forms/{formid}`) are NOT added — existing tools (`doc_get_info`, `doc_get_form_info`) serve that purpose and auto-refresh the cache. Keeping only the list resources avoids surface bloat while solving the discoverability gap.
+
 **Important constraints**:
 - **Doc API and Drive API are separate creation paths and are NOT interchangeable.** `doc_create` returns a `docid` for use with Doc APIs; `drive_create_file` returns only a `fileid` for use with Drive APIs. **A doc created via `drive_create_file` CANNOT be edited through the Doc API** (no `docid` is ever issued for it). To manage a document through this module, always create it via `doc_create`.
 - `docid` is returned **ONLY at creation time** (`doc_create` response). It is not derivable from a `fileid` or retrievable later via any list/query API. Callers must persist it when they create the doc.
@@ -2837,15 +2905,16 @@ If watermark modification becomes necessary, a future `drive_file_secure_setting
 - `doc_type` values: 3 = 文档 (document), 4 = 表格 (spreadsheet), 10 = 智能表格 (smartsheet). 收集表 (form) is NOT created here — see Form Tools section.
 - Documents physically live inside Drive spaces. When `spaceid` + `fatherid` are provided, the doc is placed in that folder. Both are optional (WeCom places the doc at a default location if omitted), but they must be provided together when specified.
 
-#### Doc Management Tools (5)
+#### Doc Management Tools (6)
 
 | Tool Name | Endpoint | Description | Annotations |
 |-----------|----------|-------------|-------------|
-| `doc_create` | `create_doc` | Create a new document (doc/spreadsheet/smartsheet) | — |
-| `doc_rename` | `rename_doc` | Rename a document | — |
-| `doc_delete` | `del_doc` | Delete a document | `destructiveHint` |
-| `doc_get_info` | `get_doc_base_info` | Get document basic info (name, type, creator, times) | `readOnlyHint` |
+| `doc_create` | `create_doc` | Create a new document (doc/spreadsheet/smartsheet). **Write-through**: caches `docid + doc_name + doc_type + created_at`. | — |
+| `doc_rename` | `rename_doc` | Rename a document. **Write-through**: updates cached `doc_name`. | — |
+| `doc_delete` | `del_doc` | Delete a document. **Auto-evicts** cached entry on success. | `destructiveHint` |
+| `doc_get_info` | `get_doc_base_info` | Get document basic info (name, type, creator, times). **Write-through**: opportunistic cache upsert. | `readOnlyHint` |
 | `doc_share` | `doc_share` | Get document share URL | `readOnlyHint` |
+| `doc_evict_document_cache` | (local — no API call) | Remove a document entry from the LOCAL MCP cache. Use only when the cache is out of sync. | `destructiveHint` |
 
 ---
 
@@ -5246,15 +5315,16 @@ interface SmartsheetContentPrivDeleteRuleRequest {
 
 ---
 
-#### Form Tools (5)
+#### Form Tools (6)
 
 | Tool Name | Endpoint | Description | Annotations |
 |-----------|----------|-------------|-------------|
-| `doc_create_form` | `create_form` | Create a collection form with custom question list and access/repeat settings | — |
-| `doc_modify_form` | `modify_form` | Replace form questions OR settings (discriminated by `oper`) | — |
-| `doc_get_form_info` | `get_form_info` | Get form configuration and settings | `readOnlyHint` |
+| `doc_create_form` | `create_form` | Create a collection form with custom question list and access/repeat settings. **Write-through**: caches `formid + form_title + created_at`. | — |
+| `doc_modify_form` | `modify_form` | Replace form questions OR settings (discriminated by `oper`). **Write-through**: on `oper=1` (title/questions), updates cached `form_title`. | — |
+| `doc_get_form_info` | `get_form_info` | Get form configuration and settings. **Write-through**: opportunistic cache upsert including form metadata. | `readOnlyHint` |
 | `doc_get_form_statistic` | `get_form_statistic` | Get form submission statistics | `readOnlyHint` |
 | `doc_get_form_answer` | `get_form_answer` | Get form responses/answers | `readOnlyHint` |
+| `doc_evict_form_cache` | (local — no API call) | Remove a form entry from the LOCAL MCP cache. Forms cannot be deleted via WeCom API (only admin UI) — same cache-sync pattern as `approval_evict_template_cache`. | `destructiveHint` |
 
 Forms (收集表) are a distinct entity from docs/sheets/smartsheets — identified by `formid`, not `docid`. Created via this dedicated endpoint, not via `doc_create`.
 
@@ -6168,7 +6238,7 @@ TEST_APPROVAL_TEMPLATE_ID=...          # Pre-created [MCP-TEST] template in WeCo
 
 Every tool MUST have tests covering the following scenarios. The "unit" column is the bar for unit-only verification; "integration" is the bar for live WeCom validation. The goal: if all listed cases pass, the tool is considered implementation-complete.
 
-**Universal cases (apply to ALL 76 tools):**
+**Universal cases (apply to ALL 79 tools):**
 
 | # | Scenario | Layer | How to test |
 |---|----------|-------|-------------|

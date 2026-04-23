@@ -1112,6 +1112,60 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 
 ---
 
+## Phase H — Discoverability Resources (bridge WeCom list-API gaps)
+
+Motivation: three resource types (Drive space, Doc document, Doc form) have the same gap as approval templates — WeCom exposes no list API, so LLMs can't rediscover them across sessions. Solution reuses the T-D.9 pattern via a shared `src/util/resource-cache.ts` factory. Spec locked (commit TBD); 76 tools → 79, 5 resources → 8.
+
+### T-H.0 — [ ] refactor: extract generic ResourceCache factory
+
+- **Status**: pending
+- **Kind**: refactor
+- **Spec anchors**: §2.9 Resource Cache
+- **Files**: new `src/util/resource-cache.ts`, migrate `src/modules/approval/cache.ts` to thin facade over it, update imports, keep existing approval tests green
+- **Change**: extract the 4 invariants (traversal guard, atomic rename, writeChain serialize, malformed-file tolerance) into one generic `createResourceCache<E>({corpId, cacheDir, filename})`. Approval `TemplateCache` becomes a typed wrapper (name/name_from_api/created_at/definition etc.) around the generic cache. NO behavior change; all 1288 existing unit tests must stay green.
+- **Verify**: full test suite green pre/post refactor; new `tests/unit/util/resource-cache.test.ts` with matrix of invariant tests that approval cache currently has.
+
+### T-H.1 — [ ] feat: Drive space cache + `wecom-drive://spaces` resource
+
+- **Status**: pending
+- **Kind**: feature
+- **Blocked-by**: T-H.0
+- **Spec anchors**: §4.3 Drive → Resources + Tools (5)
+- **Files**: new `src/modules/drive/cache.ts` (SpaceCache facade), `src/modules/drive/resources.ts` (add list resource), `src/modules/drive/tools/space-tools.ts` (write-through), `src/modules/drive/tools/permission-tools.ts` (dismiss auto-evict), `src/modules/drive/register.ts` (wire cache), + new cache/resource/eviction tests + evict tool (drive_evict_space_cache)
+- **Change**: write-through on `drive_create_space` / `drive_get_space_info` / `drive_rename_space`; auto-evict on `drive_dismiss_space` success; new LLM-callable tool `drive_evict_space_cache` for cache-sync cases. Drive tool count 21 → 22.
+- **Verify**: cache unit tests, resource registration, tool U1/U2/U3; live smoke against `s.ww1a4ab26cac30f5dd.776924943IxI` re-populates cache; dismiss reflects in cache.
+
+### T-H.2 — [ ] feat: Doc form cache + `wecom-doc://forms` resource
+
+- **Status**: pending
+- **Kind**: feature
+- **Blocked-by**: T-H.0
+- **Spec anchors**: §4.4 Doc → Resources + Form Tools (6)
+- **Files**: extend `src/modules/doc/cache.ts` (or new file) for FormCache; `src/modules/doc/resources.ts` (new file if none); write-through in `doc_create_form` / `doc_modify_form (oper=1)` / `doc_get_form_info`; new tool `doc_evict_form_cache` (manual — forms have no delete API).
+- **Change**: Doc form tool count 5 → 6.
+- **Verify**: unit tests + smoke.
+
+### T-H.3 — [ ] feat: Doc document cache + `wecom-doc://documents` resource
+
+- **Status**: pending
+- **Kind**: feature
+- **Blocked-by**: T-H.0, T-H.2 (share resources.ts file)
+- **Spec anchors**: §4.4 Doc → Resources + Management Tools (6)
+- **Files**: DocumentCache in `src/modules/doc/cache.ts`; write-through in `doc_create` / `doc_rename` / `doc_get_info`; auto-evict in `doc_delete`; new tool `doc_evict_document_cache` for cache-sync.
+- **Change**: Doc management tool count 5 → 6.
+- **Verify**: unit tests + smoke on a throwaway `doc_create` → `doc_rename` → `doc_delete` cycle.
+
+### T-H.4 — [ ] chore: republish as 0.2.0 with Phase H resources
+
+- **Status**: pending
+- **Kind**: feature
+- **Blocked-by**: T-H.0, T-H.1, T-H.2, T-H.3
+- **Files**: `package.json` version bump, `README.md` (doc new resources), `docs/tasks.md` finalize, changelog entry if adopted
+- **Change**: `@qwang007/wecom-mcp@0.2.0` — adds Drive space / Doc document / Doc form caches + 3 evict tools. Breaking-ish (caller's `claude_desktop_config.json` works unchanged, but new tools + new resources surface).
+- **Verify**: `bun run build`, `npm pack --dry-run`, publish, end-to-end smoke from Claude Code against new resources.
+
+---
+
 ## Task Count Summary
 
 | Phase | Tasks | Prerequisite |

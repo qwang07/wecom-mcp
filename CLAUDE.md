@@ -46,8 +46,8 @@ src/
   modules/
     contact/   — 3 tools（readOnly）
     approval/  — 7 tools (incl. local cache management)
-    drive/     — 21 tools + 3 resources + 3 prompts
-    doc/       — 45 tools（management/content/smartsheet/form/permission/image）
+    drive/     — 22 tools + 4 resources（`wecom-drive://spaces` 列表 + 3 live）+ 3 prompts
+    doc/       — 47 tools（management/content/smartsheet/form/permission/image）+ 2 resources（`wecom-doc://documents` / `://forms` 本地列表）
 tests/
   unit/        — schema 验证、fetch mock（1244 tests）
   integration/ — 真实 WeCom API 调用（手动 + 凭据）
@@ -69,9 +69,9 @@ tests/
 |------|----------|-------|------|
 | Contact | `/cgi-bin` | 3 | Done |
 | Approval | `/cgi-bin/oa` | 7 | Done |
-| Drive | `/cgi-bin/wedrive` | 21 | Done |
-| Doc | `/cgi-bin/wedoc` | 45 | Done |
-| **合计** | | **76** | |
+| Drive | `/cgi-bin/wedrive` | 22 | Done |
+| Doc | `/cgi-bin/wedoc` | 47 | Done |
+| **合计** | | **79** | |
 
 - 各模块完整工具列表和接口定义见 [specs.md §4](docs/specs.md#§4-module-specifications)
 - 测试策略见 [specs.md §5](docs/specs.md#§5-testing-strategy)
