@@ -683,6 +683,15 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Change**: Live test against corp `ww1a4ab26cac30f5dd` template `3WNgn5gpCjhfaLA89J4aq3vVFxZGG6UrqQfeZtnC` revealed WeCom's `gettemplatedetail` response has `template_names` and `template_content` at the RESPONSE ROOT, NOT wrapped inside `template_detail`. Our TypeScript type declared `GetTemplateResponse { template_detail: TemplateDetail }`; fixture matched the wrong shape; assertions verified the wrong shape; write-through extraction in T-D.9 read from the wrong path — so `name_from_api` was always undefined in practice. RED test first: update fixture to reality, existing `data.template_detail.*` assertions must go red. Then flatten type, adjust handler extraction, re-run live script to confirm zh_CN name is now captured.
 - **Verify**: fixture updated to live-captured shape; GetTemplateResponse type extends WeComBaseResponse + TemplateDetail directly; 13 existing get_template unit tests updated to flat shape all green; live `bun run scripts/cache-template.ts <id>` reports `cached as "<zh_CN name>"` not `(no zh_CN name)`; spec §4.2 clarifies the flat-response shape explicitly.
 
+### T-D.12 — [~] feat: TemplateCache eviction primitive + CLI utility
+
+- **Status**: in_progress
+- **Kind**: feature
+- **Spec anchors**: §4.2 Approval → Resources (extend with cache management section)
+- **Files**: `src/modules/approval/cache.ts`, `tests/unit/modules/approval/cache.test.ts`, `tests/unit/support/approval-test-helpers.ts` (stub adds evict), `scripts/uncache-template.ts` (new), `docs/specs.md` §4.2
+- **Change**: WeCom has no `delete_template` API, so removing a template only happens via admin UI on the WeCom side. Local MCP cache currently has no removal path either — stale entries persist forever. Add `evict(template_id): Promise<boolean>` to the TemplateCache interface (returns true iff entry existed). Returns false for unknown ids (idempotent). Adds CLI `bun run scripts/uncache-template.ts <id> [<id> ...]` mirroring the cache-template.ts precedent. NO new MCP tool surface in this task — eviction is admin/dev workflow, not LLM workflow. (LLM-driven eviction can be added later as T-D.13 if needed.) Updates §4.2 with explicit "Cache management" subsection clarifying that cache eviction is purely local + does not touch WeCom server.
+- **Verify**: 3 unit tests (evict-existing returns true + removes, evict-missing returns false + no-op, evict survives concurrent recordCreate via writeChain serialization); CLI script lists current state, evicts each id, prints summary.
+
 ### T-D.10 — [ ] refactor: cap or evict cached template definitions
 
 - **Status**: pending
