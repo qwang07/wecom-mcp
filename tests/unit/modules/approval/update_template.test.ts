@@ -11,6 +11,7 @@ import {
   getRegisteredTool,
   makeServer,
   stubTemplateApi,
+  stubTemplateCache,
   type ToolView,
 } from "../../support/approval-test-helpers";
 
@@ -18,7 +19,7 @@ const canonicalResponse: UpdateTemplateResponse = { errcode: 0, errmsg: "ok" };
 
 function registerAndGet(api: TemplateApi): ToolView {
   const server = makeServer();
-  registerTemplateTools(server, api);
+  registerTemplateTools(server, api, stubTemplateCache());
   return getRegisteredTool(server, "approval_update_template");
 }
 const stubApi = (updateTemplate: TemplateApi["updateTemplate"]) =>
@@ -37,6 +38,40 @@ const goodRequest = (overrides: Partial<UpdateTemplateRequest> = {}): UpdateTemp
   },
   ...overrides,
 } as UpdateTemplateRequest);
+
+describe("approval_update_template — T-D.9 cache write-through", () => {
+  test("on success, recordUpdate called with template_id + zh_CN name", async () => {
+    const server = makeServer();
+    const cache = stubTemplateCache();
+    const api = stubApi(async () => canonicalResponse);
+    registerTemplateTools(server, api, cache);
+    const tool = getRegisteredTool(server, "approval_update_template");
+    await tool.call(
+      goodRequest({
+        template_id: "tpl_xyz",
+        template_name: [{ text: "请假申请 v2", lang: "zh_CN" }],
+      } as UpdateTemplateRequest),
+    );
+    expect(cache.callLog).toHaveLength(1);
+    expect(cache.callLog[0]).toEqual({
+      method: "recordUpdate",
+      template_id: "tpl_xyz",
+      name: "请假申请 v2",
+    });
+  });
+
+  test("on API error, cache is NOT written", async () => {
+    const server = makeServer();
+    const cache = stubTemplateCache();
+    const api = stubApi(async () => {
+      throw new WeComApiError(301115, "custom print format configured");
+    });
+    registerTemplateTools(server, api, cache);
+    const tool = getRegisteredTool(server, "approval_update_template");
+    await tool.call(goodRequest());
+    expect(cache.callLog).toEqual([]);
+  });
+});
 
 describe("approval_update_template — U1 success", () => {
   test("valid request returns success", async () => {

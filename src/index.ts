@@ -16,7 +16,7 @@ const server = new McpServer({
   version: "0.2.0",
 });
 
-registerApproval(server, tokenManager);
+registerApproval(server, tokenManager, config.corpId);
 registerContact(server, tokenManager);
 registerDoc(server, tokenManager);
 registerDrive(server, tokenManager, config.adminUserid);

@@ -122,7 +122,9 @@ function buildServer(): McpServer {
   });
   const server = new McpServer({ name: "wecom-mcp-smoke", version: "0.0.0" });
   registerContact(server, tm);
-  registerApproval(server, tm);
+  registerApproval(server, tm, process.env.WECOM_CORP_ID ?? "stub-corp-id", {
+    cacheDir: `${process.env.TMPDIR ?? "/tmp"}/wecom-smoke-cache`,
+  });
   registerDoc(server, tm);
   registerDrive(server, tm, process.env.WECOM_ADMIN_USERID);
   return server;
@@ -132,6 +134,17 @@ function listTools(server: McpServer): string[] {
   const tools = (server as unknown as { _registeredTools: Record<string, unknown> })
     ._registeredTools;
   return Object.keys(tools).sort();
+}
+
+function listResources(server: McpServer): string[] {
+  // Static resources keyed by URI; ResourceTemplates keyed by name.
+  const r = server as unknown as {
+    _registeredResources?: Record<string, unknown>;
+    _registeredResourceTemplates?: Record<string, unknown>;
+  };
+  const staticKeys = Object.keys(r._registeredResources ?? {});
+  const templateKeys = Object.keys(r._registeredResourceTemplates ?? {});
+  return [...staticKeys, ...templateKeys].sort();
 }
 
 describe("Phase F smoke — full tool surface", () => {
@@ -201,5 +214,22 @@ describe("Phase F smoke — full tool surface", () => {
       const verb = parts[verbIdx] ?? "";
       expect(VERBS.has(verb)).toBe(true);
     }
+  });
+});
+
+describe("Phase F smoke — MCP Resources surface", () => {
+  test("approval module registers 2 resources (T-D.9)", () => {
+    const resources = listResources(buildServer());
+    // List resource keyed by URI, template resource keyed by name.
+    expect(resources).toContain("wecom-approval://templates");
+    expect(resources).toContain("approval-template-detail");
+  });
+
+  test("drive module registers 3 resources (existing)", () => {
+    const resources = listResources(buildServer());
+    // Drive uses ResourceTemplate for all three, keyed by name.
+    expect(resources).toContain("space-info");
+    expect(resources).toContain("file-list");
+    expect(resources).toContain("file-info");
   });
 });

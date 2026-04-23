@@ -11,6 +11,7 @@ import {
   getRegisteredTool,
   makeServer,
   stubTemplateApi,
+  stubTemplateCache,
   type ToolView,
 } from "../../support/approval-test-helpers";
 import fixture from "../../../fixtures/approval/get_template.success.json";
@@ -19,11 +20,43 @@ const canonicalResponse = fixture as unknown as GetTemplateResponse;
 
 function registerAndGet(api: TemplateApi): ToolView {
   const server = makeServer();
-  registerTemplateTools(server, api);
+  registerTemplateTools(server, api, stubTemplateCache());
   return getRegisteredTool(server, "approval_get_template");
 }
 const stubApi = (getTemplateDetail: TemplateApi["getTemplateDetail"]) =>
   stubTemplateApi({ getTemplateDetail });
+
+describe("approval_get_template — T-D.9 cache write-through", () => {
+  test("on success, recordFetch called with zh_CN name + full definition", async () => {
+    const server = makeServer();
+    const cache = stubTemplateCache();
+    const api = stubApi(async () => canonicalResponse);
+    registerTemplateTools(server, api, cache);
+    const tool = getRegisteredTool(server, "approval_get_template");
+    await tool.call({ template_id: "tpl_abc" });
+    expect(cache.callLog).toHaveLength(1);
+    expect(cache.callLog[0]).toMatchObject({
+      method: "recordFetch",
+      template_id: "tpl_abc",
+      name_from_api: "请假申请",
+    });
+    // definition is the raw response object
+    const entry = cache.callLog[0] as { definition: unknown };
+    expect(entry.definition).toBe(canonicalResponse as unknown as object);
+  });
+
+  test("on API error, cache is NOT written", async () => {
+    const server = makeServer();
+    const cache = stubTemplateCache();
+    const api = stubApi(async () => {
+      throw new WeComApiError(301055, "cross-app access");
+    });
+    registerTemplateTools(server, api, cache);
+    const tool = getRegisteredTool(server, "approval_get_template");
+    await tool.call({ template_id: "tpl_abc" });
+    expect(cache.callLog).toEqual([]);
+  });
+});
 
 describe("approval_get_template — U1 success", () => {
   test("valid request returns template_detail with read-side extras", async () => {

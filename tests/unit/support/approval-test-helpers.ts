@@ -1,5 +1,6 @@
 import type { ApprovalApi } from "../../../src/modules/approval/api/approval";
 import type { TemplateApi } from "../../../src/modules/approval/api/template";
+import type { TemplateCache, TemplateCacheEntry } from "../../../src/modules/approval/cache";
 
 const notMocked = async (): Promise<never> => {
   throw new Error("Approval API method not mocked for this test");
@@ -21,6 +22,64 @@ export function stubApprovalApi(overrides: Partial<ApprovalApi>): ApprovalApi {
     getApprovalDetail: unmocked as ApprovalApi["getApprovalDetail"],
     getApprovalInfo: unmocked as ApprovalApi["getApprovalInfo"],
     ...overrides,
+  };
+}
+
+/**
+ * In-memory TemplateCache stub for unit tests.
+ *
+ * - No filesystem side-effects (safe to use in any test).
+ * - `callLog` on the returned object lets tests assert write-through
+ *   invariants (e.g. `approval_create_template` called recordCreate once
+ *   with the right template_id/name).
+ */
+export interface StubTemplateCache extends TemplateCache {
+  callLog: Array<
+    | { method: "recordCreate"; template_id: string; name: string }
+    | { method: "recordUpdate"; template_id: string; name: string }
+    | { method: "recordFetch"; template_id: string; name_from_api?: string; definition: unknown }
+  >;
+}
+
+export function stubTemplateCache(
+  initial: Record<string, TemplateCacheEntry> = {},
+): StubTemplateCache {
+  const store: Record<string, TemplateCacheEntry> = { ...initial };
+  const callLog: StubTemplateCache["callLog"] = [];
+  return {
+    callLog,
+    async list() {
+      return Object.values(store);
+    },
+    async get(template_id) {
+      return store[template_id];
+    },
+    async recordCreate({ template_id, name }) {
+      callLog.push({ method: "recordCreate", template_id, name });
+      const existing = store[template_id];
+      store[template_id] = {
+        ...existing,
+        template_id,
+        name,
+        created_at: existing?.created_at ?? Date.now(),
+      };
+    },
+    async recordUpdate({ template_id, name }) {
+      callLog.push({ method: "recordUpdate", template_id, name });
+      const existing = store[template_id];
+      store[template_id] = { ...existing, template_id, name };
+    },
+    async recordFetch({ template_id, name_from_api, definition }) {
+      callLog.push({ method: "recordFetch", template_id, name_from_api, definition });
+      const existing = store[template_id];
+      store[template_id] = {
+        ...existing,
+        template_id,
+        ...(name_from_api !== undefined && { name_from_api }),
+        definition,
+        last_fetched_at: Date.now(),
+      };
+    },
   };
 }
 

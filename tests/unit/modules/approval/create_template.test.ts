@@ -11,6 +11,7 @@ import {
   getRegisteredTool,
   makeServer,
   stubTemplateApi,
+  stubTemplateCache,
   type ToolView,
 } from "../../support/approval-test-helpers";
 import fixture from "../../../fixtures/approval/create_template.success.json";
@@ -19,7 +20,7 @@ const canonicalResponse = fixture as CreateTemplateResponse;
 
 function registerAndGet(api: TemplateApi): ToolView {
   const server = makeServer();
-  registerTemplateTools(server, api);
+  registerTemplateTools(server, api, stubTemplateCache());
   return getRegisteredTool(server, "approval_create_template");
 }
 const stubApi = (createTemplate: TemplateApi["createTemplate"]) =>
@@ -34,6 +35,47 @@ const goodRequest = (overrides: Partial<CreateTemplateRequest> = {}): CreateTemp
   template_content: { controls: [goodControl()] },
   ...overrides,
 } as CreateTemplateRequest);
+
+describe("approval_create_template — T-D.9 cache write-through", () => {
+  test("on success, recordCreate called with returned template_id + zh_CN name", async () => {
+    const server = makeServer();
+    const cache = stubTemplateCache();
+    const api = stubApi(async () => canonicalResponse);
+    registerTemplateTools(server, api, cache);
+    const tool = getRegisteredTool(server, "approval_create_template");
+    await tool.call(goodRequest({ template_name: [{ text: "请假申请", lang: "zh_CN" }] }));
+    expect(cache.callLog).toHaveLength(1);
+    expect(cache.callLog[0]).toEqual({
+      method: "recordCreate",
+      template_id: canonicalResponse.template_id,
+      name: "请假申请",
+    });
+  });
+
+  test("on API error, cache is NOT written", async () => {
+    const server = makeServer();
+    const cache = stubTemplateCache();
+    const api = stubApi(async () => {
+      throw new WeComApiError(301110, "template validation failed");
+    });
+    registerTemplateTools(server, api, cache);
+    const tool = getRegisteredTool(server, "approval_create_template");
+    await tool.call(goodRequest());
+    expect(cache.callLog).toEqual([]);
+  });
+
+  test("picks first LangText when no zh_CN entry present", async () => {
+    const server = makeServer();
+    const cache = stubTemplateCache();
+    const api = stubApi(async () => canonicalResponse);
+    registerTemplateTools(server, api, cache);
+    const tool = getRegisteredTool(server, "approval_create_template");
+    await tool.call(
+      goodRequest({ template_name: [{ text: "Leave Request", lang: "en" }] }),
+    );
+    expect(cache.callLog[0]).toMatchObject({ name: "Leave Request" });
+  });
+});
 
 describe("approval_create_template — U1 success", () => {
   test("valid request returns template_id", async () => {
