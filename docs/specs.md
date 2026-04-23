@@ -116,7 +116,7 @@ src/
       tools/
         approval-tools.ts               # 3 instance tools
         template-tools.ts               # 3 template tools
-      register.ts                       # registerApproval(server, tokenManager)
+      register.ts                       # registerApproval(server, tokenManager, corpId, options?)
     drive/
       api/
         types.ts                        # Space*, File*, AuthInfo (migrated from src/api/types.ts)
@@ -186,7 +186,7 @@ const tokenManager = createTokenManager(config);
 const server = new McpServer({ name: "wecom-mcp", version: "1.0.0" });
 
 registerContact(server, tokenManager);
-registerApproval(server, tokenManager);
+registerApproval(server, tokenManager, config.corpId);
 registerDrive(server, tokenManager, config.adminUserid);
 registerDoc(server, tokenManager);
 

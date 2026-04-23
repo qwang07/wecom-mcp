@@ -41,6 +41,27 @@ export interface StubTemplateCache extends TemplateCache {
   >;
 }
 
+/**
+ * Failing TemplateCache stub — all write paths throw. Used to verify
+ * that tool handlers treat cache writes as best-effort (I2).
+ */
+export function throwingTemplateCache(errMsg = "disk full"): TemplateCache {
+  const fail = async (): Promise<void> => {
+    throw new Error(errMsg);
+  };
+  return {
+    async list() {
+      return [];
+    },
+    async get() {
+      return undefined;
+    },
+    recordCreate: fail,
+    recordUpdate: fail,
+    recordFetch: fail,
+  };
+}
+
 export function stubTemplateCache(
   initial: Record<string, TemplateCacheEntry> = {},
 ): StubTemplateCache {

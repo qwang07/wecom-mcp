@@ -19,6 +19,28 @@ function nameFromRequest(
   return (zh ?? template_name[0])?.text ?? "";
 }
 
+/**
+ * Cache writes are best-effort. If filesystem is full, permissions break,
+ * or any other I/O failure occurs AFTER the WeCom API already succeeded,
+ * we MUST NOT propagate — the LLM would see "tool failed" and retry,
+ * creating a duplicate template. Instead, log to stderr and continue.
+ */
+async function safeCacheWrite(
+  label: string,
+  template_id: string,
+  write: () => Promise<void>,
+): Promise<void> {
+  try {
+    await write();
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    // stderr so MCP stdio transport doesn't corrupt protocol on stdout.
+    console.error(
+      `[approval-cache] WARN: ${label} failed for template_id=${template_id}: ${msg}. Cache may be stale; API call itself succeeded.`,
+    );
+  }
+}
+
 export function registerTemplateTools(
   server: McpServer,
   templateApi: TemplateApi,
@@ -43,11 +65,14 @@ export function registerTemplateTools(
         template_name: args.template_name,
         template_content: args.template_content,
       });
-      // Write-through: cache new template on success.
-      await cache.recordCreate({
-        template_id: res.template_id,
-        name: nameFromRequest(args.template_name),
-      });
+      // Write-through: cache new template. Best-effort — do not fail the
+      // tool if cache write breaks (the API call already succeeded).
+      await safeCacheWrite("recordCreate", res.template_id, () =>
+        cache.recordCreate({
+          template_id: res.template_id,
+          name: nameFromRequest(args.template_name),
+        }),
+      );
       return res;
     }),
   );
@@ -71,11 +96,13 @@ export function registerTemplateTools(
       };
       const names = rec.template_detail?.template_names ?? [];
       const nameZh = names.find((t) => t.lang === "zh_CN")?.text ?? names[0]?.text;
-      await cache.recordFetch({
-        template_id: args.template_id,
-        ...(nameZh !== undefined && { name_from_api: nameZh }),
-        definition: res,
-      });
+      await safeCacheWrite("recordFetch", args.template_id, () =>
+        cache.recordFetch({
+          template_id: args.template_id,
+          ...(nameZh !== undefined && { name_from_api: nameZh }),
+          definition: res,
+        }),
+      );
       return res;
     }),
   );
@@ -104,10 +131,12 @@ export function registerTemplateTools(
         template_name: args.template_name,
         template_content: args.template_content,
       });
-      await cache.recordUpdate({
-        template_id: args.template_id,
-        name: nameFromRequest(args.template_name),
-      });
+      await safeCacheWrite("recordUpdate", args.template_id, () =>
+        cache.recordUpdate({
+          template_id: args.template_id,
+          name: nameFromRequest(args.template_name),
+        }),
+      );
       return res;
     }),
   );

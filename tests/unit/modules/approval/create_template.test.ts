@@ -12,6 +12,7 @@ import {
   makeServer,
   stubTemplateApi,
   stubTemplateCache,
+  throwingTemplateCache,
   type ToolView,
 } from "../../support/approval-test-helpers";
 import fixture from "../../../fixtures/approval/create_template.success.json";
@@ -62,6 +63,25 @@ describe("approval_create_template — T-D.9 cache write-through", () => {
     const tool = getRegisteredTool(server, "approval_create_template");
     await tool.call(goodRequest());
     expect(cache.callLog).toEqual([]);
+  });
+
+  test("I2: cache write failure does NOT propagate to tool handler", async () => {
+    // Suppress expected stderr warning during this test.
+    const origErr = console.error;
+    console.error = () => {};
+    try {
+      const server = makeServer();
+      const api = stubApi(async () => canonicalResponse);
+      registerTemplateTools(server, api, throwingTemplateCache("ENOSPC"));
+      const tool = getRegisteredTool(server, "approval_create_template");
+      const res = await tool.call(goodRequest());
+      // Must succeed — LLM must see the template_id to avoid retry dup.
+      assertMcpSuccess(res, (data: CreateTemplateResponse) => {
+        expect(data.template_id).toBe(canonicalResponse.template_id);
+      });
+    } finally {
+      console.error = origErr;
+    }
   });
 
   test("picks first LangText when no zh_CN entry present", async () => {

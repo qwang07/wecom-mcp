@@ -174,6 +174,124 @@ describe("createTemplateCache — persistence across factory calls", () => {
   });
 });
 
+describe("createTemplateCache — corpId path-traversal guard (C1)", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = newTmpDir();
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test("corpId containing '..' is rejected at factory time", () => {
+    expect(() =>
+      createTemplateCache({ corpId: "../escape", cacheDir: dir }),
+    ).toThrow(/corp_id/i);
+  });
+
+  test("corpId containing '/' is rejected", () => {
+    expect(() =>
+      createTemplateCache({ corpId: "a/b", cacheDir: dir }),
+    ).toThrow(/corp_id/i);
+  });
+
+  test("corpId with backslash is rejected", () => {
+    expect(() =>
+      createTemplateCache({ corpId: "a\\b", cacheDir: dir }),
+    ).toThrow(/corp_id/i);
+  });
+
+  test("corpId with NUL byte is rejected", () => {
+    expect(() =>
+      createTemplateCache({ corpId: "a\0b", cacheDir: dir }),
+    ).toThrow(/corp_id/i);
+  });
+
+  test("empty corpId is rejected", () => {
+    expect(() =>
+      createTemplateCache({ corpId: "", cacheDir: dir }),
+    ).toThrow(/corp_id/i);
+  });
+
+  test("valid WeCom-style corpId is accepted", () => {
+    expect(() =>
+      createTemplateCache({ corpId: "ww1a4ab26cac30f5dd", cacheDir: dir }),
+    ).not.toThrow();
+  });
+
+  test("hyphens + underscores accepted", () => {
+    expect(() =>
+      createTemplateCache({ corpId: "corp-123_test", cacheDir: dir }),
+    ).not.toThrow();
+  });
+});
+
+describe("createTemplateCache — concurrent writes (I1)", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = newTmpDir();
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test("parallel recordCreate calls do not lose updates", async () => {
+    const cache = createTemplateCache({ corpId: "corp_a", cacheDir: dir });
+    // Fire 20 parallel writes — any lost-update means fewer than 20 entries.
+    await Promise.all(
+      Array.from({ length: 20 }, (_, i) =>
+        cache.recordCreate({
+          template_id: `tpl_${i}`,
+          name: `T${i}`,
+        }),
+      ),
+    );
+    const list = await cache.list();
+    expect(list).toHaveLength(20);
+    const ids = new Set(list.map((e) => e.template_id));
+    for (let i = 0; i < 20; i++) expect(ids.has(`tpl_${i}`)).toBe(true);
+  });
+
+  test("mixed create/update/fetch in parallel all persisted", async () => {
+    const cache = createTemplateCache({ corpId: "corp_a", cacheDir: dir });
+    await cache.recordCreate({ template_id: "tpl_base", name: "Base" });
+    await Promise.all([
+      cache.recordUpdate({ template_id: "tpl_base", name: "Base v2" }),
+      cache.recordFetch({
+        template_id: "tpl_base",
+        definition: { x: 1 },
+      }),
+      cache.recordCreate({ template_id: "tpl_other", name: "Other" }),
+    ]);
+    const list = await cache.list();
+    expect(list).toHaveLength(2);
+    const base = await cache.get("tpl_base");
+    // Last-write-wins on `name` vs `definition` — both fields should be set.
+    expect(base?.definition).toEqual({ x: 1 });
+    expect(typeof base?.last_fetched_at).toBe("number");
+  });
+});
+
+describe("createTemplateCache — atomic replace (I1)", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = newTmpDir();
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test("no stale .tmp files remain after writes", async () => {
+    const cache = createTemplateCache({ corpId: "corp_a", cacheDir: dir });
+    await cache.recordCreate({ template_id: "tpl_1", name: "T" });
+    await cache.recordUpdate({ template_id: "tpl_1", name: "T2" });
+    const fs = await import("node:fs/promises");
+    const files = await fs.readdir(join(dir, "corp_a"));
+    const leftover = files.filter((f) => f.includes(".tmp-"));
+    expect(leftover).toEqual([]);
+  });
+});
+
 describe("createTemplateCache — malformed file resilience", () => {
   let dir: string;
   beforeEach(() => {
