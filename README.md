@@ -1,6 +1,6 @@
 # @qwang007/wecom-mcp
 
-WeCom (企业微信) MCP server. Exposes 79 WeCom tools and 8 MCP resources for use with [Claude Desktop](https://claude.ai/download), [Claude Code](https://claude.com/claude-code), or any other MCP client.
+WeCom (企业微信) MCP server. Exposes 79 WeCom tools, 8 MCP resources, and 3 MCP prompts for use with [Claude Desktop](https://claude.ai/download), [Claude Code](https://claude.com/claude-code), or any other MCP client.
 
 | Module | Tools | Highlights |
 |---|---|---|
@@ -14,6 +14,12 @@ Plus **8 MCP Resources** — all top-level resources a user creates are auto-cac
 - `wecom-approval://templates` / `wecom-approval://templates/{id}`
 - `wecom-drive://spaces` / `…/spaces/{id}` / `…/spaces/{id}/files/{fatherid}` / `…/files/{fileid}`
 - `wecom-doc://forms` / `wecom-doc://documents`
+
+Plus **3 MCP Prompts** for the Drive module — guided workflows your client can invoke directly:
+
+- `organize-space` — generate a file-organization plan for a space
+- `share-file` — step-by-step share flow (info → permission → ACL → share URL)
+- `audit-permissions` — space-wide permission audit report
 
 ## Install
 
@@ -53,7 +59,7 @@ Or with Bun:
 }
 ```
 
-Restart your MCP client. The 79 tools + 8 resources will be available immediately.
+Restart your MCP client. The 79 tools + 8 resources + 3 prompts will be available immediately.
 
 ## Required environment variables
 
