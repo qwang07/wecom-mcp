@@ -1145,9 +1145,9 @@ Motivation: three resource types (Drive space, Doc document, Doc form) have the 
 - **Change**: Doc form tool count 5 → 6.
 - **Verify**: unit tests + smoke.
 
-### T-H.3 — [ ] feat: Doc document cache + `wecom-doc://documents` resource
+### T-H.3 — [~] feat: Doc document cache + `wecom-doc://documents` resource
 
-- **Status**: pending
+- **Status**: in_progress
 - **Kind**: feature
 - **Blocked-by**: T-H.0, T-H.2 (share resources.ts file)
 - **Spec anchors**: §4.4 Doc → Resources + Management Tools (6)
