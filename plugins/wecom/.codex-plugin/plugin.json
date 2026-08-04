@@ -1,0 +1,44 @@
+{
+  "name": "wecom",
+  "version": "0.3.0",
+  "description": "79 WeCom (企业微信) tools, 8 resources, and 3 prompts — Contact, Approval, Drive, and Doc/Smartsheet/Form modules over MCP.",
+  "author": {
+    "name": "Quan Wang",
+    "email": "qwang0617@gmail.com",
+    "url": "https://github.com/qwang07"
+  },
+  "homepage": "https://github.com/qwang07/wecom-mcp#readme",
+  "repository": "https://github.com/qwang07/wecom-mcp",
+  "license": "MIT",
+  "keywords": [
+    "wecom",
+    "qiyeweixin",
+    "wework",
+    "approval",
+    "drive",
+    "smartsheet",
+    "form",
+    "contact"
+  ],
+  "mcpServers": {
+    "wecom": {
+      "command": "npx",
+      "args": ["-y", "@qwang007/wecom-mcp@0.3.0"],
+      "env_vars": ["WECOM_CORP_ID", "WECOM_CORP_SECRET", "WECOM_ADMIN_USERID"]
+    }
+  },
+  "interface": {
+    "displayName": "WeCom (企业微信)",
+    "shortDescription": "Contact, Approval, Drive, and Doc tools for WeCom",
+    "longDescription": "Exposes the WeCom (企业微信) open platform as MCP tools: read the org directory, create and query approval instances, manage WeDrive spaces and files, and author documents, smartsheets, and forms. Requires a self-built WeCom app's corp ID and secret in the environment, plus the calling machine's IP on the app's trusted-IP list.",
+    "developerName": "Quan Wang",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/qwang07/wecom-mcp",
+    "defaultPrompt": [
+      "List the departments in my company",
+      "Create a WeDrive space for the design team",
+      "Make a smartsheet tracking this quarter's OKRs"
+    ]
+  }
+}

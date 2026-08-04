@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { loadConfig } from "./config";
+import { SERVER_VERSION, loadConfig } from "./config";
 import { createTokenManager } from "./auth/token-manager";
 import { registerApproval } from "./modules/approval/register";
 import { registerContact } from "./modules/contact/register";
@@ -13,7 +13,7 @@ const tokenManager = createTokenManager(config);
 
 const server = new McpServer({
   name: "wecom-mcp",
-  version: "0.2.0",
+  version: SERVER_VERSION,
 });
 
 registerApproval(server, tokenManager, config.corpId);

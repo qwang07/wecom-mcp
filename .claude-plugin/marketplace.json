@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "qwang-wecom",
+  "description": "WeCom (企业微信) tooling for AI coding agents",
+  "owner": {
+    "name": "Quan Wang",
+    "email": "qwang0617@gmail.com",
+    "url": "https://github.com/qwang07"
+  },
+  "plugins": [
+    {
+      "name": "wecom",
+      "source": "./plugins/wecom",
+      "displayName": "WeCom (企业微信)",
+      "description": "79 WeCom tools, 8 resources, and 3 prompts — Contact, Approval, Drive, and Doc/Smartsheet/Form modules over MCP.",
+      "version": "0.3.0",
+      "author": {
+        "name": "Quan Wang",
+        "email": "qwang0617@gmail.com",
+        "url": "https://github.com/qwang07"
+      },
+      "homepage": "https://github.com/qwang07/wecom-mcp#readme",
+      "repository": "https://github.com/qwang07/wecom-mcp",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "wecom",
+        "qiyeweixin",
+        "wework",
+        "approval",
+        "drive",
+        "smartsheet",
+        "form",
+        "contact"
+      ]
+    }
+  ]
+}

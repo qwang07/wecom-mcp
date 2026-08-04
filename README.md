@@ -23,11 +23,35 @@ Plus **3 MCP Prompts** for the Drive module — guided workflows your client can
 
 ## Install
 
-The server is distributed via npm and runs in any MCP client. Add it to your client config — no `git clone` needed.
+Three ways in, all pulling the same npm package. The plugin routes are the least typing.
 
-### Claude Desktop / Claude Code
+### Claude Code — plugin marketplace
 
-Edit `claude_desktop_config.json` (Mac: `~/Library/Application Support/Claude/claude_desktop_config.json`):
+```
+/plugin marketplace add qwang07/wecom-mcp
+/plugin install wecom@qwang-wecom
+```
+
+Claude Code prompts for your corp ID, app secret, and admin userid when the plugin is enabled. The secret goes to the macOS Keychain (or `~/.claude/.credentials.json` where no keychain is available), never to `settings.json`. No JSON to hand-edit and no shell variables to export.
+
+### Codex — plugin marketplace
+
+```
+codex plugin marketplace add https://github.com/qwang07/wecom-mcp
+codex plugin install wecom
+```
+
+Or run `/plugins` in the Codex CLI and install from the browser. Codex reads the same repo but a different manifest (`.codex-plugin/plugin.json`), and it **forwards credentials from your environment** rather than prompting for them — export these before starting Codex:
+
+```bash
+export WECOM_CORP_ID=ww1234567890abcdef
+export WECOM_CORP_SECRET=your-self-built-app-secret
+export WECOM_ADMIN_USERID=your_admin_userid
+```
+
+### Any MCP client — manual config
+
+For Claude Desktop, edit `claude_desktop_config.json` (Mac: `~/Library/Application Support/Claude/claude_desktop_config.json`); other clients take the same server block in their own config file:
 
 ```json
 {

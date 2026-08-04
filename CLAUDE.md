@@ -49,9 +49,15 @@ src/
     drive/     — 22 tools + 4 resources（`wecom-drive://spaces` 列表 + 3 live）+ 3 prompts
     doc/       — 47 tools（management/content/smartsheet/form/permission/image）+ 2 resources（`wecom-doc://documents` / `://forms` 本地列表）
 tests/
-  unit/        — schema 验证、fetch mock（1244 tests）
+  unit/        — schema 验证、fetch mock（1353 tests）
   integration/ — 真实 WeCom API 调用（手动 + 凭据）
+.claude-plugin/marketplace.json          — 插件市场目录（Claude Code + Codex 共读）
+plugins/wecom/.claude-plugin/plugin.json — Claude Code 清单（userConfig 提示凭据）
+plugins/wecom/.codex-plugin/plugin.json  — Codex 清单（env_vars 转发宿主环境变量）
 ```
+- 发版时版本号需同步 5 处：package.json、`src/config.ts` 的 `SERVER_VERSION`、
+  两份 plugin.json（`version` + `args` 里 pin 的 npm 版本）、marketplace 条目 `version`。
+  `tests/unit/config.test.ts` 与 `tests/unit/plugin-manifests.test.ts` 会守护漂移。
 - 每模块结构：`api/`（类型+API函数）、`tools/`（MCP注册）、`register.ts`（入口）
 - 共享 schema/util 跨模块复用，模块间仍不互相 import
 - 详见 [specs.md §2.2](docs/specs.md#§22-directory-structure)

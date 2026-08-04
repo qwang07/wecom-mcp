@@ -2,7 +2,7 @@
 
 > Generated from `docs/specs.md`. Each task is a discrete unit of work (~2-4 hours) that can be executed and verified independently.
 >
-> **Scope**: 75 tools across 4 modules (Contact 3 + Approval 6 + Drive 21 + Doc 45), plus foundation utilities, schemas, and tests.
+> **Scope**: 79 tools across 4 modules (Contact 3 + Approval 7 + Drive 22 + Doc 47), plus foundation utilities, schemas, and tests.
 >
 > **Execution model**: Phases A→F are sequential (later phases depend on earlier). Within a phase, most tasks are parallelizable. Task ID format is `T-<letter>.<digit>` (letter = dependency phase, digit = sequence).
 >
@@ -1057,7 +1057,7 @@ Captured during retrospective reviews. Not scheduled — revisit at appropriate 
 - **Files**: `src/index.ts`
 - **Spec anchors**: §2.3
 - **Change**: rewrite to call `registerContact / registerApproval / registerDrive / registerDoc` in that order; pass shared `tokenManager`
-- **Verify**: MCP server starts; `tools/list` returns all 75 tools
+- **Verify**: MCP server starts; `tools/list` returns all 79 tools
 
 ### T-F.2 — [x] Update CLAUDE.md to reflect final structure
 

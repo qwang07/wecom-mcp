@@ -1,0 +1,54 @@
+{
+  "name": "wecom",
+  "version": "0.3.0",
+  "description": "79 WeCom (企业微信) tools, 8 resources, and 3 prompts — Contact, Approval, Drive, and Doc/Smartsheet/Form modules over MCP.",
+  "author": {
+    "name": "Quan Wang",
+    "email": "qwang0617@gmail.com",
+    "url": "https://github.com/qwang07"
+  },
+  "homepage": "https://github.com/qwang07/wecom-mcp#readme",
+  "repository": "https://github.com/qwang07/wecom-mcp",
+  "license": "MIT",
+  "keywords": [
+    "wecom",
+    "qiyeweixin",
+    "wework",
+    "approval",
+    "drive",
+    "smartsheet",
+    "form",
+    "contact"
+  ],
+  "userConfig": {
+    "corp_id": {
+      "type": "string",
+      "title": "企业 ID (Corp ID)",
+      "description": "管理后台 → 我的企业 → 企业信息 → 企业 ID。18 位，以 ww 开头。",
+      "required": true
+    },
+    "corp_secret": {
+      "type": "string",
+      "title": "应用 Secret",
+      "description": "应用管理 → 你的自建应用 → Secret。存入系统密钥链，不写入 settings.json。",
+      "sensitive": true,
+      "required": true
+    },
+    "admin_userid": {
+      "type": "string",
+      "title": "管理员 UserID",
+      "description": "通讯录 → 你的账号 → userid（不是姓名）。Drive 与多数 Doc 工具需要。"
+    }
+  },
+  "mcpServers": {
+    "wecom": {
+      "command": "npx",
+      "args": ["-y", "@qwang007/wecom-mcp@0.3.0"],
+      "env": {
+        "WECOM_CORP_ID": "${user_config.corp_id}",
+        "WECOM_CORP_SECRET": "${user_config.corp_secret}",
+        "WECOM_ADMIN_USERID": "${user_config.admin_userid}"
+      }
+    }
+  }
+}

@@ -1,5 +1,14 @@
 import { describe, test, expect } from "bun:test";
-import { loadConfig } from "../../src/config";
+import { SERVER_VERSION, loadConfig } from "../../src/config";
+import pkg from "../../package.json";
+
+describe("SERVER_VERSION", () => {
+  // Guards the drift that shipped 0.2.1 to npm while the MCP handshake still
+  // advertised 0.2.0. Bumping package.json alone must fail this test.
+  test("matches package.json version", () => {
+    expect(SERVER_VERSION).toBe(pkg.version);
+  });
+});
 
 describe("loadConfig", () => {
   test("returns config when both env vars are set", () => {

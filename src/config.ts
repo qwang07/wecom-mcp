@@ -1,3 +1,12 @@
+/**
+ * Version advertised to MCP clients during handshake. MUST stay in sync with
+ * package.json "version" — `tests/unit/config.test.ts` asserts this, because
+ * the two drifted silently once (published 0.2.1 while advertising 0.2.0).
+ * Not imported from package.json directly: that file sits outside tsconfig's
+ * `rootDir: src`, so importing it breaks `tsc --noEmit` and declaration output.
+ */
+export const SERVER_VERSION = "0.3.0";
+
 export interface WeComConfig {
   readonly corpId: string;
   readonly corpSecret: string;

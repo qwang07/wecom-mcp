@@ -6,3 +6,5 @@ dist/
 .worktrees/
 .claude/
 .serena/
+.codegraph/
+.conductor/
