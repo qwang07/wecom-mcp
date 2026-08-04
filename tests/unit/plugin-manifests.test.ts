@@ -17,6 +17,7 @@
 import { describe, test, expect } from "bun:test";
 import pkg from "../../package.json";
 import marketplace from "../../.claude-plugin/marketplace.json";
+import codexMarketplace from "../../.agents/plugins/marketplace.json";
 import claudePlugin from "../../plugins/wecom/.claude-plugin/plugin.json";
 import codexPlugin from "../../plugins/wecom/.codex-plugin/plugin.json";
 
@@ -35,14 +36,22 @@ describe("plugin manifests", () => {
     expect(marketplace.plugins[0]!.source).toBe("./plugins/wecom");
   });
 
-  test("marketplace carries the Codex display name", () => {
-    // Codex has NO .codex-plugin/marketplace.json path — its discovery list is
-    // .agents/plugins/{marketplace,api_marketplace}.json, .claude-plugin/, and
-    // .cursor-plugin/. So this one file is the catalog for both clients, and
-    // `interface.displayName` is how Codex labels it. Deliberate: `claude
-    // plugin validate` warns "Unknown field 'interface'" and ignores it at
-    // load time — that warning is the price of a single shared catalog.
-    expect(marketplace.interface.displayName).toBe("WeCom Tools");
+  test("Codex catalog is self-contained and agrees with the Claude Code one", () => {
+    // Codex has NO .codex-plugin/marketplace.json. Its discovery list is
+    // .agents/plugins/marketplace.json, .agents/plugins/api_marketplace.json,
+    // .claude-plugin/marketplace.json, .cursor-plugin/marketplace.json — first
+    // match wins, all parsed by one schema. Because .agents/ ranks ABOVE
+    // .claude-plugin/, Codex reads only this file and never sees the other, so
+    // it must carry the full plugin list on its own.
+    expect(codexMarketplace.name).toBe(marketplace.name);
+    expect(codexMarketplace.plugins).toHaveLength(marketplace.plugins.length);
+    expect(codexMarketplace.plugins[0]!.name).toBe(marketplace.plugins[0]!.name);
+    expect(codexMarketplace.plugins[0]!.source).toBe(marketplace.plugins[0]!.source);
+    expect(codexMarketplace.plugins[0]!.version).toBe(pkg.version);
+    // Codex-only: labels the catalog. Kept out of the Claude Code file, which
+    // warns "Unknown field 'interface'" under `claude plugin validate`.
+    expect(codexMarketplace.interface.displayName).toBe("WeCom Tools");
+    expect(marketplace).not.toHaveProperty("interface");
   });
 
   test("every manifest version matches package.json", () => {
