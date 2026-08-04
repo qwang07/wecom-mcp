@@ -51,18 +51,18 @@ src/
 tests/
   unit/        — schema 验证、fetch mock（1353 tests）
   integration/ — 真实 WeCom API 调用（手动 + 凭据）
-.claude-plugin/marketplace.json          — 市场目录（Claude Code）
-.agents/plugins/marketplace.json         — 市场目录（Codex；优先级高于 .claude-plugin/，故须自包含）
 plugins/wecom/.claude-plugin/plugin.json — Claude Code 清单（userConfig 提示凭据，secret 入钥匙串）
 plugins/wecom/.codex-plugin/plugin.json  — Codex 清单（env_vars 转发宿主环境变量）
 ```
+- 市场目录不在本仓库，在 [qwang07/plugins](https://github.com/qwang07/plugins)，
+  用 `git-subdir` 拉取本仓库的 `plugins/wecom`。装作 `wecom@qwang07`。
+  该目录**不 pin 版本**，所以本仓库的 plugin.json 是版本的唯一权威，发版无需动市场仓库。
 - 两套清单不是重复：两端的凭据传递机制不同（`${user_config.*}` vs `env_vars`），
   且 Codex 的 stdio 配置是 `deny_unknown_fields`，塞不进一个文件。
   各端都优先读自己的路径，互不干扰。
-- 发版时版本号需同步 6 处：package.json、`src/config.ts` 的 `SERVER_VERSION`、
-  两份 plugin.json（`version` + `args` 里 pin 的 npm 版本）、两份 marketplace 条目 `version`。
+- 发版时版本号需同步 4 处：package.json、`src/config.ts` 的 `SERVER_VERSION`、
+  两份 plugin.json（`version` + `args` 里 pin 的 npm 版本）。
   `tests/unit/config.test.ts` 与 `tests/unit/plugin-manifests.test.ts` 会守护漂移。
-- 一个市场可挂多个插件（`plugins` 是数组）；新增插件时两份 marketplace 都要加条目。
 - 每模块结构：`api/`（类型+API函数）、`tools/`（MCP注册）、`register.ts`（入口）
 - 共享 schema/util 跨模块复用，模块间仍不互相 import
 - 详见 [specs.md §2.2](docs/specs.md#§22-directory-structure)

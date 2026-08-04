@@ -28,8 +28,8 @@ Three ways in, all pulling the same npm package. The plugin routes are the least
 ### Claude Code — plugin marketplace
 
 ```
-/plugin marketplace add qwang07/wecom-mcp
-/plugin install wecom@wecom
+/plugin marketplace add qwang07/plugins
+/plugin install wecom@qwang07
 ```
 
 Claude Code prompts for your corp ID, app secret, and admin userid when the plugin is enabled. The secret goes to the macOS Keychain (or `~/.claude/.credentials.json` where no keychain is available), never to `settings.json`. No JSON to hand-edit and no shell variables to export.
@@ -37,11 +37,11 @@ Claude Code prompts for your corp ID, app secret, and admin userid when the plug
 ### Codex — plugin marketplace
 
 ```
-codex plugin marketplace add https://github.com/qwang07/wecom-mcp
-codex plugin install wecom
+codex plugin marketplace add qwang07/plugins
+codex plugin add wecom@qwang07
 ```
 
-Or run `/plugins` in the Codex CLI and install from the browser. Codex reads the same repo but a different manifest (`.codex-plugin/plugin.json`), and it **forwards credentials from your environment** rather than prompting for them — export these before starting Codex:
+Or run `/plugins` in the Codex CLI and install from the browser. Codex reads a different manifest (`.codex-plugin/plugin.json`) and **forwards credentials from your environment** rather than prompting for them — export these before starting Codex:
 
 ```bash
 export WECOM_CORP_ID=ww1234567890abcdef

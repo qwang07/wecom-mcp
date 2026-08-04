@@ -1,11 +1,13 @@
 /**
- * Guards the plugin marketplace manifests against version drift.
+ * Guards this repo's plugin manifests against version drift.
  *
- * Publishing a release touches five places that all encode the same version:
- * package.json, src/config.ts (SERVER_VERSION, covered by config.test.ts), the
- * Claude Code and Codex plugin manifests, and the marketplace entry. The
- * manifests additionally pin the npm version inside `args`, so a release that
- * bumps package.json alone would ship plugins that install the OLD server.
+ * The catalog that lists this plugin lives in qwang07/plugins and pulls
+ * `plugins/wecom` in by git-subdir. It deliberately pins no version, so the
+ * manifests here are the sole authority on which server version a user gets:
+ * package.json, src/config.ts (SERVER_VERSION, covered by config.test.ts),
+ * and the two plugin.json files below — which also pin the npm version inside
+ * `args`, so bumping package.json alone would ship plugins that install the
+ * OLD server.
  *
  * Claude Code and Codex deliberately diverge on credential passing — Claude
  * Code substitutes `${user_config.*}` from its prompt-at-enable flow, Codex
@@ -16,48 +18,22 @@
  */
 import { describe, test, expect } from "bun:test";
 import pkg from "../../package.json";
-import marketplace from "../../.claude-plugin/marketplace.json";
-import codexMarketplace from "../../.agents/plugins/marketplace.json";
 import claudePlugin from "../../plugins/wecom/.claude-plugin/plugin.json";
 import codexPlugin from "../../plugins/wecom/.codex-plugin/plugin.json";
 
 const NPM_PACKAGE = "@qwang007/wecom-mcp";
 
 describe("plugin manifests", () => {
-  test("marketplace lists exactly one plugin, sourced in-repo", () => {
-    // Marketplace and plugin share the name, so users install `wecom@wecom`.
-    // Not on Claude Code's reserved-name list (those are all anthropic/claude
-    // prefixed plus a few vertical names), so it loads from a third party.
-    expect(marketplace.name).toBe("wecom");
-    expect(marketplace.plugins).toHaveLength(1);
-    expect(marketplace.plugins[0]!.name).toBe("wecom");
-    // Both Claude Code and Codex accept a relative-path string source; Codex
-    // rejects Claude Code's `{source:"github"}` object form, so keep the string.
-    expect(marketplace.plugins[0]!.source).toBe("./plugins/wecom");
-  });
-
-  test("Codex catalog is self-contained and agrees with the Claude Code one", () => {
-    // Codex has NO .codex-plugin/marketplace.json. Its discovery list is
-    // .agents/plugins/marketplace.json, .agents/plugins/api_marketplace.json,
-    // .claude-plugin/marketplace.json, .cursor-plugin/marketplace.json — first
-    // match wins, all parsed by one schema. Because .agents/ ranks ABOVE
-    // .claude-plugin/, Codex reads only this file and never sees the other, so
-    // it must carry the full plugin list on its own.
-    expect(codexMarketplace.name).toBe(marketplace.name);
-    expect(codexMarketplace.plugins).toHaveLength(marketplace.plugins.length);
-    expect(codexMarketplace.plugins[0]!.name).toBe(marketplace.plugins[0]!.name);
-    expect(codexMarketplace.plugins[0]!.source).toBe(marketplace.plugins[0]!.source);
-    expect(codexMarketplace.plugins[0]!.version).toBe(pkg.version);
-    // Codex-only: labels the catalog. Kept out of the Claude Code file, which
-    // warns "Unknown field 'interface'" under `claude plugin validate`.
-    expect(codexMarketplace.interface.displayName).toBe("WeCom Tools");
-    expect(marketplace).not.toHaveProperty("interface");
+  test("both manifests name the same plugin", () => {
+    // The catalog installs this as `wecom@qwang07`; the name here must match
+    // the catalog's plugin entry name in qwang07/plugins.
+    expect(claudePlugin.name).toBe("wecom");
+    expect(codexPlugin.name).toBe("wecom");
   });
 
   test("every manifest version matches package.json", () => {
     expect(claudePlugin.version).toBe(pkg.version);
     expect(codexPlugin.version).toBe(pkg.version);
-    expect(marketplace.plugins[0]!.version).toBe(pkg.version);
   });
 
   test("both manifests pin the npm package at the current version", () => {
