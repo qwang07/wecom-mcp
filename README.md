@@ -29,7 +29,7 @@ Three ways in, all pulling the same npm package. The plugin routes are the least
 
 ```
 /plugin marketplace add qwang07/wecom-mcp
-/plugin install wecom@qwang-wecom
+/plugin install wecom@wecom
 ```
 
 Claude Code prompts for your corp ID, app secret, and admin userid when the plugin is enabled. The secret goes to the macOS Keychain (or `~/.claude/.credentials.json` where no keychain is available), never to `settings.json`. No JSON to hand-edit and no shell variables to export.

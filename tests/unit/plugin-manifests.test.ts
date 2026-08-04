@@ -24,11 +24,25 @@ const NPM_PACKAGE = "@qwang007/wecom-mcp";
 
 describe("plugin manifests", () => {
   test("marketplace lists exactly one plugin, sourced in-repo", () => {
+    // Marketplace and plugin share the name, so users install `wecom@wecom`.
+    // Not on Claude Code's reserved-name list (those are all anthropic/claude
+    // prefixed plus a few vertical names), so it loads from a third party.
+    expect(marketplace.name).toBe("wecom");
     expect(marketplace.plugins).toHaveLength(1);
     expect(marketplace.plugins[0]!.name).toBe("wecom");
     // Both Claude Code and Codex accept a relative-path string source; Codex
     // rejects Claude Code's `{source:"github"}` object form, so keep the string.
     expect(marketplace.plugins[0]!.source).toBe("./plugins/wecom");
+  });
+
+  test("marketplace carries the Codex display name", () => {
+    // Codex has NO .codex-plugin/marketplace.json path — its discovery list is
+    // .agents/plugins/{marketplace,api_marketplace}.json, .claude-plugin/, and
+    // .cursor-plugin/. So this one file is the catalog for both clients, and
+    // `interface.displayName` is how Codex labels it. Deliberate: `claude
+    // plugin validate` warns "Unknown field 'interface'" and ignores it at
+    // load time — that warning is the price of a single shared catalog.
+    expect(marketplace.interface.displayName).toBe("WeCom Tools");
   });
 
   test("every manifest version matches package.json", () => {

@@ -1,7 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
-  "name": "qwang-wecom",
+  "name": "wecom",
   "description": "WeCom (企业微信) tooling for AI coding agents",
+  "interface": {
+    "displayName": "WeCom Tools"
+  },
   "owner": {
     "name": "Quan Wang",
     "email": "qwang0617@gmail.com",
